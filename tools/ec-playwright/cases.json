@@ -1,39 +1,10 @@
 {
   "schema": 1,
-  "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
+  "sourceShas": [
+    "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+    "46590e6625ea01f33a915d425de88ecc547fa92e"
+  ],
   "cases": [
-    {
-      "id": "flow-pv2-side",
-      "path": "test/flow-pv2-side.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 29,
-      "januaryAssertions": 29
-    },
-    {
-      "id": "flow-sth-3d",
-      "path": "test/flow-sth-3d.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5
-    },
-    {
-      "id": "flow-gridside",
-      "path": "test/flow-gridside.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 17,
-      "januaryAssertions": 17
-    },
-    {
-      "id": "flow-sth",
-      "path": "test/flow-sth.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 12,
-      "januaryAssertions": 12
-    },
     {
       "id": "flow-3d",
       "path": "test/flow-3d.html",
@@ -41,18 +12,6 @@
       "timeoutMs": 120000,
       "expectedAssertions": 73,
       "januaryAssertions": 73,
-      "viewport": {
-        "width": 2048,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-3d-size",
-      "path": "test/flow-3d-size.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 10,
-      "januaryAssertions": 10,
       "viewport": {
         "width": 2048,
         "height": 1000

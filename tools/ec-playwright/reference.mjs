@@ -1,16 +1,19 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
+import { observeLayout } from './layout-diagnostics.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { execFileSync } from 'node:child_process';
-const spec = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
+const allSpec = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
 const source = await realpath(process.argv[2]);
 const output = resolve(process.argv[3]);
 await mkdir(output, { recursive: true });
 const git = (...args) => execFileSync('git', ['-C', source, ...args], {encoding:'utf8'}).trim();
-if (git('rev-parse','HEAD') !== spec.sourceSha || git('status','--porcelain')) throw new Error('Source mismatch or dirty checkout');
+const sourceSha=process.argv[4];
+if(!allSpec.sourceShas.includes(sourceSha)||git('rev-parse','HEAD')!==sourceSha||git('status','--porcelain'))throw new Error('Source mismatch or dirty checkout');
+const spec={...allSpec,sourceSha};
 const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', retries:0, cases:[], expected:spec.cases.length };
 const mdiPackage=JSON.parse(await readFile(new URL('./node_modules/@mdi/svg/package.json',import.meta.url),'utf8'));
 if(mdiPackage.version!=='7.4.47')throw new Error('Unexpected MDI SVG package version');
@@ -64,6 +67,7 @@ try {
         }
         failEvent(row.requestErrors,'Blocked external request: '+url,'RESOURCE_ERROR');return route.abort();
       });
+      await context.addInitScript(observeLayout);
       page=await context.newPage();
       page.on('pageerror',e=>failEvent(row.pageErrors,e.stack||e.message,'PAGE_ERROR'));
       page.on('crash',()=>failEvent(row.pageErrors,'Browser page crashed','PAGE_ERROR'));
@@ -98,6 +102,13 @@ try {
     } finally {
       if(page) {
         try {row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try{
+          const d=await page.evaluate(()=>window.__ecE1R1Layout);
+          const targets=[[320,'normal'],[360,'gross'],[393,'sehr_gross']];
+          row.layoutDiagnostics={...d,complete:!!d&&d.errors.length===0&&targets.every(([w,t])=>d.samples.some(x=>x.width===w&&x.textSize===t&&x.scheduledMs===450&&x.nodes.length>0&&x.wrapClasses.includes('cmp')))};
+          await writeFile(resolve(output,c.id+'-layout.json'),JSON.stringify(row.layoutDiagnostics,null,2)+'\n');
+          if(!row.layoutDiagnostics.complete&&row.status==='PASS')row.status='HARNESS_ERROR';
+        }catch(e){row.layoutDiagnostics={complete:false,error:String(e)};if(row.status==='PASS')row.status='HARNESS_ERROR';}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
         if(row.status!=='PASS'){

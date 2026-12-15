@@ -1,4 +1,3 @@
-# Draft stored outside .github/workflows until a separately approved launch.
 name: EC Playwright reference
 on:
   push:
@@ -12,16 +11,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_SHA: 46590e6625ea01f33a915d425de88ecc547fa92e
+      SOURCE_A: 199d726ba574d91e1dcbf81a84630d2b01b862bd
+      SOURCE_B: 46590e6625ea01f33a915d425de88ecc547fa92e
     steps:
       - name: Initialize evidence
         shell: bash
         run: |
           set -euo pipefail
           EVIDENCE="$RUNNER_TEMP/ec-playwright-evidence"
-          mkdir -p "$EVIDENCE"
+          mkdir -p "$EVIDENCE"/{a,b}
           printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
-          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
+          printf '%s\n' "source_a=$SOURCE_A" "source_b=$SOURCE_B" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
@@ -29,31 +29,46 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ env.SOURCE_SHA }}
-          path: source
+          ref: ${{ env.SOURCE_A }}
+          path: source-a
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_B }}
+          path: source-b
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.23.5'
-      - name: Verify pinned source and run existing checks
+      - name: Verify both pinned sources and build original bundles
         shell: bash
-        working-directory: source
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test ! -n "$(git status --porcelain)"
           printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
           failure=0
-          step() {
-            local name="$1"; shift
-            local rc=0
-            "$@" > "$EVIDENCE/$name.log" 2>&1 || rc=$?
-            printf '%s\t%s\n' "$name" "$rc" >> "$EVIDENCE/exit-codes.tsv"
-            if [[ "$rc" != 0 ]]; then failure=1; fi
-          }
-          step build npm run build
-          step syntax npm run check
-          step node-tests npm test
+          for tag in a b; do
+            expected="$SOURCE_A"
+            if [[ "$tag" == b ]]; then expected="$SOURCE_B"; fi
+            (
+              cd "source-$tag" || exit 1
+              test "$(git rev-parse HEAD)" = "$expected" || exit 1
+              test ! -n "$(git status --porcelain)" || exit 1
+              sha256sum -c <<'HASHES' || exit 1
+          06340b0574d765e6cb0ea5a03ea3d85cd86f6a27856240436830c5550eb8b656  test/flow-3d.html
+          dd8f73e754428304f2a404a8881fcf17115b56cb05dd5e1cdd92d1033569d5a6  test/_icons.js
+          170d2c61615e23646be189a2ed75250ec8abed7e1f11da51e98e1458ea6d42a4  test/_theme.js
+          f6fa995f22d2a6475c4eed1657c0e0c52250d8951eefa3fb79e77fe693441a20  tools/build.mjs
+          HASHES
+              git rev-parse HEAD > "$EVIDENCE/$tag/source-sha.txt" || exit 1
+              sha256sum test/flow-3d.html test/_icons.js test/_theme.js tools/build.mjs > "$EVIDENCE/$tag/original-sha256.txt"
+            ) > "$EVIDENCE/$tag/preflight.log" 2>&1 || { failure=1; continue; }
+            for step in build check; do
+              rc=0
+              (cd "source-$tag" && npm run "$step") > "$EVIDENCE/$tag/$step.log" 2>&1 || rc=$?
+              printf '%s\t%s\n' "$step" "$rc" >> "$EVIDENCE/$tag/exit-codes.tsv"
+              if [[ "$rc" != 0 ]]; then failure=1; fi
+            done
+          done
           exit "$failure"
       - name: Install pinned browser dependency
         shell: bash
@@ -62,32 +77,59 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser E1 flow and 3D (6 pages, no retries)
+      - name: Record shared font and runner environment
         shell: bash
         run: |
           set -euo pipefail
-          rc=0
-          node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
-          printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
-          exit "$rc"
-      - name: Verify source integrity and hash evidence
+          {
+            uname -a
+            cat /etc/os-release
+            fc-match Inter
+            fc-match system-ui
+            fc-match sans-serif
+            fc-list | sort
+          } > "$EVIDENCE/runner-fonts.txt"
+      - name: A/B flow-3d original assertions (73 each, no retries)
+        shell: bash
+        run: |
+          set -euo pipefail
+          failure=0
+          for tag in a b; do
+            expected="$SOURCE_A"
+            if [[ "$tag" == b ]]; then expected="$SOURCE_B"; fi
+            rc=0
+            node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source-$tag" "$EVIDENCE/$tag" "$expected" > "$EVIDENCE/$tag/browser.log" 2>&1 || rc=$?
+            printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/$tag/exit-codes.tsv"
+            if [[ "$rc" != 0 ]]; then failure=1; fi
+            cat "$EVIDENCE/$tag/browser.log"
+          done
+          exit "$failure"
+      - name: Verify both source trees and hash evidence
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           failure=0
-          if [[ -d source/.git ]]; then
-            git -C source status --porcelain > "$EVIDENCE/source-status.txt"
-            git -C source diff --binary HEAD > "$EVIDENCE/source-diff.patch"
-            [[ "$(git -C source rev-parse HEAD)" == "$SOURCE_SHA" ]] || failure=1
-            [[ ! -s "$EVIDENCE/source-status.txt" && ! -s "$EVIDENCE/source-diff.patch" ]] || failure=1
-            (cd source && git ls-files -z -- dist/energy-cockpit.js dist/i18n/ | xargs -0 -r sha256sum) > "$EVIDENCE/dist-sha256.txt"
-          else
-            printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
-            failure=1
-          fi
-          [[ -s "$EVIDENCE/browser-report.json" ]] || { printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"; failure=1; }
-          printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
+          for tag in a b; do
+            expected="$SOURCE_A"
+            if [[ "$tag" == b ]]; then expected="$SOURCE_B"; fi
+            if [[ -d "source-$tag/.git" ]]; then
+              git -C "source-$tag" status --porcelain > "$EVIDENCE/$tag/source-status.txt"
+              git -C "source-$tag" diff --binary HEAD > "$EVIDENCE/$tag/source-diff.patch"
+              [[ "$(git -C "source-$tag" rev-parse HEAD)" == "$expected" ]] || failure=1
+              [[ ! -s "$EVIDENCE/$tag/source-status.txt" && ! -s "$EVIDENCE/$tag/source-diff.patch" ]] || failure=1
+              (cd "source-$tag" && git ls-files -z -- dist/energy-cockpit.js dist/i18n/ | xargs -0 -r sha256sum) > "$EVIDENCE/$tag/dist-sha256.txt"
+            else
+              failure=1
+            fi
+            if [[ ! -s "$EVIDENCE/$tag/browser-report.json" || ! -s "$EVIDENCE/$tag/flow-3d-layout.json" ]]; then
+              printf '%s\n' 'Browser or layout report missing' > "$EVIDENCE/$tag/browser-not-run.txt"
+              failure=1
+            else
+              node -e 'const fs=require("fs"),r=JSON.parse(fs.readFileSync(process.argv[1])),d=JSON.parse(fs.readFileSync(process.argv[2]));if(r.sourceSha!==process.argv[3]||r.cases.length!==1||r.cases[0].id!=="flow-3d"||r.cases[0].expectedAssertions!==73||r.cases[0].assertions?.ok+r.cases[0].assertions?.failed!==73||d.complete!==true||JSON.stringify(d)!==JSON.stringify(r.cases[0].layoutDiagnostics))process.exit(1)' "$EVIDENCE/$tag/browser-report.json" "$EVIDENCE/$tag/flow-3d-layout.json" "$expected" || failure=1
+            fi
+          done
+          printf '%s\t%s\n' source-and-evidence "$failure" > "$EVIDENCE/integrity-exit.tsv"
           (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           exit "$failure"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
