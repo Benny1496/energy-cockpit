@@ -39,6 +39,7 @@ try {
   for (const c of spec.cases) {
     const started=performance.now();
     const row={id:c.id,path:c.path,query:c.query,timeoutMs:c.timeoutMs,startedAt:new Date().toISOString(),status:'ERROR',console:[],pageErrors:[],requestErrors:[],resultText:'',localIcons:[]};
+    row.viewport=c.viewport||report.viewport;
     report.cases.push(row);
     await save();
     let context,page,traceStarted=false, phase='context', closing=false;
@@ -47,7 +48,7 @@ try {
     const fatal=new Promise(ok=>{signalFatal=ok;});
     const failEvent=(arr,msg,kind)=>{if(!closing){add(arr,msg);signalFatal({fatal:kind});}};
     try {
-      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:report.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
+      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:row.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
       await context.route('**/*',async route=>{
         const url=route.request().url();
         if (url.startsWith(origin+'/') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
@@ -110,7 +111,13 @@ try {
       }
       row.durationMs=Math.round(performance.now()-started);
       await save();
-      console.log(c.id+': '+row.status+' ('+row.durationMs+' ms)');
+      await writeFile(resolve(output,c.id+'-report.json'),JSON.stringify(row,null,2)+'\n');
+      console.log(c.id+': '+row.status+' ('+row.durationMs+' ms)'+(row.assertions?' assertions '+row.assertions.ok+'/'+row.expectedAssertions+' OK, '+row.assertions.failed+' failed':''));
+      if(row.status!=='PASS'){
+        for(const line of row.resultText.split(/\r?\n/).filter(x=>/^(?:FEHLER|FAIL)(?:\s|$)/.test(x.trim()))) console.log('  '+line.slice(0,2000));
+        for(const err of [...row.pageErrors,...row.requestErrors]) console.log('  '+err.slice(0,2000));
+        if(row.error)console.log('  '+row.error.slice(0,2000));
+      }
     }
   }
 } catch(e){report.harnessError=String(e.stack||e).slice(0,12000);}
