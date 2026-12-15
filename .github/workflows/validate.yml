@@ -1,19 +1,12 @@
+# EC-B04 DRAFT ONLY: fork control branch only, never main/upstream.
 name: Validate
-
 on:
-  push:
-  pull_request:
-  schedule:
-    - cron: "0 3 * * 1"
   workflow_dispatch:
-
+permissions:
+  contents: read
 jobs:
-  hacs:
-    name: HACS Action
-    runs-on: ubuntu-latest
+  disabled-placeholder:
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: HACS validation
-        uses: hacs/action@main
-        with:
-          category: plugin
+      - run: exit 1

@@ -1,0 +1,118 @@
+# EC-B03 DRAFT ONLY. Not installed or run; requires explicit fork setup approval.
+name: EC reference
+run-name: EC reference ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+      test_branch:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Validate approved inputs
+        shell: bash
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          TEST_BRANCH: ${{ inputs.test_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == "Benny1496/energy-cockpit" ]]
+          [[ "$GITHUB_REF" == "refs/heads/ec/ci-control" ]]
+          [[ "$REQUEST_ID" =~ ^[a-f0-9]{32}$ ]]
+          [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$TEST_BRANCH" =~ ^ec/test/ec-t[0-9]{3,5}(-[a-z0-9]+){0,4}$ ]]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Reference build and tests
+        shell: bash
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          TEST_BRANCH: ${{ inputs.test_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$SOURCE_SHA" ]]
+          out="$RUNNER_TEMP/ec-reference"
+          mkdir -p "$out"
+          printf '%s\n' "request_id=$REQUEST_ID" "source_sha=$SOURCE_SHA" "control_sha=$GITHUB_SHA" "test_branch=$TEST_BRANCH" "run_id=$GITHUB_RUN_ID" "run_attempt=$GITHUB_RUN_ATTEMPT" "node=$(node --version)" "npm=$(npm --version)" > "$out/manifest.txt"
+          git status --porcelain > "$out/status-before.txt"
+          test ! -s "$out/status-before.txt"
+          failure=0
+          run_step() {
+            local name="$1"; shift
+            local rc=0
+            # Bound the report, not build outputs. Drain the process stream;
+            # mark a truncated log as failed evidence even if the command passed.
+            python3 - "$out/$name.log" "$@" <<'PY' || rc=$?
+          import subprocess, sys
+          cap = 1024 * 1024
+          with open(sys.argv[1], "xb") as report:
+              p = subprocess.Popen(sys.argv[2:], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT)
+              size = 0
+              truncated = False
+              while True:
+                  chunk = p.stdout.read(65536)
+                  if not chunk:
+                      break
+                  count = max(0, min(len(chunk), cap - size))
+                  if count:
+                      report.write(chunk[:count])
+                      size += count
+                  truncated |= count < len(chunk)
+              rc = p.wait()
+          if truncated:
+              print("Report exceeded bounded log size", file=sys.stderr)
+              sys.exit(125)
+          sys.exit(rc if rc >= 0 else 128 - rc)
+          PY
+            printf '%s\t%s\n' "$name" "$rc" >> "$out/exit-codes.tsv"
+            if [[ "$rc" != 0 ]]; then failure=1; fi
+          }
+          run_step build npm run build
+          run_step syntax npm run check
+          run_step tests npm test
+          git status --porcelain > "$out/status-after.txt"
+          git diff --stat > "$out/diff-stat.txt"
+          git diff --exit-code > "$out/diff.patch" || failure=1
+          git diff --cached --exit-code >> "$out/diff.patch" || failure=1
+          [[ ! -s "$out/status-after.txt" ]] || failure=1
+          if [[ -f dist/energy-cockpit.js ]]; then
+            git ls-files -z -- dist/energy-cockpit.js dist/i18n/ | xargs -0 -r sha256sum > "$out/dist-sha256.txt" || failure=1
+            test -s "$out/dist-sha256.txt" || failure=1
+          else
+            failure=1
+          fi
+          # Generated release ZIP must remain ignored and untracked.
+          if git ls-files --error-unmatch dist/energy-cockpit.zip >/dev/null 2>&1; then failure=1; fi
+          if [[ -f dist/energy-cockpit.zip ]]; then
+            git check-ignore -q dist/energy-cockpit.zip || failure=1
+          fi
+          printf '%s\n' "$failure" > "$out/overall-exit.txt"
+          (cd "$out" && sha256sum -- *.txt *.tsv *.log *.patch > SHA256SUMS)
+          exit "$failure"
+      - name: Upload reference evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ec-reference-${{ inputs.request_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ec-reference/
+          if-no-files-found: warn
+          retention-days: 7
