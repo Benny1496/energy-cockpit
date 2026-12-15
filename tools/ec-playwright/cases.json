@@ -1,36 +1,62 @@
 {
   "schema": 1,
-  "sourceSha": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+  "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "stats-baseload",
-      "path": "test/stats-baseload.html",
+      "id": "flow-pv2-side",
+      "path": "test/flow-pv2-side.html",
       "query": "test=1&still=1",
-      "timeoutMs": 240000,
-      "expectedAssertions": 63,
-      "januaryAssertions": 63,
-      "clockStart": "2026-12-15T17:59:35+01:00",
-      "requireHourCrossing": true
+      "timeoutMs": 60000,
+      "expectedAssertions": 29,
+      "januaryAssertions": 29
     },
     {
-      "id": "stats-hourly",
-      "path": "test/stats-hourly.html",
+      "id": "flow-sth-3d",
+      "path": "test/flow-sth-3d.html",
       "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 40,
-      "januaryAssertions": 39,
-      "clockStart": "2026-01-15T14:30:00+01:00",
-      "requireHourCrossing": false
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5
     },
     {
-      "id": "v0490",
-      "path": "test/v0490.html",
+      "id": "flow-gridside",
+      "path": "test/flow-gridside.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 17,
+      "januaryAssertions": 17
+    },
+    {
+      "id": "flow-sth",
+      "path": "test/flow-sth.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12
+    },
+    {
+      "id": "flow-3d",
+      "path": "test/flow-3d.html",
       "query": "test=1&still=1",
       "timeoutMs": 120000,
-      "expectedAssertions": 44,
-      "januaryAssertions": 38,
-      "clockStart": "2026-01-15T14:30:00+01:00",
-      "requireHourCrossing": false
+      "expectedAssertions": 73,
+      "januaryAssertions": 73,
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-3d-size",
+      "path": "test/flow-3d-size.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      }
     }
   ]
 }

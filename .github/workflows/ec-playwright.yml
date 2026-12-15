@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_SHA: 199d726ba574d91e1dcbf81a84630d2b01b862bd
+      SOURCE_SHA: 46590e6625ea01f33a915d425de88ecc547fa92e
     steps:
       - name: Initialize evidence
         shell: bash
@@ -62,7 +62,7 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser time scenarios (3 pages, no retries)
+      - name: Browser E1 flow and 3D (6 pages, no retries)
         shell: bash
         run: |
           set -euo pipefail
