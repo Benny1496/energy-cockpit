@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_A: 199d726ba574d91e1dcbf81a84630d2b01b862bd
+      SOURCE_A: 46590e6625ea01f33a915d425de88ecc547fa92e
       SOURCE_B: 46590e6625ea01f33a915d425de88ecc547fa92e
     steps:
       - name: Initialize evidence
@@ -89,7 +89,22 @@ jobs:
             fc-match sans-serif
             fc-list | sort
           } > "$EVIDENCE/runner-fonts.txt"
-      - name: A/B flow-3d original assertions (73 each, no retries)
+      - name: Fetch exact test-only Inter reference font
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-font"
+          npm pack @fontsource-variable/inter@5.3.0 --ignore-scripts --json --pack-destination "$RUNNER_TEMP/ec-font" > "$EVIDENCE/font-package.json"
+          archive="$RUNNER_TEMP/ec-font/fontsource-variable-inter-5.3.0.tgz"
+          node -e 'const fs=require("fs"),crypto=require("crypto"),p=process.argv[1];const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync(p)).digest("base64");if(actual!=="sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==")throw Error("Font package integrity mismatch: "+actual);console.log(actual)' "$archive" > "$EVIDENCE/font-package-integrity.txt"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/ec-font" package/files/inter-latin-wght-normal.woff2 package/LICENSE package/package.json
+          font="$RUNNER_TEMP/ec-font/package/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          cp "$RUNNER_TEMP/ec-font/package/LICENSE" "$EVIDENCE/font-license.txt"
+          cp "$RUNNER_TEMP/ec-font/package/package.json" "$EVIDENCE/font-package-metadata.json"
+          sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
+          printf '%s\n' "EC_INTER_FONT=$font" >> "$GITHUB_ENV"
+      - name: System versus Inter flow-3d original assertions (73 each, no retries)
         shell: bash
         run: |
           set -euo pipefail
@@ -98,7 +113,9 @@ jobs:
             expected="$SOURCE_A"
             if [[ "$tag" == b ]]; then expected="$SOURCE_B"; fi
             rc=0
-            node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source-$tag" "$EVIDENCE/$tag" "$expected" > "$EVIDENCE/$tag/browser.log" 2>&1 || rc=$?
+            mode=system
+            if [[ "$tag" == b ]]; then mode=inter; fi
+            node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source-$tag" "$EVIDENCE/$tag" "$expected" "$mode" "$EC_INTER_FONT" > "$EVIDENCE/$tag/browser.log" 2>&1 || rc=$?
             printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/$tag/exit-codes.tsv"
             if [[ "$rc" != 0 ]]; then failure=1; fi
             cat "$EVIDENCE/$tag/browser.log"
@@ -122,13 +139,18 @@ jobs:
             else
               failure=1
             fi
-            if [[ ! -s "$EVIDENCE/$tag/browser-report.json" || ! -s "$EVIDENCE/$tag/flow-3d-layout.json" ]]; then
+            if [[ ! -s "$EVIDENCE/$tag/browser-report.json" || ! -s "$EVIDENCE/$tag/flow-3d-layout.json" || ! -s "$EVIDENCE/$tag/flow-3d-fonts.json" ]]; then
               printf '%s\n' 'Browser or layout report missing' > "$EVIDENCE/$tag/browser-not-run.txt"
               failure=1
             else
               node -e 'const fs=require("fs"),r=JSON.parse(fs.readFileSync(process.argv[1])),d=JSON.parse(fs.readFileSync(process.argv[2]));if(r.sourceSha!==process.argv[3]||r.cases.length!==1||r.cases[0].id!=="flow-3d"||r.cases[0].expectedAssertions!==73||r.cases[0].assertions?.ok+r.cases[0].assertions?.failed!==73||d.complete!==true||JSON.stringify(d)!==JSON.stringify(r.cases[0].layoutDiagnostics))process.exit(1)' "$EVIDENCE/$tag/browser-report.json" "$EVIDENCE/$tag/flow-3d-layout.json" "$expected" || failure=1
             fi
           done
+          if [[ -s "$EVIDENCE/a/flow-3d-fonts.json" && -s "$EVIDENCE/b/flow-3d-fonts.json" ]]; then
+            node -e 'const fs=require("fs");for(const [dir,mode] of [["a","system"],["b","inter"]]){const r=JSON.parse(fs.readFileSync(process.argv[1]+"/"+dir+"/browser-report.json")),f=JSON.parse(fs.readFileSync(process.argv[1]+"/"+dir+"/flow-3d-fonts.json"));if(r.fontMode!==mode||f.mode!==mode||!f.complete||JSON.stringify(f)!==JSON.stringify(r.cases[0].fontDiagnostics))process.exit(1)}' "$EVIDENCE" || failure=1
+          else
+            failure=1
+          fi
           printf '%s\t%s\n' source-and-evidence "$failure" > "$EVIDENCE/integrity-exit.tsv"
           (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           exit "$failure"

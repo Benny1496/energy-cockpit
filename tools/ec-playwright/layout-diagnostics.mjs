@@ -17,7 +17,9 @@ export function observeLayout() {
         });
         return {key:n.dataset.k,classes:n.className,rect:b,offsetWidth:n.offsetWidth,elements};
       });
-      samples.push({width,textSize,scheduledMs,elapsedMs:performance.now()-mountedAt,hostRect:rect(card.parentElement),cardRect:rect(card),wrapClasses:wrap.className,viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},fonts:{status:document.fonts.status,inter:document.fonts.check('16px Inter')},nodes});
+      const sample={width,textSize,scheduledMs,elapsedMs:performance.now()-mountedAt,hostRect:rect(card.parentElement),cardRect:rect(card),wrapClasses:wrap.className,viewport:{width:innerWidth,height:innerHeight,dpr:devicePixelRatio},fonts:{status:document.fonts.status,inter:document.fonts.check('16px Inter')},nodes};
+      samples.push(sample);
+      if(scheduledMs===350&&[[320,'normal'],[360,'gross'],[393,'sehr_gross']].some(([w,t])=>width===w&&textSize===t))window.__ecCapturePlatformFonts(sample).catch(e=>errors.push(String(e)));
     }catch(e){errors.push(String(e));}
   };
   const observer=new MutationObserver(()=>{
