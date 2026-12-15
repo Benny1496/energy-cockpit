@@ -11,7 +11,7 @@ const output = resolve(process.argv[3]);
 await mkdir(output, { recursive: true });
 const git = (...args) => execFileSync('git', ['-C', source, ...args], {encoding:'utf8'}).trim();
 if (git('rev-parse','HEAD') !== spec.sourceSha || git('status','--porcelain')) throw new Error('Source mismatch or dirty checkout');
-const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', retries:0, cases:[], expected:spec.cases.length };
+const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'playwright-install-running', retries:0, cases:[], expected:spec.cases.length };
 const mdiPackage=JSON.parse(await readFile(new URL('./node_modules/@mdi/svg/package.json',import.meta.url),'utf8'));
 if(mdiPackage.version!=='7.4.47')throw new Error('Unexpected MDI SVG package version');
 report.iconSource='@mdi/svg@7.4.47 (local, locked)';
@@ -40,6 +40,9 @@ try {
     const started=performance.now();
     const row={id:c.id,path:c.path,query:c.query,timeoutMs:c.timeoutMs,startedAt:new Date().toISOString(),status:'ERROR',console:[],pageErrors:[],requestErrors:[],resultText:'',localIcons:[]};
     row.viewport=c.viewport||report.viewport;
+    row.clockStart=c.clockStart;
+    row.requireHourCrossing=c.requireHourCrossing;
+    if(!Number.isFinite(Date.parse(c.clockStart)))throw new Error('Invalid clock scenario');
     report.cases.push(row);
     await save();
     let context,page,traceStarted=false, phase='context', closing=false;
@@ -65,6 +68,7 @@ try {
         failEvent(row.requestErrors,'Blocked external request: '+url,'RESOURCE_ERROR');return route.abort();
       });
       page=await context.newPage();
+      await page.clock.install({time:new Date(c.clockStart)});
       page.on('pageerror',e=>failEvent(row.pageErrors,e.stack||e.message,'PAGE_ERROR'));
       page.on('crash',()=>failEvent(row.pageErrors,'Browser page crashed','PAGE_ERROR'));
       page.on('console',m=>{if(['warning','error'].includes(m.type()))add(row.console,m.type()+': '+m.text());});
@@ -77,6 +81,10 @@ try {
       if(nav?.fatal){row.status=nav.fatal;throw new Error('Browser event during navigation');}
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
       row.browserClock=await page.evaluate(()=>({local:new Date().toString(),iso:new Date().toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:new Date().getMonth()+1}));
+      const startMs=Date.parse(row.browserClock.iso), targetMs=Date.parse(c.clockStart);
+      if(!Number.isFinite(startMs)||startMs<targetMs||startMs-targetMs>10000){
+        row.status='INVALID_SCENARIO';throw new Error('Simulated clock start outside 10 second window');
+      }
       phase='result';
       const terminal=await Promise.race([page.waitForFunction(()=> {
         const s=document.getElementById('res')?.textContent||'';
@@ -89,7 +97,13 @@ try {
       const pass=lines.filter(x=>x==='ALLE OK').length, fail=lines.filter(x=>/^FEHLER(?:\s|$)/.test(x)).length;
       row.assertions={ok:lines.filter(x=>/^OK\s+/.test(x)).length,failed:lines.filter(x=>/^FAIL(?:\s|$)/.test(x)).length};
       row.expectedAssertions=row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions;
-      if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
+      row.browserClockEnd=await page.evaluate(()=>({local:new Date().toString(),iso:new Date().toISOString(),month:new Date().getMonth()+1}));
+      const endMs=Date.parse(row.browserClockEnd.iso);
+      row.simulatedElapsedMs=endMs-startMs;
+      row.hourCrossed=Math.floor(endMs/3600000)>Math.floor(startMs/3600000);
+      row.scenarioValid=Number.isFinite(endMs)&&row.simulatedElapsedMs>0&&Math.abs(row.simulatedElapsedMs-(performance.now()-started))<15000&&(!c.requireHourCrossing||row.hourCrossed)&&row.browserClock.month===Number(c.clockStart.slice(5,7));
+      if(!row.scenarioValid)row.status='INVALID_SCENARIO';
+      else if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
     } catch(e) {

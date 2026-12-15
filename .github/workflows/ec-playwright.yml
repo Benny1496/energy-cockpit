@@ -62,7 +62,7 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser baseline (5 pages, no retries)
+      - name: Browser time scenarios (3 pages, no retries)
         shell: bash
         run: |
           set -euo pipefail

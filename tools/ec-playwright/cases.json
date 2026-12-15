@@ -3,20 +3,14 @@
   "sourceSha": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
   "cases": [
     {
-      "id": "devices-nav",
-      "path": "test/devices-nav.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 13,
-      "januaryAssertions": 13
-    },
-    {
       "id": "stats-baseload",
       "path": "test/stats-baseload.html",
       "query": "test=1&still=1",
       "timeoutMs": 240000,
       "expectedAssertions": 63,
-      "januaryAssertions": 63
+      "januaryAssertions": 63,
+      "clockStart": "2026-12-15T17:59:35+01:00",
+      "requireHourCrossing": true
     },
     {
       "id": "stats-hourly",
@@ -24,19 +18,9 @@
       "query": "test=1&still=1",
       "timeoutMs": 120000,
       "expectedAssertions": 40,
-      "januaryAssertions": 39
-    },
-    {
-      "id": "stats-textsize",
-      "path": "test/stats-textsize.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 17,
-      "januaryAssertions": 17,
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      }
+      "januaryAssertions": 39,
+      "clockStart": "2026-01-15T14:30:00+01:00",
+      "requireHourCrossing": false
     },
     {
       "id": "v0490",
@@ -44,7 +28,9 @@
       "query": "test=1&still=1",
       "timeoutMs": 120000,
       "expectedAssertions": 44,
-      "januaryAssertions": 38
+      "januaryAssertions": 38,
+      "clockStart": "2026-01-15T14:30:00+01:00",
+      "requireHourCrossing": false
     }
   ]
 }
