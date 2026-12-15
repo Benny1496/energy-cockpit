@@ -1,18 +1,134 @@
 {
   "schema": 1,
-  "sourceShas": [
-    "46590e6625ea01f33a915d425de88ecc547fa92e"
-  ],
+  "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "flow-3d",
-      "path": "test/flow-3d.html",
+      "id": "flow-bat-gridcharge",
+      "path": "test/flow-bat-gridcharge.html",
       "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 73,
-      "januaryAssertions": 73,
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "72c2a0573b05a538f4bdeb9c5114dcd81b56b451cf11b5b04e9e7473ec3909de",
       "viewport": {
-        "width": 2048,
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-behind-meter",
+      "path": "test/flow-behind-meter.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 21,
+      "januaryAssertions": 21,
+      "sourceSha256": "402d97437f9b18696ef96d64d823a5113c86b583dfb74fc676f84834db31ec91",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-daily-ac",
+      "path": "test/flow-daily-ac.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 11,
+      "januaryAssertions": 11,
+      "sourceSha256": "e54161b6288466673669231a6130684bdf6b8a8d6a4ec4865423ef5e9bcceed5",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-grid2",
+      "path": "test/flow-grid2.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 18,
+      "januaryAssertions": 18,
+      "sourceSha256": "a0fbdb0597519d69cca303ffab96427c9a814e25ba13224d96d8be9752c9e170",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-pv-invert",
+      "path": "test/flow-pv-invert.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "66bfc785f196914a24d885f32b1a758494ca2309637392073ea36b20909400c5",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-pv2-dcbat",
+      "path": "test/flow-pv2-dcbat.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "36a6aee441a04f66d9e7cde01bdd32cb151ce4df23c5a41265432b69f2775ffb",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-pv2-gridcharge",
+      "path": "test/flow-pv2-gridcharge.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 6,
+      "januaryAssertions": 6,
+      "sourceSha256": "b1cbcc979f688e09fa04340d73c82853f830114eb332940094205b2e677699fb",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-shared",
+      "path": "test/flow-shared.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "a1825373d0ba3f658ea260d013f5292be68cf1ee051f4bb74e60c29ab41b01fc",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-solarbank",
+      "path": "test/flow-solarbank.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 26,
+      "januaryAssertions": 26,
+      "sourceSha256": "6c6dfca46d5cca70bc0e971693cf87c472f224c236ea423b7508ee1d5dee3322",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-via",
+      "path": "test/flow-via.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "9829f284fbfedd92259a07868c8c7447b3eec13da0cc26ba184d04e2209c7f72",
+      "viewport": {
+        "width": 1280,
         "height": 1000
       }
     }
