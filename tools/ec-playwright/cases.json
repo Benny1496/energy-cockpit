@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "sourceSha": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+  "cases": [
+    {
+      "id": "devices-nav",
+      "path": "test/devices-nav.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13
+    },
+    {
+      "id": "stats-baseload",
+      "path": "test/stats-baseload.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 240000,
+      "expectedAssertions": 63,
+      "januaryAssertions": 63
+    },
+    {
+      "id": "stats-hourly",
+      "path": "test/stats-hourly.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 40,
+      "januaryAssertions": 39
+    },
+    {
+      "id": "stats-textsize",
+      "path": "test/stats-textsize.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 17,
+      "januaryAssertions": 17
+    },
+    {
+      "id": "v0490",
+      "path": "test/v0490.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 44,
+      "januaryAssertions": 38
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+# Draft stored outside .github/workflows until a separately approved launch.
+name: EC Playwright reference
+on:
+  push:
+    branches:
+      - ec/pw-run/ec-t002-c
+permissions:
+  contents: read
+jobs:
+  reference:
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/pw-run/ec-t002-c'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: 199d726ba574d91e1dcbf81a84630d2b01b862bd
+      EVIDENCE: ${{ runner.temp }}/ec-playwright-evidence
+    steps:
+      - name: Initialize evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify pinned source and run existing checks
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test ! -n "$(git status --porcelain)"
+          printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
+          failure=0
+          step() {
+            local name="$1"; shift
+            local rc=0
+            "$@" > "$EVIDENCE/$name.log" 2>&1 || rc=$?
+            printf '%s\t%s\n' "$name" "$rc" >> "$EVIDENCE/exit-codes.tsv"
+            if [[ "$rc" != 0 ]]; then failure=1; fi
+          }
+          step build npm run build
+          step syntax npm run check
+          step node-tests npm test
+          exit "$failure"
+      - name: Install pinned browser dependency
+        shell: bash
+        working-directory: harness/tools/ec-playwright
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
+          node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
+      - name: Browser baseline (5 pages, no retries)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rc=0
+          node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
+          printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
+          exit "$rc"
+      - name: Verify source integrity and hash evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          failure=0
+          if [[ -d source/.git ]]; then
+            git -C source status --porcelain > "$EVIDENCE/source-status.txt"
+            git -C source diff --binary HEAD > "$EVIDENCE/source-diff.patch"
+            [[ "$(git -C source rev-parse HEAD)" == "$SOURCE_SHA" ]] || failure=1
+            [[ ! -s "$EVIDENCE/source-status.txt" && ! -s "$EVIDENCE/source-diff.patch" ]] || failure=1
+            (cd source && git ls-files -z -- dist/energy-cockpit.js dist/i18n/ | xargs -0 -r sha256sum) > "$EVIDENCE/dist-sha256.txt"
+          else
+            printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
+            failure=1
+          fi
+          [[ -s "$EVIDENCE/browser-report.json" ]] || { printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"; failure=1; }
+          printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
+          (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          exit "$failure"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-playwright-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7

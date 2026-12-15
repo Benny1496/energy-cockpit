@@ -1,0 +1,114 @@
+// Isolated reference harness; never modifies the Energy Cockpit source.
+import { chromium } from 'playwright-core';
+import { createServer } from 'node:http';
+import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { execFileSync } from 'node:child_process';
+const spec = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
+const source = await realpath(process.argv[2]);
+const output = resolve(process.argv[3]);
+await mkdir(output, { recursive: true });
+const git = (...args) => execFileSync('git', ['-C', source, ...args], {encoding:'utf8'}).trim();
+if (git('rev-parse','HEAD') !== spec.sourceSha || git('status','--porcelain')) throw new Error('Source mismatch or dirty checkout');
+const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', retries:0, cases:[], expected:spec.cases.length };
+const save = () => writeFile(resolve(output,'browser-report.json'), JSON.stringify(report,null,2)+'\n');
+await save();
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server = createServer(async (req,res) => {
+  try {
+    const path = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+    if(req.method==='GET' && path==='/favicon.ico'){res.writeHead(204).end();return;}
+    if (req.method !== 'GET' || !/^\/(?:test|dist)\/[a-zA-Z0-9_./-]+$/.test(path) || path.split('/').includes('..')) {res.writeHead(404).end();return;}
+    const file = await realpath(resolve(source,'.'+path));
+    if (!file.startsWith(source+sep) || !mime[extname(file)]) {res.writeHead(404).end();return;}
+    const body = await readFile(file);
+    res.writeHead(200,{'Content-Type':mime[extname(file)],'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(body);
+  } catch {res.writeHead(404).end();}
+});
+let browser;
+try {
+  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
+  const origin='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch({headless:true,timeout:60000});
+  report.browser=browser.version();
+  await save();
+  for (const c of spec.cases) {
+    const started=performance.now();
+    const row={id:c.id,path:c.path,query:c.query,timeoutMs:c.timeoutMs,startedAt:new Date().toISOString(),status:'ERROR',console:[],pageErrors:[],requestErrors:[],resultText:''};
+    report.cases.push(row);
+    await save();
+    let context,page,traceStarted=false, phase='context', closing=false;
+    const add=(arr,x)=>{if(arr.length<200)arr.push(String(x).slice(0,2000));else row.diagnosticsTruncated=true;};
+    let signalFatal;
+    const fatal=new Promise(ok=>{signalFatal=ok;});
+    const failEvent=(arr,msg,kind)=>{if(!closing){add(arr,msg);signalFatal({fatal:kind});}};
+    try {
+      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:report.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
+      await context.route('**/*',route=>{
+        const url=route.request().url();
+        if (url.startsWith(origin+'/') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
+        failEvent(row.requestErrors,'Blocked external request: '+url,'RESOURCE_ERROR');return route.abort();
+      });
+      page=await context.newPage();
+      page.on('pageerror',e=>failEvent(row.pageErrors,e.stack||e.message,'PAGE_ERROR'));
+      page.on('crash',()=>failEvent(row.pageErrors,'Browser page crashed','PAGE_ERROR'));
+      page.on('console',m=>{if(['warning','error'].includes(m.type()))add(row.console,m.type()+': '+m.text());});
+      page.on('requestfailed',r=>failEvent(row.requestErrors,r.url()+' '+(r.failure()?.errorText||''),'RESOURCE_ERROR'));
+      page.on('response',r=>{if(r.status()>=400)failEvent(row.requestErrors,r.status()+' '+r.url(),'RESOURCE_ERROR');});
+      await context.tracing.start({screenshots:true,snapshots:true,sources:false});
+      traceStarted=true;
+      phase='navigation';
+      const nav=await Promise.race([page.goto(origin+'/'+c.path+'?'+c.query,{waitUntil:'domcontentloaded',timeout:30000}),fatal]);
+      if(nav?.fatal){row.status=nav.fatal;throw new Error('Browser event during navigation');}
+      if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
+      row.browserClock=await page.evaluate(()=>({local:new Date().toString(),iso:new Date().toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:new Date().getMonth()+1}));
+      phase='result';
+      const terminal=await Promise.race([page.waitForFunction(()=> {
+        const s=document.getElementById('res')?.textContent||'';
+        return s.split(/\r?\n/).some(l=>/^(?:ALLE OK|FEHLER(?:\s.*)?)$/.test(l.trim()));
+      },null,{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
+      if(terminal.fatal){row.status=terminal.fatal;throw new Error('Browser event before completion');}
+      const content=await page.locator('#res').textContent({timeout:5000});
+      row.resultText=content||'';
+      const lines=row.resultText.split(/\r?\n/).map(x=>x.trim());
+      const pass=lines.filter(x=>x==='ALLE OK').length, fail=lines.filter(x=>/^FEHLER(?:\s|$)/.test(x)).length;
+      row.assertions={ok:lines.filter(x=>/^OK\s+/.test(x)).length,failed:lines.filter(x=>/^FAIL(?:\s|$)/.test(x)).length};
+      row.expectedAssertions=row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions;
+      if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
+      else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
+      else row.status='PASS';
+    } catch(e) {
+      row.error=String(e.stack||e).slice(0,12000);
+      if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
+    } finally {
+      if(page) {
+        try {row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
+        if(row.pageErrors.length)row.status='PAGE_ERROR';
+        else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
+        if(row.status!=='PASS'){
+          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);}
+        }
+      }
+      closing=true;
+      if(context){
+        try{if(traceStarted)await context.tracing.stop(row.status==='PASS'?{}:{path:resolve(output,c.id+'.trace.zip')});}catch(e){row.traceError=String(e);if(row.status==='PASS')row.status='HARNESS_ERROR';}
+        try{await context.close();}catch(e){row.closeError=String(e);if(row.status==='PASS')row.status='HARNESS_ERROR';}
+      }
+      row.durationMs=Math.round(performance.now()-started);
+      await save();
+      console.log(c.id+': '+row.status+' ('+row.durationMs+' ms)');
+    }
+  }
+} catch(e){report.harnessError=String(e.stack||e).slice(0,12000);}
+finally {
+  try{if(browser)await browser.close();}catch(e){report.cleanupError=String(e);}
+  const closed=new Promise(ok=>server.close(()=>ok()));
+  server.closeAllConnections();
+  await closed;
+  report.finishedAt=new Date().toISOString();
+  report.passed=report.cases.filter(c=>c.status==='PASS').length;
+  report.success=!report.harnessError&&!report.cleanupError&&report.cases.length===report.expected&&report.passed===report.expected&&git('status','--porcelain')==='';
+  await save();
+  if(!report.success)process.exitCode=1;
+}
