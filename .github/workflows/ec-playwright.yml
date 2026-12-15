@@ -13,13 +13,14 @@ jobs:
     timeout-minutes: 30
     env:
       SOURCE_SHA: 199d726ba574d91e1dcbf81a84630d2b01b862bd
-      EVIDENCE: ${{ runner.temp }}/ec-playwright-evidence
     steps:
       - name: Initialize evidence
         shell: bash
         run: |
           set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/ec-playwright-evidence"
           mkdir -p "$EVIDENCE"
+          printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
           printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
