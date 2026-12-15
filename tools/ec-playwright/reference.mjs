@@ -12,6 +12,9 @@ await mkdir(output, { recursive: true });
 const git = (...args) => execFileSync('git', ['-C', source, ...args], {encoding:'utf8'}).trim();
 if (git('rev-parse','HEAD') !== spec.sourceSha || git('status','--porcelain')) throw new Error('Source mismatch or dirty checkout');
 const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', retries:0, cases:[], expected:spec.cases.length };
+const mdiPackage=JSON.parse(await readFile(new URL('./node_modules/@mdi/svg/package.json',import.meta.url),'utf8'));
+if(mdiPackage.version!=='7.4.47')throw new Error('Unexpected MDI SVG package version');
+report.iconSource='@mdi/svg@7.4.47 (local, locked)';
 const save = () => writeFile(resolve(output,'browser-report.json'), JSON.stringify(report,null,2)+'\n');
 await save();
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -35,7 +38,7 @@ try {
   await save();
   for (const c of spec.cases) {
     const started=performance.now();
-    const row={id:c.id,path:c.path,query:c.query,timeoutMs:c.timeoutMs,startedAt:new Date().toISOString(),status:'ERROR',console:[],pageErrors:[],requestErrors:[],resultText:''};
+    const row={id:c.id,path:c.path,query:c.query,timeoutMs:c.timeoutMs,startedAt:new Date().toISOString(),status:'ERROR',console:[],pageErrors:[],requestErrors:[],resultText:'',localIcons:[]};
     report.cases.push(row);
     await save();
     let context,page,traceStarted=false, phase='context', closing=false;
@@ -45,9 +48,19 @@ try {
     const failEvent=(arr,msg,kind)=>{if(!closing){add(arr,msg);signalFatal({fatal:kind});}};
     try {
       context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:report.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
-      await context.route('**/*',route=>{
+      await context.route('**/*',async route=>{
         const url=route.request().url();
         if (url.startsWith(origin+'/') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
+        // The upstream test-only ha-icon shim fetches these versioned MDI SVGs.
+        // Serve the same locked package locally, without allowing external browser access.
+        const icon=/^https:\/\/cdn\.jsdelivr\.net\/npm\/@mdi\/svg@7\.4\.47\/svg\/([a-z0-9-]+)\.svg$/.exec(url);
+        if(icon && route.request().method()==='GET'){
+          try{
+            const body=await readFile(new URL('./node_modules/@mdi/svg/svg/'+icon[1]+'.svg',import.meta.url));
+            if(!row.localIcons.includes(icon[1]))row.localIcons.push(icon[1]);
+            return await route.fulfill({status:200,contentType:'image/svg+xml',headers:{'access-control-allow-origin':'*'},body});
+          }catch(e){failEvent(row.requestErrors,'Local MDI SVG unavailable: '+icon[1]+' '+String(e),'RESOURCE_ERROR');return route.abort();}
+        }
         failEvent(row.requestErrors,'Blocked external request: '+url,'RESOURCE_ERROR');return route.abort();
       });
       page=await context.newPage();
