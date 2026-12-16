@@ -1,5 +1,6 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
+import { inspectUI } from './a2-ui.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -48,7 +49,7 @@ try {
     const fatal=new Promise(ok=>{signalFatal=ok;});
     const failEvent=(arr,msg,kind)=>{if(!closing){add(arr,msg);signalFatal({fatal:kind});}};
     try {
-      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:row.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
+      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:row.viewport,deviceScaleFactor:1,hasTouch:!!c.touch,isMobile:!!c.touch,serviceWorkers:'block'});
       await context.route('**/*',async route=>{
         const url=route.request().url();
         if (url.startsWith(origin+'/') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
@@ -78,6 +79,14 @@ try {
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
       row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:d.getMonth()+1,day:d.getDate()};});
       phase='result';
+      if(c.resultFormat==='a2-ui'){
+        row.expectedAssertions=c.expectedAssertions;
+        const result=await Promise.race([inspectUI(page,c,output),fatal.then(x=>{throw Error(x.fatal);})]);
+        row.evaluations=result.checks;row.observations=result.observations;
+        row.assertions={ok:result.checks.filter(x=>x.ok).length,failed:result.checks.filter(x=>!x.ok).length};
+        row.resultText=result.checks.map(x=>(x.ok?'OK ':'FAIL ')+x.name+' -> '+JSON.stringify(x.actual)).join('\n');
+        row.status=row.assertions.failed===0?'PASS':'ASSERTION_FAILURE';
+      }else{
       const terminal=await Promise.race([page.waitForFunction((format)=> {
         const s=document.getElementById('res')?.textContent||'';
         return s.split(/\r?\n/).some(l=>format==='english-counted'?/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(l.trim()):/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
@@ -96,16 +105,17 @@ try {
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
+      }
     } catch(e) {
       row.error=String(e.stack||e).slice(0,12000);
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
     } finally {
       if(page) {
-        try {row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try {if(c.resultFormat!=='a2-ui')row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
-        if(row.status!=='PASS'){
-          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);}
+        if(row.status!=='PASS'||c.resultFormat==='a2-ui'){
+          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='a2-ui'&&row.status==='PASS')row.status='HARNESS_ERROR';}
         }
       }
       closing=true;
