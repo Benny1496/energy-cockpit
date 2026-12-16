@@ -3,117 +3,52 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "devices-oneroom",
-      "path": "test/devices-oneroom.html",
+      "id": "v0452-wishes",
+      "path": "test/v0452-wishes.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "sourceSha256": "72ecf13e98e8d2f006aaa627caef8db0aa507239b7fe61873587ef5919cb8d8d",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "v0453-wishes",
+      "path": "test/v0453-wishes.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 29,
+      "januaryAssertions": 29,
+      "sourceSha256": "6c07df54b96b9923657899e56575ce2748d17137e5fb3a397be932dd931fd715",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "v0470-big",
+      "path": "test/v0470-big.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 31,
+      "januaryAssertions": 31,
+      "sourceSha256": "398422b3ae2cd1a7282cf9b8665290ae672d35ad4789005dd47b6f40b2fc29d7",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "v0480-wishes",
+      "path": "test/v0480-wishes.html",
       "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "sourceSha256": "1f8c5597226eabae22c70bc8a2c7c0718d9bccc3922a1fdc9ec590b2d3e6d9b8",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "devices-sensor",
-      "path": "test/devices-sensor.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 13,
-      "januaryAssertions": 13,
-      "sourceSha256": "2fa52d0834bcf372a72e38bcf9c53307bb71492b16f5b18e52a6048b71d0ab7b",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "devices-textsize",
-      "path": "test/devices-textsize.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 12,
-      "januaryAssertions": 12,
-      "sourceSha256": "39182f20679d4ffc853b011b8aded720714d2ffc7012d88411574d3dfcd939cb",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "devices-year",
-      "path": "test/devices-year.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 1,
-      "januaryAssertions": 1,
-      "sourceSha256": "257391fac08e0c38c591d9796802b377a2ecc4cfb172c65471794f24f2e1b0ef",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "editor-lists",
-      "path": "test/editor-lists.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 2,
-      "januaryAssertions": 2,
-      "sourceSha256": "ed0c376d25ecae7380e73457cfd56f51f740a760a72059c8bcf26b433bdca325",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "i18n-lang",
-      "path": "test/i18n-lang.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 14,
-      "januaryAssertions": 14,
-      "sourceSha256": "febbfccb2d46a8d60a37826b81196da004016b12a28c5ae1a599f65cd4df4f55",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard-forecast",
-      "path": "test/wizard-forecast.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 7,
-      "januaryAssertions": 7,
-      "sourceSha256": "5d1c8e37e46fca677037f6704648533375cb67d63ee691745cae4a8b47e70422",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard-help",
-      "path": "test/wizard-help.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "sourceSha256": "74aadca5382df1bba115d2f62a780dc2de99443cfe50d8ecc230357d76b5a907",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard-minus",
-      "path": "test/wizard-minus.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "sourceSha256": "5eb6f402c111ea8a21a450d8ccb6271cbe6c4cc6585f2567b30f748129cd2dcc",
+      "timeoutMs": 120000,
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "7682c9364c29c373846ac11a870242e5ac08260eb90c87525699521177f95060",
       "viewport": {
         "width": 1280,
         "height": 1000
