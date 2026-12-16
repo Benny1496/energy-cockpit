@@ -1,144 +1,20 @@
 {
   "schema": 1,
-  "sourceSha": "648e441994aae13b6df4f11e7bf54a45d66a2291",
+  "sourceSha": "7754df09d9451e9d4faab22b2aa66b8bf05a12a1",
   "cases": [
     {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
+      "id": "stats-costs",
+      "path": "test/stats-costs.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 180000,
+      "expectedAssertions": 46,
+      "januaryAssertions": 43,
+      "sourceSha256": "3efe64770cecb09a1ff7bd996ae2455f2083dbfec50d74ddecc1d566b8484b67",
       "viewport": {
         "width": 1280,
         "height": 1000
       },
-      "id": "zero-current",
-      "query": "still=1",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "1,00"
-        },
-        {
-          "period": "year",
-          "field": "feed",
-          "expected": "4,10"
-        },
-        {
-          "period": "all",
-          "field": "feed",
-          "expected": "5,65"
-        },
-        {
-          "period": "all",
-          "field": "amo",
-          "expected": "66"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "hourly-feed-only",
-      "query": "still=1",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "0,54"
-        },
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "0,54"
-        },
-        {
-          "period": "day",
-          "field": "cost",
-          "expected": "0,90"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "zero-no-history",
-      "query": "still=1",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "—"
-        },
-        {
-          "period": "year",
-          "field": "feed",
-          "expected": "—"
-        },
-        {
-          "period": "all",
-          "field": "feed",
-          "expected": "—"
-        },
-        {
-          "period": "all",
-          "field": "amo",
-          "expected": "59"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "hourly-zero-current",
-      "query": "still=1",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "0,54"
-        },
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "0,54"
-        },
-        {
-          "period": "day",
-          "field": "cost",
-          "expected": "0,90"
-        }
-      ]
+      "firstDayAdjustment": -1
     }
   ]
 }

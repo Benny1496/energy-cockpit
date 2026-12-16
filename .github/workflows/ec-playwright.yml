@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_SHA: 648e441994aae13b6df4f11e7bf54a45d66a2291
+      SOURCE_SHA: 7754df09d9451e9d4faab22b2aa66b8bf05a12a1
     steps:
       - name: Initialize evidence
         shell: bash
@@ -41,9 +41,9 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test ! -n "$(git status --porcelain)"
-          cat > "$EVIDENCE/original-sha256.txt" <<'A2_P2_HASHES'
-          5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0  test/stats-feedhist.html
-          A2_P2_HASHES
+          cat > "$EVIDENCE/original-sha256.txt" <<'B3_P2_HASHES'
+          3efe64770cecb09a1ff7bd996ae2455f2083dbfec50d74ddecc1d566b8484b67  test/stats-costs.html
+          B3_P2_HASHES
           sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
           printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
           failure=0
@@ -66,7 +66,7 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser EC-T003-A2-P2-R1 isolated feed diagnostics and controls (14 checks)
+      - name: Browser EC-T003-B3-P2 corrected upstream stats-costs (46 December assertions, no retries)
         shell: bash
         run: |
           set -euo pipefail
@@ -92,7 +92,7 @@ jobs:
             failure=1
           fi
           if [[ -s "$EVIDENCE/browser-report.json" ]]; then
-            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==4||r.retries!==0||r.clock!=="real-timers-fixed-calendar"||s.cases.length!==4||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==14)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||(c.resultFormat==="a2-feed"&&(!Array.isArray(x.evaluations)||x.evaluations.length!==expected||x.evaluations.filter(v=>v.ok===true).length!==x.assertions?.ok||!x.observations?.requests?.length||x.observations.requests.some(q=>!q.response)||x.fixedTime!==c.fixedTime||new Date(x.browserClock.iso).getTime()!==new Date(c.fixedTime).getTime()||!fs.existsSync(p+"/"+c.id+".png")))||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" external feed checks accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==1||r.retries!==0||r.clock!=="real"||s.cases.length!==1||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==46)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" original assertions accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           else
             printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"
             failure=1

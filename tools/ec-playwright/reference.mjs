@@ -1,6 +1,5 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
-import { inspectFeed } from './a2-feed.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -12,7 +11,7 @@ const output = resolve(process.argv[3]);
 await mkdir(output, { recursive: true });
 const git = (...args) => execFileSync('git', ['-C', source, ...args], {encoding:'utf8'}).trim();
 if (git('rev-parse','HEAD') !== spec.sourceSha || git('status','--porcelain')) throw new Error('Source mismatch or dirty checkout');
-const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real-timers-fixed-calendar', retries:0, cases:[], expected:spec.cases.length };
+const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', retries:0, cases:[], expected:spec.cases.length };
 const mdiPackage=JSON.parse(await readFile(new URL('./node_modules/@mdi/svg/package.json',import.meta.url),'utf8'));
 if(mdiPackage.version!=='7.4.47')throw new Error('Unexpected MDI SVG package version');
 report.iconSource='@mdi/svg@7.4.47 (local, locked)';
@@ -49,7 +48,7 @@ try {
     const fatal=new Promise(ok=>{signalFatal=ok;});
     const failEvent=(arr,msg,kind)=>{if(!closing){add(arr,msg);signalFatal({fatal:kind});}};
     try {
-      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:row.viewport,deviceScaleFactor:1,hasTouch:!!c.touch,isMobile:!!c.touch,serviceWorkers:'block'});
+      context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:row.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
       await context.route('**/*',async route=>{
         const url=route.request().url();
         if (url.startsWith(origin+'/') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
@@ -66,7 +65,6 @@ try {
         failEvent(row.requestErrors,'Blocked external request: '+url,'RESOURCE_ERROR');return route.abort();
       });
       page=await context.newPage();
-      if(c.fixedTime){await page.clock.setFixedTime(new Date(c.fixedTime));row.fixedTime=c.fixedTime;}
       page.on('pageerror',e=>failEvent(row.pageErrors,e.stack||e.message,'PAGE_ERROR'));
       page.on('crash',()=>failEvent(row.pageErrors,'Browser page crashed','PAGE_ERROR'));
       page.on('console',m=>{if(['warning','error'].includes(m.type()))add(row.console,m.type()+': '+m.text());});
@@ -80,14 +78,6 @@ try {
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
       row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:d.getMonth()+1,day:d.getDate()};});
       phase='result';
-      if(c.resultFormat==='a2-feed'){
-        row.expectedAssertions=c.expectedAssertions;
-        const result=await Promise.race([inspectFeed(page,c,output),fatal.then(x=>{throw Error(x.fatal);})]);
-        row.evaluations=result.checks;row.observations=result.observations;
-        row.assertions={ok:result.checks.filter(x=>x.ok).length,failed:result.checks.filter(x=>!x.ok).length};
-        row.resultText=result.checks.map(x=>(x.ok?'OK ':'FAIL ')+x.name+' -> '+JSON.stringify(x.actual)).join('\n');
-        row.status=row.assertions.failed===0?'PASS':'ASSERTION_FAILURE';
-      }else{
       const terminal=await Promise.race([page.waitForFunction((format)=> {
         const s=document.getElementById('res')?.textContent||'';
         return s.split(/\r?\n/).some(l=>format==='english-counted'?/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(l.trim()):/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
@@ -106,17 +96,16 @@ try {
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
-      }
     } catch(e) {
       row.error=String(e.stack||e).slice(0,12000);
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
     } finally {
       if(page) {
-        try {if(c.resultFormat!=='a2-feed')row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try {row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
-        if(row.status!=='PASS'||c.resultFormat==='a2-feed'){
-          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='a2-feed'&&row.status==='PASS')row.status='HARNESS_ERROR';}
+        if(row.status!=='PASS'){
+          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);}
         }
       }
       closing=true;
