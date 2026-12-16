@@ -1,6 +1,7 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
 import { observeLayout } from './layout-diagnostics.mjs';
+import { inspectViewports } from './viewport-diagnostics.mjs';
 import { registerReferenceFont, attachFontDiagnostics } from './font-diagnostics.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
@@ -145,6 +146,8 @@ try {
       }
     }
   }
+  // Original reports have already been written and their contexts closed.
+  await inspectViewports(browser,origin,output,fontMode,process.argv[6],sourceSha);
 } catch(e){report.harnessError=String(e.stack||e).slice(0,12000);}
 finally {
   try{if(browser)await browser.close();}catch(e){report.cleanupError=String(e);}
