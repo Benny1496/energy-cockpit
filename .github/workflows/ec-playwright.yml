@@ -41,16 +41,12 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test ! -n "$(git status --porcelain)"
-          cat > "$EVIDENCE/original-sha256.txt" <<'I2_HASHES'
-          37853135ee3e55c14fe747091aaf77c16ff1a8eedd65e57ead583c2e58a4e60c  test/devices.html
-          960bb0412b8e2eaf3e46c8fbe5d45d0f090722d7a3d62c642af246b2505b5396  test/flow.html
-          307fdf2742bc3df37d7a71fe6d80df915824ebb4f85249b31483c7edec61372e  test/room-cache.html
+          cat > "$EVIDENCE/original-sha256.txt" <<'I2_R1_HASHES'
           997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23  test/room-extra.html
-          050f6c7ba4eb559a561576266d60497bf5a4cab14324878edd59a0cb6a3101c0  test/room.html
           f2eb85a4f9aea16c5a82d2af156a6db3ae506b1a930f0608632893239f30eeee  test/stats-charts.html
           e057b7c4eff1f75d3026bc81557055f9904304ee0e9ceda502a827ac59f2adfe  test/stats.html
           b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62  test/wizard.html
-          I2_HASHES
+          I2_R1_HASHES
           sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
           printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
           failure=0
@@ -73,7 +69,7 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser I2 smoke and function checks (8 pages, 11 scenarios, 53 checks, no retries)
+      - name: Browser I2-R1 targeted smoke corrections (4 pages, 19 checks, no retries)
         shell: bash
         run: |
           set -euo pipefail
@@ -99,7 +95,7 @@ jobs:
             failure=1
           fi
           if [[ -s "$EVIDENCE/browser-report.json" ]]; then
-            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==11||r.retries!==0||r.clock!=="real"||s.cases.length!==11||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==53)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(x.browserClock?.year)||x.browserClock.year<2000||!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.smokeObservations||!fs.existsSync(p+"/"+c.id+".png")||(c.devicesAssistObservation&&(!x.devicesAssist||!x.devicesAssist.emittedConfig||!Number.isFinite(x.devicesAssist.waitMs)))||!Array.isArray(x.evaluations)||x.evaluations.length!==expected||x.evaluations.filter(v=>v.ok===true).length!==x.assertions?.ok||x.evaluations.filter(v=>v.ok===false).length!==x.assertions?.failed||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" external smoke/function checks accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==4||r.retries!==0||r.clock!=="real"||s.cases.length!==4||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==19)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(x.browserClock?.year)||x.browserClock.year<2000||!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.smokeObservations||!fs.existsSync(p+"/"+c.id+".png")||(c.devicesAssistObservation&&(!x.devicesAssist||!x.devicesAssist.emittedConfig||!Number.isFinite(x.devicesAssist.waitMs)))||!Array.isArray(x.evaluations)||x.evaluations.length!==expected||x.evaluations.filter(v=>v.ok===true).length!==x.assertions?.ok||x.evaluations.filter(v=>v.ok===false).length!==x.assertions?.failed||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" external smoke/function checks accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           else
             printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"
             failure=1

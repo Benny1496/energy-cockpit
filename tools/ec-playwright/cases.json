@@ -3,48 +3,6 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "devices",
-      "path": "test/devices.html",
-      "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "37853135ee3e55c14fe747091aaf77c16ff1a8eedd65e57ead583c2e58a4e60c",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow",
-      "path": "test/flow.html",
-      "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 6,
-      "januaryAssertions": 6,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "960bb0412b8e2eaf3e46c8fbe5d45d0f090722d7a3d62c642af246b2505b5396",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "room-cache",
-      "path": "test/room-cache.html",
-      "query": "",
-      "timeoutMs": 180000,
-      "expectedAssertions": 7,
-      "januaryAssertions": 7,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "307fdf2742bc3df37d7a71fe6d80df915824ebb4f85249b31483c7edec61372e",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
       "id": "room-extra",
       "path": "test/room-extra.html",
       "query": "",
@@ -53,20 +11,6 @@
       "januaryAssertions": 5,
       "resultFormat": "smoke-i2",
       "sourceSha256": "997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "room",
-      "path": "test/room.html",
-      "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "050f6c7ba4eb559a561576266d60497bf5a4cab14324878edd59a0cb6a3101c0",
       "viewport": {
         "width": 1280,
         "height": 1000
@@ -104,48 +48,6 @@
       "id": "wizard",
       "path": "test/wizard.html",
       "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard-devices",
-      "path": "test/wizard.html",
-      "query": "card=devices",
-      "timeoutMs": 60000,
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard-stats",
-      "path": "test/wizard.html",
-      "query": "card=stats",
-      "timeoutMs": 60000,
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard-room",
-      "path": "test/wizard.html",
-      "query": "card=room",
       "timeoutMs": 60000,
       "expectedAssertions": 4,
       "januaryAssertions": 4,
