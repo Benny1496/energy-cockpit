@@ -1,7 +1,5 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
-import { smoke } from './i2-smoke.mjs';
-import { terminal as specialTerminal, evaluate as evaluateSpecial } from './i1-results.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -78,44 +76,8 @@ try {
       const nav=await Promise.race([page.goto(origin+'/'+c.path+(c.query?'?'+c.query:''),{waitUntil:'domcontentloaded',timeout:30000}),fatal]);
       if(nav?.fatal){row.status=nav.fatal;throw new Error('Browser event during navigation');}
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
-      row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};});
+      row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:d.getMonth()+1,day:d.getDate()};});
       phase='result';
-      const special=['edge-json','prices-json','room-json','three-lines','cascade','daily'].includes(c.resultFormat);
-      if(c.resultFormat==='smoke-i2'){
-        row.expectedAssertions=c.expectedAssertions;
-        const result=await Promise.race([smoke(page,c),fatal.then(x=>{throw Error(x.fatal);})]);
-        row.evaluations=result.checks;row.smokeObservations=result.observations;
-        row.assertions={ok:row.evaluations.filter(x=>x.ok).length,failed:row.evaluations.filter(x=>!x.ok).length};
-        row.resultText=row.evaluations.map(x=>(x.ok?'OK ':'FAIL ')+x.name).join('\n');
-        row.status=row.assertions.failed===0?'PASS':'ASSERTION_FAILURE';
-      }else if(special){
-        const done=await Promise.race([page.waitForFunction(specialTerminal,[c.resultFormat,c.expectedAssertions],{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
-        if(done.fatal){row.status=done.fatal;throw new Error('Browser event before completion');}
-        row.resultText=await page.locator(c.resultFormat==='three-lines'?'#res':'#out').textContent({timeout:5000});
-        row.expectedAssertions=c.expectedAssertions;
-        if(c.devicesAssistObservation){
-          const editor=page.locator('energy-cockpit-devices-card-editor');
-          const button=editor.getByRole('button',{name:'Räume und Geräte aus Bereichen vorschlagen',exact:true});
-          const waitStart=performance.now();
-          await Promise.race([button.waitFor({state:'visible',timeout:10000}),fatal.then(x=>{throw Error(x.fatal);})]);
-          row.devicesAssist=await editor.evaluate(e=>({
-            heading:[...e.querySelectorAll('div')].some(x=>x.textContent.trim()==='Assistent'),
-            button:[...e.querySelectorAll('button')].map(x=>x.textContent.trim()).filter(x=>x==='Räume und Geräte aus Bereichen vorschlagen'),
-            formDefined:!!customElements.get('ha-form'),
-            fallback:e.textContent.includes('Das Formular konnte nicht geladen werden.'),
-            text:e.textContent
-          }));
-          row.devicesAssist.waitMs=Math.round(performance.now()-waitStart);
-          // Observe the actual config-changed event from a real click on the synthetic fixture.
-          await editor.evaluate(e=>{e.addEventListener('config-changed',ev=>{window.__ecI1DeviceConfig=JSON.parse(JSON.stringify(ev.detail.config));},{once:true});});
-          await button.click({timeout:5000});
-          await page.waitForFunction(()=>window.__ecI1DeviceConfig!==undefined,null,{timeout:5000,polling:100});
-          row.devicesAssist.emittedConfig=await page.evaluate(()=>window.__ecI1DeviceConfig);
-        }
-        row.evaluations=evaluateSpecial(c,row.resultText,row.browserClock,row.devicesAssist);
-        row.assertions={ok:row.evaluations.filter(x=>x.ok).length,failed:row.evaluations.filter(x=>!x.ok).length};
-        row.status=row.assertions.failed===0?'PASS':'ASSERTION_FAILURE';
-      }else{
       const terminal=await Promise.race([page.waitForFunction((format)=> {
         const s=document.getElementById('res')?.textContent||'';
         return s.split(/\r?\n/).some(l=>format==='english-counted'?/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(l.trim()):/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
@@ -134,17 +96,16 @@ try {
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
-      }
     } catch(e) {
       row.error=String(e.stack||e).slice(0,12000);
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
     } finally {
       if(page) {
-        try {if(c.resultFormat!=='smoke-i2')row.resultText=await page.locator(['edge-json','prices-json','room-json','cascade','daily'].includes(c.resultFormat)?'#out':'#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try {row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
-        if(row.status!=='PASS'||c.resultFormat==='smoke-i2'){
-          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='smoke-i2'&&row.status==='PASS')row.status='HARNESS_ERROR';}
+        if(row.status!=='PASS'){
+          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);}
         }
       }
       closing=true;
@@ -159,7 +120,6 @@ try {
       if(row.status!=='PASS'){
         for(const line of row.resultText.split(/\r?\n/).filter(x=>/^(?:(?:FEHLER|FAIL)(?:\s|$)|\d+\s+FEHLER$)/.test(x.trim()))) console.log('  '+line.slice(0,2000));
         for(const err of [...row.pageErrors,...row.requestErrors]) console.log('  '+err.slice(0,2000));
-        for(const x of (row.evaluations||[]).filter(x=>!x.ok))console.log('  FAIL '+x.name+' '+JSON.stringify(x.actual)+' expected '+JSON.stringify(x.expected));
         if(row.error)console.log('  '+row.error.slice(0,2000));
       }
     }

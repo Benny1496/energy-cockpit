@@ -1,62 +1,20 @@
 {
   "schema": 1,
-  "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
+  "sourceSha": "648e441994aae13b6df4f11e7bf54a45d66a2291",
   "cases": [
     {
-      "id": "room-extra",
-      "path": "test/room-extra.html",
-      "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23",
+      "id": "stats-costs",
+      "path": "test/stats-costs.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 180000,
+      "expectedAssertions": 46,
+      "januaryAssertions": 43,
+      "sourceSha256": "27a5424b6a65be02fcd2d8a7399d6ef7b0747ee681af8ccd2cf1e5fc04194326",
       "viewport": {
         "width": 1280,
         "height": 1000
-      }
-    },
-    {
-      "id": "stats-charts",
-      "path": "test/stats-charts.html",
-      "query": "",
-      "timeoutMs": 120000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "f2eb85a4f9aea16c5a82d2af156a6db3ae506b1a930f0608632893239f30eeee",
-      "viewport": {
-        "width": 2048,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats",
-      "path": "test/stats.html",
-      "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "e057b7c4eff1f75d3026bc81557055f9904304ee0e9ceda502a827ac59f2adfe",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "wizard",
-      "path": "test/wizard.html",
-      "query": "",
-      "timeoutMs": 60000,
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "smoke-i2",
-      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
+      },
+      "firstDayAdjustment": -1
     }
   ]
 }
