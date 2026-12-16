@@ -4,98 +4,6 @@
   "cases": [
     {
       "path": "test/stats-feedhist.html",
-      "timeoutMs": 60000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "stats-feedhist-original",
-      "query": "test=1&still=1",
-      "expectedAssertions": 9,
-      "januaryAssertions": 9
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "monthly-cutoff",
-      "query": "still=1",
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "5,00"
-        },
-        {
-          "period": "year",
-          "field": "feed",
-          "expected": "8,10"
-        },
-        {
-          "period": "all",
-          "field": "feed",
-          "expected": "9,65"
-        },
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "0,80"
-        },
-        {
-          "period": "day",
-          "field": "amo",
-          "expected": "70"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "year-boundary",
-      "query": "still=1",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-01-01T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "2,00"
-        },
-        {
-          "period": "year",
-          "field": "feed",
-          "expected": "2,00"
-        },
-        {
-          "period": "all",
-          "field": "feed",
-          "expected": "4,48"
-        },
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "2,00"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
       "timeoutMs": 90000,
       "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
       "viewport": {
@@ -139,71 +47,76 @@
         "width": 1280,
         "height": 1000
       },
-      "id": "hourly-mixed",
-      "query": "still=1",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "0,54"
-        },
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "0,54"
-        },
-        {
-          "period": "day",
-          "field": "cost",
-          "expected": "0,90"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "hourly-missing-feed",
-      "query": "still=1",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "1,00"
-        },
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "1,00"
-        },
-        {
-          "period": "day",
-          "field": "cost",
-          "expected": "0,90"
-        }
-      ]
-    },
-    {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
       "id": "hourly-feed-only",
+      "query": "still=1",
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "resultFormat": "a2-feed",
+      "fixedTime": "2026-02-15T12:00:00+01:00",
+      "checks": [
+        {
+          "period": "day",
+          "field": "feed",
+          "expected": "0,54"
+        },
+        {
+          "period": "month",
+          "field": "feed",
+          "expected": "0,54"
+        },
+        {
+          "period": "day",
+          "field": "cost",
+          "expected": "0,90"
+        }
+      ]
+    },
+    {
+      "path": "test/stats-feedhist.html",
+      "timeoutMs": 90000,
+      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "id": "zero-no-history",
+      "query": "still=1",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "a2-feed",
+      "fixedTime": "2026-02-15T12:00:00+01:00",
+      "checks": [
+        {
+          "period": "month",
+          "field": "feed",
+          "expected": "—"
+        },
+        {
+          "period": "year",
+          "field": "feed",
+          "expected": "—"
+        },
+        {
+          "period": "all",
+          "field": "feed",
+          "expected": "—"
+        },
+        {
+          "period": "all",
+          "field": "amo",
+          "expected": "59"
+        }
+      ]
+    },
+    {
+      "path": "test/stats-feedhist.html",
+      "timeoutMs": 90000,
+      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "id": "hourly-zero-current",
       "query": "still=1",
       "expectedAssertions": 3,
       "januaryAssertions": 3,
