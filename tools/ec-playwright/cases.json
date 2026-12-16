@@ -3,20 +3,7 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "stats-colors",
-      "path": "test/stats-colors.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 8,
-      "januaryAssertions": 8,
-      "sourceSha256": "cfcbbff6f531c06c5dbbaed89cddc26a7c82642a14676105146ac0f3297a6408",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-fit",
+      "id": "stats-fit-system",
       "path": "test/stats-fit.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
@@ -26,98 +13,22 @@
       "viewport": {
         "width": 1280,
         "height": 1000
-      }
+      },
+      "fontMode": "system"
     },
     {
-      "id": "stats-hide",
-      "path": "test/stats-hide.html",
+      "id": "stats-fit-inter",
+      "path": "test/stats-fit.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 13,
-      "januaryAssertions": 13,
-      "sourceSha256": "1c10850f86c7f6584f5ba5b8d21d1c65baf6ed60b6291d9d2e051aff1e77e480",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-loading",
-      "path": "test/stats-loading.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 120000,
       "expectedAssertions": 7,
       "januaryAssertions": 7,
-      "sourceSha256": "3aacb071c2b75b0953adb52c18498940994c2fb8fe8ab771144f960778a1263f",
+      "sourceSha256": "57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83",
       "viewport": {
         "width": 1280,
         "height": 1000
-      }
-    },
-    {
-      "id": "stats-polish",
-      "path": "test/stats-polish.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 13,
-      "januaryAssertions": 13,
-      "sourceSha256": "6704a60a39f5ce3575e97eaad30fa07f72108ec1ff00b82d56e305d4112c0bcb",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-revisit",
-      "path": "test/stats-revisit.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 8,
-      "januaryAssertions": 8,
-      "sourceSha256": "379860127ede6acd8f056f2c4ae6effcd79b268a479ebc9c78a2931dba889995",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-stable",
-      "path": "test/stats-stable.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 16,
-      "januaryAssertions": 16,
-      "sourceSha256": "63c92b8b7081c3cdf0260adb575c9a1cb8d17a5effe517be2f6794d70a6585eb",
-      "viewport": {
-        "width": 2048,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-start",
-      "path": "test/stats-start.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 10,
-      "januaryAssertions": 10,
-      "sourceSha256": "bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-timezone",
-      "path": "test/stats-timezone.html",
-      "query": "test=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 25,
-      "januaryAssertions": 25,
-      "sourceSha256": "f1a9b491121c18e210b60b12905e7807a38846a617d2ee582764a8ba70dc0e4b",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
+      },
+      "fontMode": "inter"
     }
   ]
 }

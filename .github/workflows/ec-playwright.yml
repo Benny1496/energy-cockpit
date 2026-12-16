@@ -41,17 +41,9 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test ! -n "$(git status --porcelain)"
-          cat > "$EVIDENCE/original-sha256.txt" <<'G3_HASHES'
-          cfcbbff6f531c06c5dbbaed89cddc26a7c82642a14676105146ac0f3297a6408  test/stats-colors.html
+          cat > "$EVIDENCE/original-sha256.txt" <<'G3_R1_HASHES'
           57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83  test/stats-fit.html
-          1c10850f86c7f6584f5ba5b8d21d1c65baf6ed60b6291d9d2e051aff1e77e480  test/stats-hide.html
-          3aacb071c2b75b0953adb52c18498940994c2fb8fe8ab771144f960778a1263f  test/stats-loading.html
-          6704a60a39f5ce3575e97eaad30fa07f72108ec1ff00b82d56e305d4112c0bcb  test/stats-polish.html
-          379860127ede6acd8f056f2c4ae6effcd79b268a479ebc9c78a2931dba889995  test/stats-revisit.html
-          63c92b8b7081c3cdf0260adb575c9a1cb8d17a5effe517be2f6794d70a6585eb  test/stats-stable.html
-          bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc  test/stats-start.html
-          f1a9b491121c18e210b60b12905e7807a38846a617d2ee582764a8ba70dc0e4b  test/stats-timezone.html
-          G3_HASHES
+          G3_R1_HASHES
           sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
           printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
           failure=0
@@ -74,7 +66,22 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser G3 display stability and timezones (9 pages, 107 original assertions, no retries)
+      - name: Fetch exact test-only Inter reference font
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-font"
+          npm pack @fontsource-variable/inter@5.3.0 --ignore-scripts --json --pack-destination "$RUNNER_TEMP/ec-font" > "$EVIDENCE/font-package.json"
+          archive="$RUNNER_TEMP/ec-font/fontsource-variable-inter-5.3.0.tgz"
+          node -e 'const fs=require("fs"),crypto=require("crypto"),p=process.argv[1];const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync(p)).digest("base64");if(actual!=="sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==")throw Error("Font package integrity mismatch: "+actual);console.log(actual)' "$archive" > "$EVIDENCE/font-package-integrity.txt"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/ec-font" package/files/inter-latin-wght-normal.woff2 package/LICENSE package/package.json
+          font="$RUNNER_TEMP/ec-font/package/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          cp "$RUNNER_TEMP/ec-font/package/LICENSE" "$EVIDENCE/font-license.txt"
+          cp "$RUNNER_TEMP/ec-font/package/package.json" "$EVIDENCE/font-package-metadata.json"
+          sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
+          printf '%s\n' "EC_INTER_FONT=$font" >> "$GITHUB_ENV"
+      - name: Browser G3-R1 stats-fit system versus Inter (7 original assertions each, no retries)
         shell: bash
         run: |
           set -euo pipefail
@@ -100,7 +107,7 @@ jobs:
             failure=1
           fi
           if [[ -s "$EVIDENCE/browser-report.json" ]]; then
-            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==9||r.retries!==0||r.clock!=="real"||s.cases.length!==9||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==107)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" original assertions accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==2||r.retries!==0||r.clock!=="real"||s.cases.length!==2||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==14)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.fitDiagnostics?.complete||x.fitDiagnostics.mode!==c.fontMode||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" original assertions accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           else
             printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"
             failure=1
