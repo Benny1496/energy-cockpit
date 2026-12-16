@@ -3,150 +3,109 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "stats-batloss",
-      "path": "test/stats-batloss.html",
+      "id": "stats-basefee",
+      "path": "test/stats-basefee.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "6cdcb8987bbf93028eaf04c5f3f2775ca03840db473330a3bdd082bd84c3f5fa",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "stats-budget",
+      "path": "test/stats-budget.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 20,
+      "januaryAssertions": 20,
+      "sourceSha256": "baa4f234bf2c3fa4f4afbd6987b7643fb9df0c34fd746d74a395c25e2e0e9f13",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "stats-costs",
+      "path": "test/stats-costs.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 180000,
+      "expectedAssertions": 46,
+      "januaryAssertions": 43,
+      "sourceSha256": "27a5424b6a65be02fcd2d8a7399d6ef7b0747ee681af8ccd2cf1e5fc04194326",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "firstDayAdjustment": -1
+    },
+    {
+      "id": "stats-feedcard",
+      "path": "test/stats-feedcard.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
       "expectedAssertions": 13,
       "januaryAssertions": 13,
-      "sourceSha256": "cca4872ae84be55a9fb1c7d646ffec4d69c33b79fc3e07686b9acaa42ede7f23",
+      "sourceSha256": "36bd66bd04f439cc48dd4f6aab9359cb82c086eb4168c55aa09b10a0081850ed",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "stats-battery",
-      "path": "test/stats-battery.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 8,
-      "januaryAssertions": 8,
-      "sourceSha256": "b38d9bca9babdfb4e69d8cf53530bf2c220d6294182338037332514f93d5adf5",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-cc-cap",
-      "path": "test/stats-cc-cap.html",
+      "id": "stats-grid2cost",
+      "path": "test/stats-grid2cost.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
       "expectedAssertions": 3,
       "januaryAssertions": 3,
-      "sourceSha256": "8acc52a38e5f0e22069491b358642cb5008f16f382450b19262abc1ef839b41c",
+      "sourceSha256": "b970e8d620c5fa1e44e0af0c732180cb70c908558a134f90021e174e7102d916",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "stats-ccgroup",
-      "path": "test/stats-ccgroup.html",
+      "id": "stats-money-align",
+      "path": "test/stats-money-align.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 12,
-      "januaryAssertions": 12,
-      "sourceSha256": "876f3d3d9bb8bf94ae1d38687e1024f94f72c2b90ae3ab12f140d64b94390a66",
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "44f3897ec53def44491c4976df9da0d00af06d94ca148e7618e56c8db6c2528d",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "stats-grid2",
-      "path": "test/stats-grid2.html",
+      "id": "stats-pricehist",
+      "path": "test/stats-pricehist.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 12,
-      "januaryAssertions": 12,
-      "sourceSha256": "9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1",
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "0a25518febc0c01ef50b95f9837c7ec9822b4b574d1870fc65d1d2881b0a9ccf",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "stats-gridcharge",
-      "path": "test/stats-gridcharge.html",
-      "query": "p=month",
-      "timeoutMs": 60000,
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "sourceSha256": "5b80fed40dc273a7c079c49832068955c5e5e4eb4dded42656ad8fa6969e9f06",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-history",
-      "path": "test/stats-history.html",
+      "id": "stats-today",
+      "path": "test/stats-today.html",
       "query": "test=1&still=1",
-      "timeoutMs": 240000,
-      "expectedAssertions": 33,
-      "januaryAssertions": 24,
-      "sourceSha256": "321555eb6e66dfa0abf692e2fef89e45219acf771bb432d9f90beb032c64c822",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "monthAssertions": [
-        24,
-        24,
-        33,
-        33,
-        33,
-        33,
-        33,
-        33,
-        33,
-        33,
-        33,
-        33
-      ]
-    },
-    {
-      "id": "stats-longterm",
-      "path": "test/stats-longterm.html",
-      "query": "test=1",
-      "timeoutMs": 120000,
+      "timeoutMs": 180000,
       "expectedAssertions": 41,
-      "januaryAssertions": 40,
-      "sourceSha256": "63b8f7a3df3da7324810a26bacdb3d62bd83f449a34c022af3f1a94b508ff1e7",
+      "januaryAssertions": 41,
+      "sourceSha256": "78d9fe2110334d596ab811bc8e76a86e5ba3ca13e3f6a2fb3cc8a0f157fb21cf",
       "viewport": {
         "width": 1280,
         "height": 1000
-      },
-      "monthAssertions": [
-        40,
-        41,
-        41,
-        40,
-        40,
-        41,
-        41,
-        41,
-        41,
-        41,
-        41,
-        41
-      ]
-    },
-    {
-      "id": "stats-jump",
-      "path": "test/stats-jump.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "sourceSha256": "75243e74bca795f571f97bf6ce38881efcb1050c98f09e4480c55803951dd416",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "resultFormat": "english-counted"
+      }
     }
   ]
 }

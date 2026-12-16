@@ -76,7 +76,7 @@ try {
       const nav=await Promise.race([page.goto(origin+'/'+c.path+(c.query?'?'+c.query:''),{waitUntil:'domcontentloaded',timeout:30000}),fatal]);
       if(nav?.fatal){row.status=nav.fatal;throw new Error('Browser event during navigation');}
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
-      row.browserClock=await page.evaluate(()=>({local:new Date().toString(),iso:new Date().toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:new Date().getMonth()+1}));
+      row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:d.getMonth()+1,day:d.getDate()};});
       phase='result';
       const terminal=await Promise.race([page.waitForFunction((format)=> {
         const s=document.getElementById('res')?.textContent||'';
@@ -89,7 +89,7 @@ try {
       const english=c.resultFormat==='english-counted';
       const pass=lines.filter(x=>english?/^ALL OK \(\d+\)$/.test(x):x==='ALLE OK').length, fail=lines.filter(x=>english?/^FAIL=\d+ \(\d+\)$/.test(x):/^(?:FEHLER(?:\s|$)|\d+\s+FEHLER$)/.test(x)).length;
       row.assertions={ok:lines.filter(x=>/^OK\s+/.test(x)).length,failed:lines.filter(x=>/^FAIL(?:\s|$)/.test(x)).length};
-      row.expectedAssertions=c.monthAssertions?c.monthAssertions[row.browserClock.month-1]:(row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions);
+      row.expectedAssertions=(c.monthAssertions?c.monthAssertions[row.browserClock.month-1]:(row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions))+(row.browserClock.day===1?(c.firstDayAdjustment??0):0);
       if(!Number.isInteger(row.expectedAssertions)||row.expectedAssertions<=0)throw new Error('Invalid expected assertion count');
       const counted=english?lines.filter(x=>/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(x)):[];
       if(english&&(counted.length!==1||Number(counted[0].match(/\((\d+)\)$/)[1])!==row.assertions.ok)){row.status='INVALID_RESULT';throw new Error('English terminal count mismatch');}
