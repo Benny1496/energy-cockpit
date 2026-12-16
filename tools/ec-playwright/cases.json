@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "sourceSha": "7754df09d9451e9d4faab22b2aa66b8bf05a12a1",
+  "sourceShas": [
+    "d6eaca534cd3f6f12682eed11ee17a9721992d93"
+  ],
   "cases": [
     {
-      "id": "stats-costs",
-      "path": "test/stats-costs.html",
+      "id": "flow-3d",
+      "path": "test/flow-3d.html",
       "query": "test=1&still=1",
-      "timeoutMs": 180000,
-      "expectedAssertions": 46,
-      "januaryAssertions": 43,
-      "sourceSha256": "3efe64770cecb09a1ff7bd996ae2455f2083dbfec50d74ddecc1d566b8484b67",
+      "timeoutMs": 120000,
+      "expectedAssertions": 73,
+      "januaryAssertions": 73,
       "viewport": {
-        "width": 1280,
+        "width": 2048,
         "height": 1000
-      },
-      "firstDayAdjustment": -1
+      }
     }
   ]
 }

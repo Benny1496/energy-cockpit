@@ -1,17 +1,23 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
+import { observeLayout } from './layout-diagnostics.mjs';
+import { registerReferenceFont, attachFontDiagnostics } from './font-diagnostics.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { execFileSync } from 'node:child_process';
-const spec = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
+const allSpec = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
 const source = await realpath(process.argv[2]);
 const output = resolve(process.argv[3]);
 await mkdir(output, { recursive: true });
 const git = (...args) => execFileSync('git', ['-C', source, ...args], {encoding:'utf8'}).trim();
-if (git('rev-parse','HEAD') !== spec.sourceSha || git('status','--porcelain')) throw new Error('Source mismatch or dirty checkout');
-const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', retries:0, cases:[], expected:spec.cases.length };
+const sourceSha=process.argv[4];
+const fontMode=process.argv[5];
+if(!['system','inter'].includes(fontMode))throw new Error('Invalid font mode');
+if(!allSpec.sourceShas.includes(sourceSha)||git('rev-parse','HEAD')!==sourceSha||git('status','--porcelain'))throw new Error('Source mismatch or dirty checkout');
+const spec={...allSpec,sourceSha};
+const report = { schema:1, sourceSha:spec.sourceSha, runId:process.env.GITHUB_RUN_ID, attempt:process.env.GITHUB_RUN_ATTEMPT, harnessSha:process.env.GITHUB_SHA, node:process.version, playwright:'1.58.2', timezone:'Europe/Berlin', locale:'de-DE', viewport:{width:1280,height:1000}, clock:'real', fontMode, retries:0, cases:[], expected:spec.cases.length };
 const mdiPackage=JSON.parse(await readFile(new URL('./node_modules/@mdi/svg/package.json',import.meta.url),'utf8'));
 if(mdiPackage.version!=='7.4.47')throw new Error('Unexpected MDI SVG package version');
 report.iconSource='@mdi/svg@7.4.47 (local, locked)';
@@ -42,7 +48,7 @@ try {
     row.viewport=c.viewport||report.viewport;
     report.cases.push(row);
     await save();
-    let context,page,traceStarted=false, phase='context', closing=false;
+    let context,page,fontDiagnostics,session,traceStarted=false, phase='context', closing=false;
     const add=(arr,x)=>{if(arr.length<200)arr.push(String(x).slice(0,2000));else row.diagnosticsTruncated=true;};
     let signalFatal;
     const fatal=new Promise(ok=>{signalFatal=ok;});
@@ -64,7 +70,14 @@ try {
         }
         failEvent(row.requestErrors,'Blocked external request: '+url,'RESOURCE_ERROR');return route.abort();
       });
+      await registerReferenceFont(context,fontMode,process.argv[6]);
+      await context.addInitScript(observeLayout);
       page=await context.newPage();
+      session=await context.newCDPSession(page);
+      await session.send('DOM.enable');
+      await session.send('CSS.enable');
+      fontDiagnostics=attachFontDiagnostics(page,session,fontMode);
+      await page.exposeBinding('__ecCapturePlatformFonts',({frame},sample)=>{if(frame===page.mainFrame())return fontDiagnostics.enqueue(sample);});
       page.on('pageerror',e=>failEvent(row.pageErrors,e.stack||e.message,'PAGE_ERROR'));
       page.on('crash',()=>failEvent(row.pageErrors,'Browser page crashed','PAGE_ERROR'));
       page.on('console',m=>{if(['warning','error'].includes(m.type()))add(row.console,m.type()+': '+m.text());});
@@ -73,26 +86,22 @@ try {
       await context.tracing.start({screenshots:true,snapshots:true,sources:false});
       traceStarted=true;
       phase='navigation';
-      const nav=await Promise.race([page.goto(origin+'/'+c.path+(c.query?'?'+c.query:''),{waitUntil:'domcontentloaded',timeout:30000}),fatal]);
+      const nav=await Promise.race([page.goto(origin+'/'+c.path+'?'+c.query,{waitUntil:'domcontentloaded',timeout:30000}),fatal]);
       if(nav?.fatal){row.status=nav.fatal;throw new Error('Browser event during navigation');}
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
-      row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:d.getMonth()+1,day:d.getDate()};});
+      row.browserClock=await page.evaluate(()=>({local:new Date().toString(),iso:new Date().toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:new Date().getMonth()+1}));
       phase='result';
-      const terminal=await Promise.race([page.waitForFunction((format)=> {
+      const terminal=await Promise.race([page.waitForFunction(()=> {
         const s=document.getElementById('res')?.textContent||'';
-        return s.split(/\r?\n/).some(l=>format==='english-counted'?/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(l.trim()):/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
-      },c.resultFormat||'german',{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
+        return s.split(/\r?\n/).some(l=>/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
+      },null,{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
       if(terminal.fatal){row.status=terminal.fatal;throw new Error('Browser event before completion');}
       const content=await page.locator('#res').textContent({timeout:5000});
       row.resultText=content||'';
       const lines=row.resultText.split(/\r?\n/).map(x=>x.trim());
-      const english=c.resultFormat==='english-counted';
-      const pass=lines.filter(x=>english?/^ALL OK \(\d+\)$/.test(x):x==='ALLE OK').length, fail=lines.filter(x=>english?/^FAIL=\d+ \(\d+\)$/.test(x):/^(?:FEHLER(?:\s|$)|\d+\s+FEHLER$)/.test(x)).length;
+      const pass=lines.filter(x=>x==='ALLE OK').length, fail=lines.filter(x=>/^(?:FEHLER(?:\s|$)|\d+\s+FEHLER$)/.test(x)).length;
       row.assertions={ok:lines.filter(x=>/^OK\s+/.test(x)).length,failed:lines.filter(x=>/^FAIL(?:\s|$)/.test(x)).length};
-      row.expectedAssertions=(c.monthAssertions?c.monthAssertions[row.browserClock.month-1]:(row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions))+(row.browserClock.day===1?(c.firstDayAdjustment??0):0);
-      if(!Number.isInteger(row.expectedAssertions)||row.expectedAssertions<=0)throw new Error('Invalid expected assertion count');
-      const counted=english?lines.filter(x=>/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(x)):[];
-      if(english&&(counted.length!==1||Number(counted[0].match(/\((\d+)\)$/)[1])!==row.assertions.ok)){row.status='INVALID_RESULT';throw new Error('English terminal count mismatch');}
+      row.expectedAssertions=row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions;
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
@@ -102,6 +111,18 @@ try {
     } finally {
       if(page) {
         try {row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try{
+          const d=await page.evaluate(()=>window.__ecE1R1Layout);
+          const targets=[[320,'normal'],[360,'gross'],[393,'sehr_gross']];
+          row.layoutDiagnostics={...d,complete:!!d&&d.errors.length===0&&targets.every(([w,t])=>d.samples.some(x=>x.width===w&&x.textSize===t&&x.scheduledMs===450&&x.nodes.length>0&&x.wrapClasses.includes('cmp')))};
+          await writeFile(resolve(output,c.id+'-layout.json'),JSON.stringify(row.layoutDiagnostics,null,2)+'\n');
+          if(!row.layoutDiagnostics.complete&&row.status==='PASS')row.status='HARNESS_ERROR';
+        }catch(e){row.layoutDiagnostics={complete:false,error:String(e)};if(row.status==='PASS')row.status='HARNESS_ERROR';}
+        try {
+          row.fontDiagnostics=await fontDiagnostics.finish();
+          await writeFile(resolve(output,c.id+'-fonts.json'),JSON.stringify(row.fontDiagnostics,null,2)+'\n');
+          if(!row.fontDiagnostics.complete&&row.status==='PASS')row.status='HARNESS_ERROR';
+        } catch(e){row.fontDiagnostics={complete:false,error:String(e)};if(row.status==='PASS')row.status='HARNESS_ERROR';}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
         if(row.status!=='PASS'){
