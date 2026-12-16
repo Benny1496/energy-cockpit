@@ -1,5 +1,6 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
+import { smoke } from './i2-smoke.mjs';
 import { terminal as specialTerminal, evaluate as evaluateSpecial } from './i1-results.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
@@ -80,7 +81,14 @@ try {
       row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()};});
       phase='result';
       const special=['edge-json','prices-json','room-json','three-lines','cascade','daily'].includes(c.resultFormat);
-      if(special){
+      if(c.resultFormat==='smoke-i2'){
+        row.expectedAssertions=c.expectedAssertions;
+        const result=await Promise.race([smoke(page,c),fatal.then(x=>{throw Error(x.fatal);})]);
+        row.evaluations=result.checks;row.smokeObservations=result.observations;
+        row.assertions={ok:row.evaluations.filter(x=>x.ok).length,failed:row.evaluations.filter(x=>!x.ok).length};
+        row.resultText=row.evaluations.map(x=>(x.ok?'OK ':'FAIL ')+x.name).join('\n');
+        row.status=row.assertions.failed===0?'PASS':'ASSERTION_FAILURE';
+      }else if(special){
         const done=await Promise.race([page.waitForFunction(specialTerminal,[c.resultFormat,c.expectedAssertions],{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
         if(done.fatal){row.status=done.fatal;throw new Error('Browser event before completion');}
         row.resultText=await page.locator(c.resultFormat==='three-lines'?'#res':'#out').textContent({timeout:5000});
@@ -132,11 +140,11 @@ try {
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
     } finally {
       if(page) {
-        try {row.resultText=await page.locator(['edge-json','prices-json','room-json','cascade','daily'].includes(c.resultFormat)?'#out':'#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try {if(c.resultFormat!=='smoke-i2')row.resultText=await page.locator(['edge-json','prices-json','room-json','cascade','daily'].includes(c.resultFormat)?'#out':'#res').textContent({timeout:1000})||row.resultText;} catch {}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
-        if(row.status!=='PASS'){
-          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);}
+        if(row.status!=='PASS'||c.resultFormat==='smoke-i2'){
+          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='smoke-i2'&&row.status==='PASS')row.status='HARNESS_ERROR';}
         }
       }
       closing=true;

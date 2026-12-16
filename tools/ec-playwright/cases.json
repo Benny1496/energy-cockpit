@@ -3,141 +3,154 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "edge",
-      "path": "test/edge.html",
+      "id": "devices",
+      "path": "test/devices.html",
       "query": "",
-      "expectedAssertions": 17,
-      "januaryAssertions": 17,
-      "resultFormat": "edge-json",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "37853135ee3e55c14fe747091aaf77c16ff1a8eedd65e57ead583c2e58a4e60c",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow",
+      "path": "test/flow.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 6,
+      "januaryAssertions": 6,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "960bb0412b8e2eaf3e46c8fbe5d45d0f090722d7a3d62c642af246b2505b5396",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "room-cache",
+      "path": "test/room-cache.html",
+      "query": "",
+      "timeoutMs": 180000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "307fdf2742bc3df37d7a71fe6d80df915824ebb4f85249b31483c7edec61372e",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "room-extra",
+      "path": "test/room-extra.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "room",
+      "path": "test/room.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "050f6c7ba4eb559a561576266d60497bf5a4cab14324878edd59a0cb6a3101c0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "stats-charts",
+      "path": "test/stats-charts.html",
+      "query": "",
       "timeoutMs": 120000,
-      "sourceSha256": "e7086ba86de8bfd570a0b15e5d0afb33b16b952c2201ff839f9e6639beeff973",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "prices",
-      "path": "test/prices.html",
-      "query": "",
-      "expectedAssertions": 21,
-      "januaryAssertions": 21,
-      "resultFormat": "prices-json",
-      "timeoutMs": 60000,
-      "sourceSha256": "2b5b98dd535e8401ff957d47d5b0ee016603d058dbce1c190c08e6150e73d14f",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "devicesAssistObservation": true
-    },
-    {
-      "id": "room-verify",
-      "path": "test/room-verify.html",
-      "query": "",
-      "expectedAssertions": 21,
-      "januaryAssertions": 21,
-      "resultFormat": "room-json",
-      "timeoutMs": 60000,
-      "sourceSha256": "eddadb679f387c562013bad9b90f9783d2d09871607ab1f4986c9af8c713b50f",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "room-stale",
-      "path": "test/room-stale.html",
-      "query": "",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "three-lines",
-      "timeoutMs": 300000,
-      "sourceSha256": "347dc3d51d3b3999aeac330987763ee34f74e0db5285205de7b0bca82d306071",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "room-kaskade",
-      "path": "test/room-kaskade.html",
-      "query": "",
       "expectedAssertions": 5,
       "januaryAssertions": 5,
-      "resultFormat": "cascade",
-      "timeoutMs": 60000,
-      "sourceSha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "f2eb85a4f9aea16c5a82d2af156a6db3ae506b1a930f0608632893239f30eeee",
       "viewport": {
-        "width": 1280,
+        "width": 2048,
         "height": 1000
       }
     },
     {
-      "id": "room-kaskade-multi",
-      "path": "test/room-kaskade.html",
-      "query": "multi=1",
+      "id": "stats",
+      "path": "test/stats.html",
+      "query": "",
+      "timeoutMs": 60000,
       "expectedAssertions": 5,
       "januaryAssertions": 5,
-      "resultFormat": "cascade",
-      "timeoutMs": 60000,
-      "sourceSha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "e057b7c4eff1f75d3026bc81557055f9904304ee0e9ceda502a827ac59f2adfe",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "room-kaskade-ohne",
-      "path": "test/room-kaskade.html",
-      "query": "ohne=1",
+      "id": "wizard",
+      "path": "test/wizard.html",
+      "query": "",
+      "timeoutMs": 60000,
       "expectedAssertions": 4,
       "januaryAssertions": 4,
-      "resultFormat": "cascade",
-      "timeoutMs": 60000,
-      "sourceSha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-daily-off",
-      "path": "test/flow-daily.html",
-      "query": "",
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "daily",
+      "id": "wizard-devices",
+      "path": "test/wizard.html",
+      "query": "card=devices",
       "timeoutMs": 60000,
-      "sourceSha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-daily-on",
-      "path": "test/flow-daily.html",
-      "query": "an=1",
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "daily",
+      "id": "wizard-stats",
+      "path": "test/wizard.html",
+      "query": "card=stats",
       "timeoutMs": 60000,
-      "sourceSha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-daily-error",
-      "path": "test/flow-daily.html",
-      "query": "an=1&fehler=1",
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "resultFormat": "daily",
+      "id": "wizard-room",
+      "path": "test/wizard.html",
+      "query": "card=room",
       "timeoutMs": 60000,
-      "sourceSha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
       "viewport": {
         "width": 1280,
         "height": 1000
