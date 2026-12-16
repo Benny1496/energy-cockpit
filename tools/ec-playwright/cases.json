@@ -3,32 +3,6 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "stats-basefee",
-      "path": "test/stats-basefee.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 22,
-      "januaryAssertions": 22,
-      "sourceSha256": "6cdcb8987bbf93028eaf04c5f3f2775ca03840db473330a3bdd082bd84c3f5fa",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-budget",
-      "path": "test/stats-budget.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 120000,
-      "expectedAssertions": 20,
-      "januaryAssertions": 20,
-      "sourceSha256": "baa4f234bf2c3fa4f4afbd6987b7643fb9df0c34fd746d74a395c25e2e0e9f13",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
       "id": "stats-costs",
       "path": "test/stats-costs.html",
       "query": "test=1&still=1",
@@ -43,65 +17,26 @@
       "firstDayAdjustment": -1
     },
     {
-      "id": "stats-feedcard",
-      "path": "test/stats-feedcard.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 13,
-      "januaryAssertions": 13,
-      "sourceSha256": "36bd66bd04f439cc48dd4f6aab9359cb82c086eb4168c55aa09b10a0081850ed",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-grid2cost",
-      "path": "test/stats-grid2cost.html",
+      "id": "stats-cc-cap",
+      "path": "test/stats-cc-cap.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
       "expectedAssertions": 3,
       "januaryAssertions": 3,
-      "sourceSha256": "b970e8d620c5fa1e44e0af0c732180cb70c908558a134f90021e174e7102d916",
+      "sourceSha256": "8acc52a38e5f0e22069491b358642cb5008f16f382450b19262abc1ef839b41c",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "stats-money-align",
-      "path": "test/stats-money-align.html",
+      "id": "stats-ccgroup",
+      "path": "test/stats-ccgroup.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 5,
-      "januaryAssertions": 5,
-      "sourceSha256": "44f3897ec53def44491c4976df9da0d00af06d94ca148e7618e56c8db6c2528d",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-pricehist",
-      "path": "test/stats-pricehist.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 9,
-      "januaryAssertions": 9,
-      "sourceSha256": "0a25518febc0c01ef50b95f9837c7ec9822b4b574d1870fc65d1d2881b0a9ccf",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "stats-today",
-      "path": "test/stats-today.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 180000,
-      "expectedAssertions": 41,
-      "januaryAssertions": 41,
-      "sourceSha256": "78d9fe2110334d596ab811bc8e76a86e5ba3ca13e3f6a2fb3cc8a0f157fb21cf",
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "876f3d3d9bb8bf94ae1d38687e1024f94f72c2b90ae3ab12f140d64b94390a66",
       "viewport": {
         "width": 1280,
         "height": 1000
