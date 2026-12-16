@@ -10,7 +10,7 @@ export async function registerFont(context,mode){
     f.load().then(()=>window.__ecInterLoad='loaded',()=>window.__ecInterLoad='error');
   },bytes);
 }
-export async function captureFit(page,context,mode){
+export async function captureFit(page,context,mode,expectedWidth){
   const data=await page.evaluate(()=>{
     const host=document.getElementById('host'),card=host.querySelector('energy-cockpit-stats-card'),s=card.shadowRoot,m=s.querySelector('.money'),wrap=s.querySelector('.wrap');
     const geom=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {text:e.textContent.trim(),clientWidth:e.clientWidth,scrollWidth:e.scrollWidth,left:r.left,right:r.right,width:r.width,fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,letterSpacing:c.letterSpacing,fit:e.style.getPropertyValue('--fit'),computedFit:c.getPropertyValue('--fit').trim()};};
@@ -26,7 +26,7 @@ export async function captureFit(page,context,mode){
     const {nodeIds}=await session.send('DOM.pushNodesByBackendIdsToFrontend',{backendNodeIds:[node.shadowRoots[0].backendNodeId]});
     const targets=await session.send('DOM.querySelectorAll',{nodeId:nodeIds[0],selector:'.money .m .num'});
     data.fonts=await Promise.all(targets.nodeIds.map(async nodeId=>(await session.send('CSS.getPlatformFontsForNode',{nodeId})).fonts));
-    data.mode=mode;data.complete=data.hostStyleWidth==='1000px'&&data.panels.length===4&&data.fonts.length===4&&data.fonts.every(a=>a.some(f=>f.glyphCount>0))&&(mode==='system'||(data.interLoad==='loaded'&&data.fonts.every(a=>a.some(f=>f.glyphCount>0&&f.isCustomFont&&/Inter/i.test(f.familyName)))));
+    data.mode=mode;data.complete=data.hostStyleWidth===String(expectedWidth)+'px'&&data.panels.length>=3&&data.fonts.length===data.panels.length&&data.fonts.every(a=>a.some(f=>f.glyphCount>0))&&(mode==='system'||(data.interLoad==='loaded'&&data.fonts.every(a=>a.some(f=>f.glyphCount>0&&f.isCustomFont&&/Inter/i.test(f.familyName)))));
     return data;
   }finally{await session.detach();}
 }

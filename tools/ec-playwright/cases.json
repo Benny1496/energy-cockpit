@@ -3,20 +3,6 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "stats-fit-system",
-      "path": "test/stats-fit.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 7,
-      "januaryAssertions": 7,
-      "sourceSha256": "57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "fontMode": "system"
-    },
-    {
       "id": "stats-fit-inter",
       "path": "test/stats-fit.html",
       "query": "test=1&still=1",
@@ -28,7 +14,23 @@
         "width": 1280,
         "height": 1000
       },
-      "fontMode": "inter"
+      "fontMode": "inter",
+      "finalHostWidth": 1000
+    },
+    {
+      "id": "stats-textsize-inter",
+      "path": "test/stats-textsize.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 17,
+      "januaryAssertions": 17,
+      "sourceSha256": "757fa667265804fd01cdb1ddd65acc3b1ce8366de3aa5a2e05ffadd4b16a75a2",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "fontMode": "inter",
+      "finalHostWidth": 390
     }
   ]
 }

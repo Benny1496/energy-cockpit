@@ -98,7 +98,7 @@ try {
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
-      try {row.fitDiagnostics=await captureFit(page,context,c.fontMode);if(!row.fitDiagnostics.complete)throw Error('Incomplete geometry/font observation');} catch(e){row.diagnosticError=String(e);if(row.status==='PASS')row.status='HARNESS_ERROR';}
+      try {row.fitDiagnostics=await captureFit(page,context,c.fontMode,c.finalHostWidth);if(!row.fitDiagnostics.complete)throw Error('Incomplete geometry/font observation');} catch(e){row.diagnosticError=String(e);if(row.status==='PASS')row.status='HARNESS_ERROR';}
     } catch(e) {
       row.error=String(e.stack||e).slice(0,12000);
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
