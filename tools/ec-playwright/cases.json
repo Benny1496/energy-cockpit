@@ -3,18 +3,17 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "stats-costs",
-      "path": "test/stats-costs.html",
+      "id": "g2-allocation-diagnostic",
+      "path": "test/ec-g2-allocation-diagnostic.html",
       "query": "test=1&still=1",
-      "timeoutMs": 180000,
-      "expectedAssertions": 46,
-      "januaryAssertions": 43,
-      "sourceSha256": "27a5424b6a65be02fcd2d8a7399d6ef7b0747ee681af8ccd2cf1e5fc04194326",
+      "timeoutMs": 90000,
+      "expectedAssertions": 32,
+      "januaryAssertions": 32,
+      "origin": "harness-diagnostic",
       "viewport": {
         "width": 1280,
         "height": 1000
-      },
-      "firstDayAdjustment": -1
+      }
     },
     {
       "id": "stats-cc-cap",

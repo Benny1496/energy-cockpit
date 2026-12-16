@@ -68,10 +68,12 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser G2-R1 allocation reproduction (3 pages, 61 December assertions, no retries)
+      - name: Browser G2-R2 allocation diagnostic (32 new + 15 original assertions, no retries)
         shell: bash
         run: |
           set -euo pipefail
+          (cd harness && sha256sum tools/ec-playwright/allocation-diagnostic.html) > "$EVIDENCE/diagnostic-sha256.txt"
+          cp harness/tools/ec-playwright/allocation-diagnostic.html "$EVIDENCE/diagnostic-fixture.html"
           rc=0
           node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
           printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
@@ -93,8 +95,10 @@ jobs:
             printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
             failure=1
           fi
+          (cd harness && sha256sum -c "$EVIDENCE/diagnostic-sha256.txt") > "$EVIDENCE/diagnostic-postflight.log" 2>&1 || failure=1
+          cmp -s harness/tools/ec-playwright/allocation-diagnostic.html "$EVIDENCE/diagnostic-fixture.html" || failure=1
           if [[ -s "$EVIDENCE/browser-report.json" ]]; then
-            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==3||r.retries!==0||r.clock!=="real"||s.cases.length!==3||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==61)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" original assertions accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==3||r.retries!==0||r.clock!=="real"||s.cases.length!==3||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==47)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" assertions accounted for (new diagnostic + original controls); functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           else
             printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"
             failure=1
