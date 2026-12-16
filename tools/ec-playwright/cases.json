@@ -3,18 +3,43 @@
   "sourceSha": "648e441994aae13b6df4f11e7bf54a45d66a2291",
   "cases": [
     {
-      "id": "stats-costs",
-      "path": "test/stats-costs.html",
+      "id": "flow-feedin-home",
+      "path": "test/flow-feedin-home.html",
       "query": "test=1&still=1",
-      "timeoutMs": 180000,
-      "expectedAssertions": 46,
-      "januaryAssertions": 43,
-      "sourceSha256": "27a5424b6a65be02fcd2d8a7399d6ef7b0747ee681af8ccd2cf1e5fc04194326",
+      "timeoutMs": 60000,
+      "expectedAssertions": 11,
+      "januaryAssertions": 11,
+      "sourceSha256": "7ceb9772d44e0bd88c1a3dab88867489a8291e7a19225a82123cf66ae3f3c90d",
       "viewport": {
         "width": 1280,
         "height": 1000
-      },
-      "firstDayAdjustment": -1
+      }
+    },
+    {
+      "id": "flow-hidezero",
+      "path": "test/flow-hidezero.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 28,
+      "januaryAssertions": 28,
+      "sourceSha256": "85b61a84d6a7241efd34a4a23a37e7ed94b1ee271697ad4c2b9001680e72ae86",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "stats-feedhist",
+      "path": "test/stats-feedhist.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "5ea6b5cb29bf2676325fc5b88d6f4701a18010b45fe9d6c4c21688a54b5755b0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
     }
   ]
 }
