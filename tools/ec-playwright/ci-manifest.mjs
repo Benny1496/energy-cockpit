@@ -15,12 +15,15 @@ export async function selectCases(source,output,args) {
   const ids=full.cases.map(c=>c.id),assigned=full.shards.flatMap(s=>s.caseIds);
   if(ids.length!==122||new Set(ids).size!==122||assigned.length!==122||new Set(assigned).size!==122||assigned.some(id=>!ids.includes(id))||full.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==1871)throw Error('Scenario inventory mismatch');
   if(full.files.some(f=>!full.cases.some(c=>c.path===f.path)))throw Error('Page without scenario');
+  const parts=full.fullParts,partIds=parts.flatMap(p=>p.caseIds);
+  if(parts.length!==13||new Set(parts.map(p=>p.id)).size!==13||partIds.length!==122||new Set(partIds).size!==122||partIds.some(id=>!ids.includes(id))||full.shards.some(g=>JSON.stringify(parts.filter(p=>p.group===g.id).flatMap(p=>p.caseIds).sort())!==JSON.stringify([...g.caseIds].sort()))||parts.some(p=>p.nominalChecks!==full.cases.filter(c=>p.caseIds.includes(c.id)).reduce((n,c)=>n+c.expectedAssertions,0)||p.timeoutMs!==full.cases.filter(c=>p.caseIds.includes(c.id)).reduce((n,c)=>n+c.timeoutMs,0)||p.planningMs!==p.timeoutMs+40000*p.caseIds.length||p.planningMs>1440000))throw Error('Full acceptance partition mismatch');
   const fontMode=args[0]==='--system'?'system':'inter';
   if(!args.length||args.some(a=>a.startsWith('--'))&&args.length!==1)throw Error('Explicit selection required');
   let selection;
   if(args[0]==='--system')selection=full.fontPolicy.systemCases;
   else if(args[0]==='--pilot')selection=full.pilotIds;
   else if(args[0].startsWith('--pilot='))selection=full.pilotParts.find(s=>s.id===args[0].slice(8))?.caseIds;
+  else if(args[0].startsWith('--part='))selection=full.fullParts.find(p=>p.id===args[0].slice(7))?.caseIds;
   else if(args[0]==='--all')selection=ids;
   else if(args[0].startsWith('--shard='))selection=full.shards.find(s=>s.id===args[0].slice(8))?.caseIds;
   else if(args.some(a=>a.startsWith('--')))throw Error('Unknown option');

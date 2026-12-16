@@ -3359,5 +3359,246 @@
       "checks": 53,
       "timeoutMs": 720000
     }
+  ],
+  "fullParts": [
+    {
+      "id": "S1-1",
+      "group": "S1",
+      "caseIds": [
+        "flow-3d-size",
+        "flow-bat-bigvalue",
+        "flow-batrow",
+        "flow-behind-meter",
+        "flow-daily-gas",
+        "flow-fuel-water",
+        "flow-grid2",
+        "flow-price",
+        "flow-pv2-dcbat",
+        "flow-pv2-side",
+        "flow-shared",
+        "flow-sth-3d",
+        "flow-temp",
+        "flow-why-pvbat"
+      ],
+      "nominalChecks": 234,
+      "timeoutMs": 840000,
+      "planningMs": 1400000
+    },
+    {
+      "id": "S1-2",
+      "group": "S1",
+      "caseIds": [
+        "flow-3d",
+        "flow-bat-gridcharge",
+        "flow-battoday",
+        "flow-daily-ac",
+        "flow-feedin-home",
+        "flow-gas",
+        "flow-gridside",
+        "flow-pv-invert",
+        "flow-pv2-gridcharge",
+        "flow-share-soc",
+        "flow-solarbank",
+        "flow-sth",
+        "flow-via"
+      ],
+      "nominalChecks": 248,
+      "timeoutMs": 840000,
+      "planningMs": 1360000
+    },
+    {
+      "id": "S2-1",
+      "group": "S2",
+      "caseIds": [
+        "flow-colors",
+        "flow-compact-info",
+        "flow-groupnames",
+        "flow-groupsum",
+        "flow-homecolor",
+        "flow-homeicon",
+        "flow-phonefit",
+        "flow-phonerows",
+        "flow-sort",
+        "flow-top"
+      ],
+      "nominalChecks": 111,
+      "timeoutMs": 660000,
+      "planningMs": 1060000
+    },
+    {
+      "id": "S2-2",
+      "group": "S2",
+      "caseIds": [
+        "flow-big",
+        "flow-ctl",
+        "flow-extra",
+        "flow-hidezero",
+        "flow-hints",
+        "flow-joe95",
+        "flow-phone",
+        "flow-rest-consumers",
+        "flow-ring",
+        "flow-why"
+      ],
+      "nominalChecks": 284,
+      "timeoutMs": 660000,
+      "planningMs": 1060000
+    },
+    {
+      "id": "S3-1",
+      "group": "S3",
+      "caseIds": [
+        "devices-oneroom",
+        "edge",
+        "editor-lists",
+        "flow-compact-forecast",
+        "flow-interval",
+        "flow-update",
+        "room-kaskade",
+        "room-verify",
+        "v0470-big",
+        "wizard-help",
+        "wizard-devices"
+      ],
+      "nominalChecks": 104,
+      "timeoutMs": 780000,
+      "planningMs": 1220000
+    },
+    {
+      "id": "S3-2",
+      "group": "S3",
+      "caseIds": [
+        "devices-year",
+        "flow-banner-thr",
+        "flow-daily-error",
+        "flow-trend",
+        "prices",
+        "room-cache",
+        "room-kaskade-ohne",
+        "v0452-wishes",
+        "v0480-wishes",
+        "wizard"
+      ],
+      "nominalChecks": 93,
+      "timeoutMs": 780000,
+      "planningMs": 1180000
+    },
+    {
+      "id": "S3-3",
+      "group": "S3",
+      "caseIds": [
+        "devices-textsize",
+        "flow-anim",
+        "flow-daily-on",
+        "flow-sky",
+        "i18n-lang",
+        "room-kaskade-multi",
+        "room-stale",
+        "stats",
+        "wizard-minus",
+        "wizard-room"
+      ],
+      "nominalChecks": 84,
+      "timeoutMs": 840000,
+      "planningMs": 1240000
+    },
+    {
+      "id": "S3-4",
+      "group": "S3",
+      "caseIds": [
+        "devices-sensor",
+        "devices",
+        "flow-daily-off",
+        "flow-forecast",
+        "flow",
+        "room-extra",
+        "room",
+        "stats-charts",
+        "v0453-wishes",
+        "wizard-forecast",
+        "wizard-stats"
+      ],
+      "nominalChecks": 124,
+      "timeoutMs": 780000,
+      "planningMs": 1220000
+    },
+    {
+      "id": "S4-1",
+      "group": "S4",
+      "caseIds": [
+        "stats-baseload",
+        "stats-batloss",
+        "stats-battery",
+        "stats-ccgroup",
+        "stats-gridcharge",
+        "stats-startdate"
+      ],
+      "nominalChecks": 105,
+      "timeoutMs": 540000,
+      "planningMs": 780000
+    },
+    {
+      "id": "S4-2",
+      "group": "S4",
+      "caseIds": [
+        "stats-cc-cap",
+        "stats-grid2",
+        "stats-history",
+        "stats-jump",
+        "stats-longterm"
+      ],
+      "nominalChecks": 93,
+      "timeoutMs": 540000,
+      "planningMs": 740000
+    },
+    {
+      "id": "S5-1",
+      "group": "S5",
+      "caseIds": [
+        "stats-basefee",
+        "stats-budget",
+        "stats-costs",
+        "stats-feedcard",
+        "stats-feedhist",
+        "stats-grid2cost",
+        "stats-hourly",
+        "stats-money-align",
+        "stats-pricehist",
+        "stats-today"
+      ],
+      "nominalChecks": 210,
+      "timeoutMs": 1020000,
+      "planningMs": 1420000
+    },
+    {
+      "id": "S6-1",
+      "group": "S6",
+      "caseIds": [
+        "stats-colors",
+        "stats-fit",
+        "stats-loading",
+        "stats-start",
+        "stats-textsize",
+        "stats-timezone"
+      ],
+      "nominalChecks": 74,
+      "timeoutMs": 540000,
+      "planningMs": 780000
+    },
+    {
+      "id": "S6-2",
+      "group": "S6",
+      "caseIds": [
+        "devices-nav",
+        "stats-hide",
+        "stats-polish",
+        "stats-revisit",
+        "stats-stable",
+        "v0490"
+      ],
+      "nominalChecks": 107,
+      "timeoutMs": 540000,
+      "planningMs": 780000
+    }
   ]
 }
