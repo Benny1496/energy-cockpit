@@ -85,7 +85,26 @@ try {
         if(done.fatal){row.status=done.fatal;throw new Error('Browser event before completion');}
         row.resultText=await page.locator(c.resultFormat==='three-lines'?'#res':'#out').textContent({timeout:5000});
         row.expectedAssertions=c.expectedAssertions;
-        row.evaluations=evaluateSpecial(c,row.resultText,row.browserClock);
+        if(c.devicesAssistObservation){
+          const editor=page.locator('energy-cockpit-devices-card-editor');
+          const button=editor.getByRole('button',{name:'Räume und Geräte aus Bereichen vorschlagen',exact:true});
+          const waitStart=performance.now();
+          await Promise.race([button.waitFor({state:'visible',timeout:10000}),fatal.then(x=>{throw Error(x.fatal);})]);
+          row.devicesAssist=await editor.evaluate(e=>({
+            heading:[...e.querySelectorAll('div')].some(x=>x.textContent.trim()==='Assistent'),
+            button:[...e.querySelectorAll('button')].map(x=>x.textContent.trim()).filter(x=>x==='Räume und Geräte aus Bereichen vorschlagen'),
+            formDefined:!!customElements.get('ha-form'),
+            fallback:e.textContent.includes('Das Formular konnte nicht geladen werden.'),
+            text:e.textContent
+          }));
+          row.devicesAssist.waitMs=Math.round(performance.now()-waitStart);
+          // Observe the actual config-changed event from a real click on the synthetic fixture.
+          await editor.evaluate(e=>{e.addEventListener('config-changed',ev=>{window.__ecI1DeviceConfig=JSON.parse(JSON.stringify(ev.detail.config));},{once:true});});
+          await button.click({timeout:5000});
+          await page.waitForFunction(()=>window.__ecI1DeviceConfig!==undefined,null,{timeout:5000,polling:100});
+          row.devicesAssist.emittedConfig=await page.evaluate(()=>window.__ecI1DeviceConfig);
+        }
+        row.evaluations=evaluateSpecial(c,row.resultText,row.browserClock,row.devicesAssist);
         row.assertions={ok:row.evaluations.filter(x=>x.ok).length,failed:row.evaluations.filter(x=>!x.ok).length};
         row.status=row.assertions.failed===0?'PASS':'ASSERTION_FAILURE';
       }else{

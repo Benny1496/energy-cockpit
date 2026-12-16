@@ -12,7 +12,7 @@ export function terminal([format,n]){
   if(format==='daily')return /^Abfrage:/m.test(s);
   return false;
 }
-export function evaluate(c,text,clock){
+export function evaluate(c,text,clock,devicesAssist){
   const checks=[];
   const add=(name,ok,actual,expected)=>checks.push({name,ok:ok===true,actual,expected});
   const eq=(name,a,b)=>add(name,JSON.stringify(a)===JSON.stringify(b),a,b);
@@ -35,8 +35,16 @@ export function evaluate(c,text,clock){
     for(const k of Object.keys(stubs)){
       const x=o[k];expectKeys(x,['stub','buttons','startetImAssistenten','karte']);
       eq(k+' stub',JSON.parse(x.stub),stubs[k]);
-      add(k+' Assistent button',typeof x.buttons==='string'&&x.buttons.split('|').some(b=>b.trim()==='Assistent'),x.buttons,'Assistent');
-      eq(k+' wizard starts',x.startetImAssistenten,true);
+      if(k==='devices'&&c.devicesAssistObservation){
+        eq('devices proposal button after readiness',devicesAssist?.button,['Räume und Geräte aus Bereichen vorschlagen']);
+        eq('devices assistant heading after readiness',devicesAssist?.heading,true);
+        const rooms=devicesAssist?.emittedConfig?.rooms;
+        const ds=Array.isArray(rooms)?rooms.flatMap(r=>Array.isArray(r.devices)?r.devices:[]):[];
+        add('devices assistant actual configuration',Array.isArray(rooms)&&rooms.length===1&&rooms[0].name==='Sonstiges'&&ds.length===1&&ds[0].power==='sensor.waschmaschine_leistung'&&ds[0].entity==='sensor.waschmaschine_leistung'&&ds[0].lock===true&&ds[0].type==='dryer',rooms,{oneRoom:'Sonstiges',oneDevice:'sensor.waschmaschine_leistung',lock:true,type:'dryer',excludesPVandGrid:true});
+      }else{
+        add(k+' Assistent button',typeof x.buttons==='string'&&x.buttons.split('|').some(b=>b.trim()==='Assistent'),x.buttons,'Assistent');
+        eq(k+' wizard starts',x.startetImAssistenten,true);
+      }
       eq(k+' unconfigured card',x.karte,'Hinweis (nicht eingerichtet)');
     }
     expectKeys(o.preis,['ct','sensor','zahl','keiner']);
