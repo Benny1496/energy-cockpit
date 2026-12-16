@@ -23,10 +23,6 @@ const server = createServer(async (req,res) => {
     const path = decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
     if(req.method==='GET' && path==='/favicon.ico'){res.writeHead(204).end();return;}
     if (req.method !== 'GET' || !/^\/(?:test|dist)\/[a-zA-Z0-9_./-]+$/.test(path) || path.split('/').includes('..')) {res.writeHead(404).end();return;}
-    if(path==='/test/ec-g2-allocation-diagnostic.html' && spec.cases.some(c=>c.origin==='harness-diagnostic'&&'/'+c.path===path)){
-      const body=await readFile(new URL('./allocation-diagnostic.html',import.meta.url));
-      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(body);return;
-    }
     const file = await realpath(resolve(source,'.'+path));
     if (!file.startsWith(source+sep) || !mime[extname(file)]) {res.writeHead(404).end();return;}
     const body = await readFile(file);
@@ -89,7 +85,6 @@ try {
       if(terminal.fatal){row.status=terminal.fatal;throw new Error('Browser event before completion');}
       const content=await page.locator('#res').textContent({timeout:5000});
       row.resultText=content||'';
-      if(c.origin==='harness-diagnostic')row.diagnostic=await page.evaluate(()=>window.__ecAllocationDiagnostic??null);
       const lines=row.resultText.split(/\r?\n/).map(x=>x.trim());
       const english=c.resultFormat==='english-counted';
       const pass=lines.filter(x=>english?/^ALL OK \(\d+\)$/.test(x):x==='ALLE OK').length, fail=lines.filter(x=>english?/^FAIL=\d+ \(\d+\)$/.test(x):/^(?:FEHLER(?:\s|$)|\d+\s+FEHLER$)/.test(x)).length;
@@ -99,7 +94,7 @@ try {
       const counted=english?lines.filter(x=>/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(x)):[];
       if(english&&(counted.length!==1||Number(counted[0].match(/\((\d+)\)$/)[1])!==row.assertions.ok)){row.status='INVALID_RESULT';throw new Error('English terminal count mismatch');}
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
-      else if(pass!==1||row.assertions.ok!==row.expectedAssertions||(c.origin==='harness-diagnostic'&&(!Array.isArray(row.diagnostic)||row.diagnostic.length!==4)))row.status='INVALID_RESULT';
+      else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
     } catch(e) {
       row.error=String(e.stack||e).slice(0,12000);
