@@ -3,155 +3,193 @@
   "sourceSha": "0245e4a4736a52281435481d05789157a5c26e9d",
   "cases": [
     {
-      "path": "test/stats-feedhist.html",
-      "timeoutMs": 90000,
-      "sourceSha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "id": "stats-feedhist-original",
+      "path": "test/stats-startdate.html",
+      "id": "stats-startdate",
       "query": "test=1&still=1",
-      "expectedAssertions": 11,
-      "januaryAssertions": 9
-    },
-    {
-      "path": "test/stats-feedhist.html",
       "timeoutMs": 90000,
-      "sourceSha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
       "viewport": {
         "width": 1280,
         "height": 1000
       },
-      "id": "zero-current",
-      "query": "still=1",
+      "expectedAssertions": 6,
+      "januaryAssertions": 6
+    },
+    {
+      "path": "test/stats-jump.html",
+      "id": "stats-jump",
+      "query": "test=1&still=1",
+      "timeoutMs": 90000,
+      "sourceSha256": "75243e74bca795f571f97bf6ce38881efcb1050c98f09e4480c55803951dd416",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
       "expectedAssertions": 4,
       "januaryAssertions": 4,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "1,00"
-        },
-        {
-          "period": "year",
-          "field": "feed",
-          "expected": "4,10"
-        },
-        {
-          "period": "all",
-          "field": "feed",
-          "expected": "5,65"
-        },
-        {
-          "period": "all",
-          "field": "amo",
-          "expected": "66"
-        }
-      ]
+      "resultFormat": "english-counted"
     },
     {
-      "path": "test/stats-feedhist.html",
+      "path": "test/stats-start.html",
+      "id": "stats-start",
+      "query": "test=1&still=1",
       "timeoutMs": 90000,
-      "sourceSha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
+      "sourceSha256": "bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc",
       "viewport": {
         "width": 1280,
         "height": 1000
       },
-      "id": "hourly-feed-only",
-      "query": "still=1",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "1,00"
-        },
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "1,00"
-        },
-        {
-          "period": "day",
-          "field": "cost",
-          "expected": "0,90"
-        }
-      ]
+      "expectedAssertions": 10,
+      "januaryAssertions": 10
     },
     {
-      "path": "test/stats-feedhist.html",
+      "id": "start-midmonth",
+      "config": {
+        "start_date": "2026-02-10"
+      },
+      "expected": {
+        "life": {
+          "pv": 60,
+          "exp": 12,
+          "chg": 0
+        },
+        "amo": "15",
+        "minStart": "2026-02-09T23:00:00.000Z"
+      },
+      "path": "test/stats-startdate.html",
+      "query": "still=1",
       "timeoutMs": 90000,
-      "sourceSha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
       "viewport": {
         "width": 1280,
         "height": 1000
       },
-      "id": "zero-no-history",
-      "query": "still=1",
+      "resultFormat": "a3-boundary",
+      "fixedTime": "2026-02-15T12:00:00+01:00",
       "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "a2-feed",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "—"
-        },
-        {
-          "period": "year",
-          "field": "feed",
-          "expected": "—"
-        },
-        {
-          "period": "all",
-          "field": "feed",
-          "expected": "—"
-        },
-        {
-          "period": "all",
-          "field": "amo",
-          "expected": "59"
-        }
-      ]
+      "januaryAssertions": 4
     },
     {
-      "path": "test/stats-feedhist.html",
+      "id": "start-month-format",
+      "config": {
+        "start_date": "2026-02"
+      },
+      "expected": {
+        "life": {
+          "pv": 150,
+          "exp": 30,
+          "chg": 0
+        },
+        "amo": "38",
+        "minStart": "2026-01-31T23:00:00.000Z"
+      },
+      "path": "test/stats-startdate.html",
+      "query": "still=1",
       "timeoutMs": 90000,
-      "sourceSha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
       "viewport": {
         "width": 1280,
         "height": 1000
       },
-      "id": "hourly-zero-current",
-      "query": "still=1",
-      "expectedAssertions": 3,
-      "januaryAssertions": 3,
-      "resultFormat": "a2-feed",
+      "resultFormat": "a3-boundary",
       "fixedTime": "2026-02-15T12:00:00+01:00",
-      "checks": [
-        {
-          "period": "day",
-          "field": "feed",
-          "expected": "0,54"
+      "expectedAssertions": 4,
+      "januaryAssertions": 4
+    },
+    {
+      "id": "start-future",
+      "config": {
+        "start_date": "2026-03-01"
+      },
+      "expected": {
+        "life": {
+          "pv": 0,
+          "exp": 0,
+          "chg": 0
         },
-        {
-          "period": "month",
-          "field": "feed",
-          "expected": "0,54"
+        "amo": "0",
+        "minStart": "2026-02-28T23:00:00.000Z"
+      },
+      "path": "test/stats-startdate.html",
+      "query": "still=1",
+      "timeoutMs": 90000,
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "resultFormat": "a3-boundary",
+      "fixedTime": "2026-02-15T12:00:00+01:00",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4
+    },
+    {
+      "id": "start-lifetime-loss-before",
+      "config": {
+        "start_date": "2026-02-10",
+        "pv_lifetime": "sensor.life",
+        "battery_losses": true,
+        "battery_efficiency": 80,
+        "battery_charge_total": "sensor.chg",
+        "battery_discharge_total": "sensor.dis",
+        "earned_before_eur": 10,
+        "feed_in_history": [
+          {
+            "until": "2026-02-28",
+            "ct": 10
+          }
+        ]
+      },
+      "expected": {
+        "life": {
+          "pv": 120,
+          "exp": 12,
+          "chg": 30
         },
-        {
-          "period": "day",
-          "field": "cost",
-          "expected": "0,90"
-        }
-      ]
+        "amo": "42",
+        "minStart": "2026-02-09T23:00:00.000Z"
+      },
+      "path": "test/stats-startdate.html",
+      "query": "still=1",
+      "timeoutMs": 90000,
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "resultFormat": "a3-boundary",
+      "fixedTime": "2026-02-15T12:00:00+01:00",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4
+    },
+    {
+      "id": "start-jump-combined",
+      "config": {
+        "start_date": "2026-02-10",
+        "jump_limit_kw": 30
+      },
+      "jump": true,
+      "expected": {
+        "life": {
+          "pv": 750,
+          "exp": 12,
+          "chg": 0
+        },
+        "amo": "100",
+        "minStart": "2026-02-09T23:00:00.000Z"
+      },
+      "path": "test/stats-startdate.html",
+      "query": "still=1",
+      "timeoutMs": 90000,
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "resultFormat": "a3-boundary",
+      "fixedTime": "2026-02-15T12:00:00+01:00",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4
     }
   ]
 }

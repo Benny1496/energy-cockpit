@@ -1,6 +1,6 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
-import { inspectFeed } from './a2-feed.mjs';
+import { inspectBoundaries } from './a3-boundaries.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -80,9 +80,9 @@ try {
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
       row.browserClock=await page.evaluate(()=>{const d=new Date();return {local:d.toString(),iso:d.toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:d.getMonth()+1,day:d.getDate()};});
       phase='result';
-      if(c.resultFormat==='a2-feed'){
+      if(c.resultFormat==='a3-boundary'){
         row.expectedAssertions=c.expectedAssertions;
-        const result=await Promise.race([inspectFeed(page,c,output),fatal.then(x=>{throw Error(x.fatal);})]);
+        const result=await Promise.race([inspectBoundaries(page,c),fatal.then(x=>{throw Error(x.fatal);})]);
         row.evaluations=result.checks;row.observations=result.observations;
         row.assertions={ok:result.checks.filter(x=>x.ok).length,failed:result.checks.filter(x=>!x.ok).length};
         row.resultText=result.checks.map(x=>(x.ok?'OK ':'FAIL ')+x.name+' -> '+JSON.stringify(x.actual)).join('\n');
@@ -112,11 +112,11 @@ try {
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
     } finally {
       if(page) {
-        try {if(c.resultFormat!=='a2-feed')row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
+        try {if(c.resultFormat!=='a3-boundary')row.resultText=await page.locator('#res').textContent({timeout:1000})||row.resultText;} catch {}
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
-        if(row.status!=='PASS'||c.resultFormat==='a2-feed'){
-          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='a2-feed'&&row.status==='PASS')row.status='HARNESS_ERROR';}
+        if(row.status!=='PASS'||c.resultFormat==='a3-boundary'){
+          try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='a3-boundary'&&row.status==='PASS')row.status='HARNESS_ERROR';}
         }
       }
       closing=true;
