@@ -3,130 +3,130 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "flow-bat-bigvalue",
-      "path": "test/flow-bat-bigvalue.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 16,
-      "januaryAssertions": 16,
-      "sourceSha256": "b670dd9c72ac4271d6e59bfb787f127416d30d00d7d939ed235eaee4a6da3745",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-batrow",
-      "path": "test/flow-batrow.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 22,
-      "januaryAssertions": 22,
-      "sourceSha256": "11e8b37ef3efddcd59e8d23dd663dc6ec3dfcd44907694191cfa21ca65a39aa8",
-      "viewport": {
-        "width": 2048,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-battoday",
-      "path": "test/flow-battoday.html",
+      "id": "flow-ctl",
+      "path": "test/flow-ctl.html",
       "query": "test=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 9,
-      "januaryAssertions": 9,
-      "sourceSha256": "e2c7942c3e0f16dced1b4ed0459fcd0ba9df96ec4d4182e0832bc38691d5af26",
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "sourceSha256": "d8049f3d37f537b32df502567027a7470fac693c27875775c9424d33bd25b471",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-daily-gas",
-      "path": "test/flow-daily-gas.html",
+      "id": "flow-extra",
+      "path": "test/flow-extra.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 40,
+      "januaryAssertions": 40,
+      "sourceSha256": "187521e75b49f327ed8f1d7deee18da71f6da7b5be2b4428394db626053b8f8e",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-groupnames",
+      "path": "test/flow-groupnames.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "3aa03b7ec92f24bdeefe6f16627574389d6122109537ff2cd454a86042bdb346",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-groupsum",
+      "path": "test/flow-groupsum.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 18,
+      "januaryAssertions": 18,
+      "sourceSha256": "2c828a6847e277002015540bae2ef787f92e790fbf50c59b2d80afe7f6cfcf72",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-hidezero",
+      "path": "test/flow-hidezero.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 20,
+      "januaryAssertions": 20,
+      "sourceSha256": "c892547b53f791282c369a12255841ad7deec18ecadaca57be9c300bd8a8ebd4",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-rest-consumers",
+      "path": "test/flow-rest-consumers.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 20,
+      "januaryAssertions": 20,
+      "sourceSha256": "bdb9ca0da83accd8fd4cd881fc38cca42c056c9ae541b17fcd0aef4724bb4994",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-sort",
+      "path": "test/flow-sort.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 21,
+      "januaryAssertions": 21,
+      "sourceSha256": "a4f6d56a4d1888c360e405b5c25c2e1cecf9ab3b435226530cd797ce3602f9af",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-joe95",
+      "path": "test/flow-joe95.html",
       "query": "test=1",
       "timeoutMs": 60000,
       "expectedAssertions": 5,
       "januaryAssertions": 5,
-      "sourceSha256": "f1680a2d59abc7b4c1396b4503d7e4ca1caa7c3fad62bf740f3d4c9a5fb5452e",
+      "sourceSha256": "d0aa33da79dd753a7de1b950af7e2c9aca44c4688bae34f77efe225d93028879",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-fuel-water",
-      "path": "test/flow-fuel-water.html",
+      "id": "flow-why",
+      "path": "test/flow-why.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 71,
+      "januaryAssertions": 71,
+      "sourceSha256": "6fb1ebee60b08a49493c4f41ad33707e994399ccc4d593462362c191506366fe",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-hints",
+      "path": "test/flow-hints.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 31,
-      "januaryAssertions": 31,
-      "sourceSha256": "9dc60fe41eaf3b12a4196864f85f47740eb9c8f42d52ffa02f36e0d162c12c32",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-gas",
-      "path": "test/flow-gas.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 31,
-      "januaryAssertions": 31,
-      "sourceSha256": "86eb8e08e3fb74133684e184df15f27c689ad6947b655c6dea9a098ef9ca1d75",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-share-soc",
-      "path": "test/flow-share-soc.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 19,
-      "januaryAssertions": 19,
-      "sourceSha256": "24e680e4c785487441aae9ba38acd20aaf3fc51aa6f39e759ca61e6139184967",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-temp",
-      "path": "test/flow-temp.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 9,
-      "januaryAssertions": 9,
-      "sourceSha256": "f82f7d5535f471a460e5a707e9fbc7085bbd08d670ff157a35bef931b2a7379f",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-why-pvbat",
-      "path": "test/flow-why-pvbat.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 36,
-      "januaryAssertions": 36,
-      "sourceSha256": "61bb2f51e2b84dd211b18b18975b3a61ff306b36cb59a4abfe5e81855ef01f30",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-price",
-      "path": "test/flow-price.html",
-      "query": "test=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 14,
-      "januaryAssertions": 14,
-      "sourceSha256": "aea8c4e96106d064307660fe74e5340ff4ded06858c6ce0a0306fe7a564eeba0",
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "8c8d66e2634a5dfb3f3f7306004d88489bfd269e4291febca1b015e8c264ebd0",
       "viewport": {
         "width": 1280,
         "height": 1000

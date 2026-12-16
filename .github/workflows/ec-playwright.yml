@@ -41,18 +41,18 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test ! -n "$(git status --porcelain)"
-          cat > "$EVIDENCE/original-sha256.txt" <<'F2_HASHES'
-          b670dd9c72ac4271d6e59bfb787f127416d30d00d7d939ed235eaee4a6da3745  test/flow-bat-bigvalue.html
-          11e8b37ef3efddcd59e8d23dd663dc6ec3dfcd44907694191cfa21ca65a39aa8  test/flow-batrow.html
-          e2c7942c3e0f16dced1b4ed0459fcd0ba9df96ec4d4182e0832bc38691d5af26  test/flow-battoday.html
-          f1680a2d59abc7b4c1396b4503d7e4ca1caa7c3fad62bf740f3d4c9a5fb5452e  test/flow-daily-gas.html
-          9dc60fe41eaf3b12a4196864f85f47740eb9c8f42d52ffa02f36e0d162c12c32  test/flow-fuel-water.html
-          86eb8e08e3fb74133684e184df15f27c689ad6947b655c6dea9a098ef9ca1d75  test/flow-gas.html
-          24e680e4c785487441aae9ba38acd20aaf3fc51aa6f39e759ca61e6139184967  test/flow-share-soc.html
-          f82f7d5535f471a460e5a707e9fbc7085bbd08d670ff157a35bef931b2a7379f  test/flow-temp.html
-          61bb2f51e2b84dd211b18b18975b3a61ff306b36cb59a4abfe5e81855ef01f30  test/flow-why-pvbat.html
-          aea8c4e96106d064307660fe74e5340ff4ded06858c6ce0a0306fe7a564eeba0  test/flow-price.html
-          F2_HASHES
+          cat > "$EVIDENCE/original-sha256.txt" <<'F3_HASHES'
+          d8049f3d37f537b32df502567027a7470fac693c27875775c9424d33bd25b471  test/flow-ctl.html
+          187521e75b49f327ed8f1d7deee18da71f6da7b5be2b4428394db626053b8f8e  test/flow-extra.html
+          3aa03b7ec92f24bdeefe6f16627574389d6122109537ff2cd454a86042bdb346  test/flow-groupnames.html
+          2c828a6847e277002015540bae2ef787f92e790fbf50c59b2d80afe7f6cfcf72  test/flow-groupsum.html
+          c892547b53f791282c369a12255841ad7deec18ecadaca57be9c300bd8a8ebd4  test/flow-hidezero.html
+          bdb9ca0da83accd8fd4cd881fc38cca42c056c9ae541b17fcd0aef4724bb4994  test/flow-rest-consumers.html
+          a4f6d56a4d1888c360e405b5c25c2e1cecf9ab3b435226530cd797ce3602f9af  test/flow-sort.html
+          d0aa33da79dd753a7de1b950af7e2c9aca44c4688bae34f77efe225d93028879  test/flow-joe95.html
+          6fb1ebee60b08a49493c4f41ad33707e994399ccc4d593462362c191506366fe  test/flow-why.html
+          8c8d66e2634a5dfb3f3f7306004d88489bfd269e4291febca1b015e8c264ebd0  test/flow-hints.html
+          F3_HASHES
           sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
           printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
           failure=0
@@ -75,7 +75,7 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser F2 battery and utilities (10 pages, 192 original assertions, no retries)
+      - name: Browser F3 consumers and configuration (10 pages, 220 original assertions, no retries)
         shell: bash
         run: |
           set -euo pipefail
@@ -101,7 +101,7 @@ jobs:
             failure=1
           fi
           if [[ -s "$EVIDENCE/browser-report.json" ]]; then
-            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==10||r.retries!==0||r.clock!=="real"||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==192)throw Error("Browser manifest mismatch");let total=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));if(x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==c.expectedAssertions||!x.assertions||x.assertions.ok+x.assertions.failed!==c.expectedAssertions||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;}if(total!==192)throw Error("Incomplete assertions");console.log("192/192 original assertions accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==10||r.retries!==0||r.clock!=="real"||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==220)throw Error("Browser manifest mismatch");let total=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));if(x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==c.expectedAssertions||!x.assertions||x.assertions.ok+x.assertions.failed!==c.expectedAssertions||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;}if(total!==220)throw Error("Incomplete assertions");console.log("220/220 original assertions accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           else
             printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"
             failure=1
