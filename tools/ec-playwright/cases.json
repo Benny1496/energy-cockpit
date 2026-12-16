@@ -3,130 +3,104 @@
   "sourceSha": "46590e6625ea01f33a915d425de88ecc547fa92e",
   "cases": [
     {
-      "id": "flow-big",
-      "path": "test/flow-big.html",
+      "id": "flow-anim",
+      "path": "test/flow-anim.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 59,
-      "januaryAssertions": 59,
-      "sourceSha256": "508d17be24f7fbe069c8b35abed86ffa08fa2ed3a55d9226b0b77a01a02a5d30",
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "0ee155c5bb01be74790e98a5143aa8adb428b7a9164da873f43e567e5b02db62",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-colors",
-      "path": "test/flow-colors.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 17,
-      "januaryAssertions": 17,
-      "sourceSha256": "e1759818a8f68921b9eef648dc9fa2e1daf2f71e2ea00ce659f77d3b889db080",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-homecolor",
-      "path": "test/flow-homecolor.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 11,
-      "januaryAssertions": 11,
-      "sourceSha256": "b80731fc46c39ee8e9dd3da6c985d0aab3b1b5eea7067351965b60c88c66f059",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-homeicon",
-      "path": "test/flow-homeicon.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 14,
-      "januaryAssertions": 14,
-      "sourceSha256": "ef6091696fcd0e52b1dd4c48603281d1077abdc22026a85bd3d0a6f9ad1a3afd",
-      "viewport": {
-        "width": 2048,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-phone",
-      "path": "test/flow-phone.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 60000,
-      "expectedAssertions": 12,
-      "januaryAssertions": 12,
-      "sourceSha256": "d9b29d21f0f2d89cde2b6a3ddceae1726bb8906063ca61296243e7ac6680332d",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      }
-    },
-    {
-      "id": "flow-phonefit",
-      "path": "test/flow-phonefit.html",
-      "query": "test=1&still=1",
+      "id": "flow-banner-thr",
+      "path": "test/flow-banner-thr.html",
+      "query": "test=1",
       "timeoutMs": 60000,
       "expectedAssertions": 5,
       "januaryAssertions": 5,
-      "sourceSha256": "bc6d5bd0f9509e0ea096dadbbd1ac6c2b702df23bcbff9260c6931fc95719a80",
+      "sourceSha256": "097fd0b35fc0048008855731462ae7c3a370f5557d890a3914b35d1f32a8c91b",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-phonerows",
-      "path": "test/flow-phonerows.html",
+      "id": "flow-compact-forecast",
+      "path": "test/flow-compact-forecast.html",
       "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "1c9670a71ad30cb0bbb3d535443e9525687b344db84666ba2ea36d5dfdc14e83",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-forecast",
+      "path": "test/flow-forecast.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 40,
+      "januaryAssertions": 40,
+      "sourceSha256": "61fbb2dab6481dfa67b8072d4d790ae1d10af1491cbe07920e24f9161b2518a6",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      }
+    },
+    {
+      "id": "flow-interval",
+      "path": "test/flow-interval.html",
+      "query": "test=1",
       "timeoutMs": 60000,
       "expectedAssertions": 3,
       "januaryAssertions": 3,
-      "sourceSha256": "c656a64200a13c2f8d1a39c4aec5fa226da2fd8c72a765488603a9b3f566c908",
+      "sourceSha256": "932fc016cdc55ad66b3bc2b347ca4ab9fcf5fc07a812aea3b7ebbe08f8a1efb0",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-ring",
-      "path": "test/flow-ring.html",
+      "id": "flow-sky",
+      "path": "test/flow-sky.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 27,
-      "januaryAssertions": 27,
-      "sourceSha256": "1c0db0083704e8b3e7563ef3f865ec40b726e65ea5e248d260b2b04c5c1a7224",
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "70ca9b395543127b8c7be6e05e1c281648391bc4f92071682cb520865a7b60ee",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-top",
-      "path": "test/flow-top.html",
-      "query": "test=1&still=1",
+      "id": "flow-trend",
+      "path": "test/flow-trend.html",
+      "query": "test=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 11,
-      "januaryAssertions": 11,
-      "sourceSha256": "7a3dd77f5e903a6b8dc8c46e4c44d2f18beba3ccc0b8702dfd0ca26431461959",
+      "expectedAssertions": 14,
+      "januaryAssertions": 14,
+      "sourceSha256": "1719a7513d2d0c810d90fc2d4531be0b9ceee163c9fbb8a018f855a884b44dbe",
       "viewport": {
         "width": 1280,
         "height": 1000
       }
     },
     {
-      "id": "flow-compact-info",
-      "path": "test/flow-compact-info.html",
+      "id": "flow-update",
+      "path": "test/flow-update.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
       "expectedAssertions": 8,
       "januaryAssertions": 8,
-      "sourceSha256": "5e0c78a45c3064b897f64c52abef32f1426c665647f99870f9d7c95361b11561",
+      "sourceSha256": "d4cb3ee25395cbfa034b3cc2a5277e5d46ff14536693749039c19d24b541d8a0",
       "viewport": {
         "width": 1280,
         "height": 1000
