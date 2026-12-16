@@ -1,0 +1,3363 @@
+{
+  "schema": 1,
+  "sourceSha": "80562402aeab4d27b9c371332722b99b66038886",
+  "sourceInventoryBase": "d6eaca534cd3f6f12682eed11ee17a9721992d93",
+  "files": [
+    {
+      "path": "test/devices-nav.html",
+      "gitBlob": "221295fe09d727e0a898cfd66239e670153551d9",
+      "sha256": "c4360e23bd83671b5c2c2106c746541d773b3e36380844949b27eebb2da0c8f5",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/devices-oneroom.html",
+      "gitBlob": "f21a291271fcc2bc1e7438ef3dde63024c16b869",
+      "sha256": "1f8c5597226eabae22c70bc8a2c7c0718d9bccc3922a1fdc9ec590b2d3e6d9b8",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/devices-sensor.html",
+      "gitBlob": "6c9367891b4a52cfe0411ccd45e5966399c7682b",
+      "sha256": "2fa52d0834bcf372a72e38bcf9c53307bb71492b16f5b18e52a6048b71d0ab7b",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/devices-textsize.html",
+      "gitBlob": "6d3201f79c3631e987246896f0f646dd84f95ba8",
+      "sha256": "39182f20679d4ffc853b011b8aded720714d2ffc7012d88411574d3dfcd939cb",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/devices-year.html",
+      "gitBlob": "d62bf7a9c2b2238c942ecf5241d3ad31620cd443",
+      "sha256": "257391fac08e0c38c591d9796802b377a2ecc4cfb172c65471794f24f2e1b0ef",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/devices.html",
+      "gitBlob": "481adcd1948bce50b27ecea6ffa1f2e6d10daa10",
+      "sha256": "37853135ee3e55c14fe747091aaf77c16ff1a8eedd65e57ead583c2e58a4e60c",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/edge.html",
+      "gitBlob": "402639c64fbc274c829ecb2a526031009690f0a5",
+      "sha256": "e7086ba86de8bfd570a0b15e5d0afb33b16b952c2201ff839f9e6639beeff973",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/editor-lists.html",
+      "gitBlob": "78fb0c9fbcfaddb8c50c936e47dbbe6e1d04cfe4",
+      "sha256": "ed0c376d25ecae7380e73457cfd56f51f740a760a72059c8bcf26b433bdca325",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-3d-size.html",
+      "gitBlob": "f440e0c2dfb1ad8b4c8471dc5d512a79c8bf20f0",
+      "sha256": "9d19a0dd50ecd82689ee72c7995ff67c58eaa4c4a39811b650611e2731fd5547",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/flow-3d.html",
+      "gitBlob": "87998c4d763a7b9ed688ae39490e053e9aaf5b59",
+      "sha256": "06340b0574d765e6cb0ea5a03ea3d85cd86f6a27856240436830c5550eb8b656",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/flow-anim.html",
+      "gitBlob": "6b9f1eb07a2dc6582556500711829546f64850c0",
+      "sha256": "0ee155c5bb01be74790e98a5143aa8adb428b7a9164da873f43e567e5b02db62",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-banner-thr.html",
+      "gitBlob": "dc5eb207f67e4ab6cad3b2f283c42e6f0d861b4d",
+      "sha256": "097fd0b35fc0048008855731462ae7c3a370f5557d890a3914b35d1f32a8c91b",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-bat-bigvalue.html",
+      "gitBlob": "80e1c1a0f59a19eacc6d1ade124696dd850d2024",
+      "sha256": "b670dd9c72ac4271d6e59bfb787f127416d30d00d7d939ed235eaee4a6da3745",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-bat-gridcharge.html",
+      "gitBlob": "bad33745759e25ececf1ae7b3dd190e7b4ba28cd",
+      "sha256": "72c2a0573b05a538f4bdeb9c5114dcd81b56b451cf11b5b04e9e7473ec3909de",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-batrow.html",
+      "gitBlob": "9f4c285fcba86f59857cc0626c601e1c03d846f6",
+      "sha256": "11e8b37ef3efddcd59e8d23dd663dc6ec3dfcd44907694191cfa21ca65a39aa8",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-battoday.html",
+      "gitBlob": "4b804ed54d2ad5cb38ef0a2d8dcc11b9cd1740f5",
+      "sha256": "e2c7942c3e0f16dced1b4ed0459fcd0ba9df96ec4d4182e0832bc38691d5af26",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-behind-meter.html",
+      "gitBlob": "6034a7993aebc817d84ff1543bf387fd97237b71",
+      "sha256": "402d97437f9b18696ef96d64d823a5113c86b583dfb74fc676f84834db31ec91",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-big.html",
+      "gitBlob": "b2ae1d8100f60aeb2fbfd75adbdc18497e41d733",
+      "sha256": "508d17be24f7fbe069c8b35abed86ffa08fa2ed3a55d9226b0b77a01a02a5d30",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-colors.html",
+      "gitBlob": "eaefa7d18182286318f99dc21467a4ae9a0c35ec",
+      "sha256": "e1759818a8f68921b9eef648dc9fa2e1daf2f71e2ea00ce659f77d3b889db080",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-compact-forecast.html",
+      "gitBlob": "ff318e952b3ef66e75d837d3c306d222f1e18374",
+      "sha256": "1c9670a71ad30cb0bbb3d535443e9525687b344db84666ba2ea36d5dfdc14e83",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-compact-info.html",
+      "gitBlob": "8b3fe189dcbdc6e574739e60c4f8a0de15a4b6c0",
+      "sha256": "5e0c78a45c3064b897f64c52abef32f1426c665647f99870f9d7c95361b11561",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-ctl.html",
+      "gitBlob": "a9f597e27cc16fe9f53b6cd862df9d4ae41077fb",
+      "sha256": "d8049f3d37f537b32df502567027a7470fac693c27875775c9424d33bd25b471",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-daily-ac.html",
+      "gitBlob": "fa3419bdbe2ed666b5f4ed111a36d9e9b082e699",
+      "sha256": "e54161b6288466673669231a6130684bdf6b8a8d6a4ec4865423ef5e9bcceed5",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-daily-gas.html",
+      "gitBlob": "9fe10e5f8aa4061b5c36fcb48a0ea9e89488d8fb",
+      "sha256": "f1680a2d59abc7b4c1396b4503d7e4ca1caa7c3fad62bf740f3d4c9a5fb5452e",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-daily.html",
+      "gitBlob": "7ecf63df6d91d65dedddacbaa6f72aac7b3887d9",
+      "sha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/flow-extra.html",
+      "gitBlob": "1646f5b27c0ff30f9d4e9440549d5f6de70a48f2",
+      "sha256": "187521e75b49f327ed8f1d7deee18da71f6da7b5be2b4428394db626053b8f8e",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-feedin-home.html",
+      "gitBlob": "4d355c429dd370478fee0608151289fc536d1ef3",
+      "sha256": "7ceb9772d44e0bd88c1a3dab88867489a8291e7a19225a82123cf66ae3f3c90d",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-forecast.html",
+      "gitBlob": "a749644248088ae5adcea8860b2daca07c2a2f93",
+      "sha256": "61fbb2dab6481dfa67b8072d4d790ae1d10af1491cbe07920e24f9161b2518a6",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-fuel-water.html",
+      "gitBlob": "951a844528e9c86cc3807dea8a6613bf82088a13",
+      "sha256": "9dc60fe41eaf3b12a4196864f85f47740eb9c8f42d52ffa02f36e0d162c12c32",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-gas.html",
+      "gitBlob": "103e878b7e6d5ff4bf0d054ee65de20f90a23f65",
+      "sha256": "86eb8e08e3fb74133684e184df15f27c689ad6947b655c6dea9a098ef9ca1d75",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-grid2.html",
+      "gitBlob": "7cde4cbc54b0ffd4fcca2bd0484eaef27cba512c",
+      "sha256": "a0fbdb0597519d69cca303ffab96427c9a814e25ba13224d96d8be9752c9e170",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-gridside.html",
+      "gitBlob": "ad03047cade245a24545a110562d9247f38b2075",
+      "sha256": "5de5915e446eb0b67b86d5987195bfc6994ad3f23b0354ac12a1084176308ee8",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/flow-groupnames.html",
+      "gitBlob": "d6f5b2f9db574700d9ebb58a0934185b0898f449",
+      "sha256": "3aa03b7ec92f24bdeefe6f16627574389d6122109537ff2cd454a86042bdb346",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-groupsum.html",
+      "gitBlob": "fe19ec6e153678b1b96ec09dad4e3e8cf80f2492",
+      "sha256": "2c828a6847e277002015540bae2ef787f92e790fbf50c59b2d80afe7f6cfcf72",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-hidezero.html",
+      "gitBlob": "034fde6db91fd3303159c0592db20f06e65df5ac",
+      "sha256": "85b61a84d6a7241efd34a4a23a37e7ed94b1ee271697ad4c2b9001680e72ae86",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-hints.html",
+      "gitBlob": "2ff1c8c4fa99424b41b3d3605fb98af5d8aef3d3",
+      "sha256": "8c8d66e2634a5dfb3f3f7306004d88489bfd269e4291febca1b015e8c264ebd0",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-homecolor.html",
+      "gitBlob": "090b0c2d0af45ab41a0643f67de6448d697f8f4f",
+      "sha256": "b80731fc46c39ee8e9dd3da6c985d0aab3b1b5eea7067351965b60c88c66f059",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-homeicon.html",
+      "gitBlob": "12bd237bea2765a5e8a632467c48ea4061865064",
+      "sha256": "ef6091696fcd0e52b1dd4c48603281d1077abdc22026a85bd3d0a6f9ad1a3afd",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-interval.html",
+      "gitBlob": "20c92fbb3978eaca20c6c5ddb6ebf15c4af6bac4",
+      "sha256": "932fc016cdc55ad66b3bc2b347ca4ab9fcf5fc07a812aea3b7ebbe08f8a1efb0",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-joe95.html",
+      "gitBlob": "c637899f4859ee345f4da598624545c52743696c",
+      "sha256": "d0aa33da79dd753a7de1b950af7e2c9aca44c4688bae34f77efe225d93028879",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-phone.html",
+      "gitBlob": "2623ea36328f37939caf9ef99501bc6085b4ed1e",
+      "sha256": "d9b29d21f0f2d89cde2b6a3ddceae1726bb8906063ca61296243e7ac6680332d",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-phonefit.html",
+      "gitBlob": "e855f90588de2e82aad65e024aa8fef793f653de",
+      "sha256": "bc6d5bd0f9509e0ea096dadbbd1ac6c2b702df23bcbff9260c6931fc95719a80",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-phonerows.html",
+      "gitBlob": "36a5848e3c01e59f5597843b4475bbb20d6dca36",
+      "sha256": "c656a64200a13c2f8d1a39c4aec5fa226da2fd8c72a765488603a9b3f566c908",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-price.html",
+      "gitBlob": "90bec4da0577b8329ae104b6bfa6f1af7d666869",
+      "sha256": "aea8c4e96106d064307660fe74e5340ff4ded06858c6ce0a0306fe7a564eeba0",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-pv-invert.html",
+      "gitBlob": "b3af1769daff63f0602f3dcf7d5ee7fe4055635b",
+      "sha256": "66bfc785f196914a24d885f32b1a758494ca2309637392073ea36b20909400c5",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-pv2-dcbat.html",
+      "gitBlob": "c02eb5caefa61fbbbaf00b2e91d131125c97b80f",
+      "sha256": "36a6aee441a04f66d9e7cde01bdd32cb151ce4df23c5a41265432b69f2775ffb",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-pv2-gridcharge.html",
+      "gitBlob": "135e4e4ba4ad0408f82f9f4c35d3660b34c3b753",
+      "sha256": "b1cbcc979f688e09fa04340d73c82853f830114eb332940094205b2e677699fb",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-pv2-side.html",
+      "gitBlob": "a495b655d0c553587d893f31455d679965a1d708",
+      "sha256": "91d706bfcbb2851bfc1b11ed34347592e3c9eb3181e041b9052fdb0067265f1f",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/flow-rest-consumers.html",
+      "gitBlob": "f71197c6d3445e9f1323f053cca496e053ae21a6",
+      "sha256": "bdb9ca0da83accd8fd4cd881fc38cca42c056c9ae541b17fcd0aef4724bb4994",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-ring.html",
+      "gitBlob": "a90fc8509b9e8b8a932a74c6d2d3e7d573fa549b",
+      "sha256": "1c0db0083704e8b3e7563ef3f865ec40b726e65ea5e248d260b2b04c5c1a7224",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-share-soc.html",
+      "gitBlob": "de1bced6978d229e57ab8431cbc233fa0d18be5e",
+      "sha256": "24e680e4c785487441aae9ba38acd20aaf3fc51aa6f39e759ca61e6139184967",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-shared.html",
+      "gitBlob": "5608e643775031052fcfdc46d6f767d86c655dad",
+      "sha256": "a1825373d0ba3f658ea260d013f5292be68cf1ee051f4bb74e60c29ab41b01fc",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-sky.html",
+      "gitBlob": "1a929708287b3c85bab278c9c2e84ce9d6774386",
+      "sha256": "70ca9b395543127b8c7be6e05e1c281648391bc4f92071682cb520865a7b60ee",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-solarbank.html",
+      "gitBlob": "d5353dbe7d8bb2f9f425074d092b5ec29e9563ff",
+      "sha256": "6c6dfca46d5cca70bc0e971693cf87c472f224c236ea423b7508ee1d5dee3322",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-sort.html",
+      "gitBlob": "35a6fcd45cc425248d98e6ff3618ad4b52582879",
+      "sha256": "a4f6d56a4d1888c360e405b5c25c2e1cecf9ab3b435226530cd797ce3602f9af",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-sth-3d.html",
+      "gitBlob": "c7fde05882054116495a44b77b10f93464ec42e6",
+      "sha256": "670ea8b80ff2242f7cae01c4777688edd1a8548865fcae2accbb290ede9d2866",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/flow-sth.html",
+      "gitBlob": "c3600370a4aa3dd4e958a346a7f515cef0095a19",
+      "sha256": "d002d93acd849fa7164e63c4fa3f79d176ebed3b876acfba561954539066af61",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/flow-temp.html",
+      "gitBlob": "2d6fcbb23257bb51b3c7d3c6d3b5e11024a48512",
+      "sha256": "f82f7d5535f471a460e5a707e9fbc7085bbd08d670ff157a35bef931b2a7379f",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-top.html",
+      "gitBlob": "35a5d9b36d8229b4e9e520d46b4f93594cd61f2e",
+      "sha256": "7a3dd77f5e903a6b8dc8c46e4c44d2f18beba3ccc0b8702dfd0ca26431461959",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-trend.html",
+      "gitBlob": "fc8e290a6835bab3db8e25465fa589f89a8be96c",
+      "sha256": "1719a7513d2d0c810d90fc2d4531be0b9ceee163c9fbb8a018f855a884b44dbe",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-update.html",
+      "gitBlob": "4d1597c4c35529937a5a07bbcc1a4cac5a2f79e9",
+      "sha256": "d4cb3ee25395cbfa034b3cc2a5277e5d46ff14536693749039c19d24b541d8a0",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-via.html",
+      "gitBlob": "56af15fc12c9f5a6d4dca827f389403ed1a13011",
+      "sha256": "9829f284fbfedd92259a07868c8c7447b3eec13da0cc26ba184d04e2209c7f72",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-why-pvbat.html",
+      "gitBlob": "788d9f9af3a694c396f7340083098d816008b103",
+      "sha256": "61bb2f51e2b84dd211b18b18975b3a61ff306b36cb59a4abfe5e81855ef01f30",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow-why.html",
+      "gitBlob": "f4beeb1785ee53cc03ef529e89260cc9c467763e",
+      "sha256": "6fb1ebee60b08a49493c4f41ad33707e994399ccc4d593462362c191506366fe",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/flow.html",
+      "gitBlob": "648677c1cfc59313a13e157f0cc84256b4074c0f",
+      "sha256": "960bb0412b8e2eaf3e46c8fbe5d45d0f090722d7a3d62c642af246b2505b5396",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/i18n-lang.html",
+      "gitBlob": "19699c8f395e13ab1451e3a519542bc06265e5a8",
+      "sha256": "febbfccb2d46a8d60a37826b81196da004016b12a28c5ae1a599f65cd4df4f55",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/prices.html",
+      "gitBlob": "ec66bf5937a812f5fdb8ece765e6645bb3db91ad",
+      "sha256": "2b5b98dd535e8401ff957d47d5b0ee016603d058dbce1c190c08e6150e73d14f",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/room-cache.html",
+      "gitBlob": "1d950a72d0ed76ac21c1984da32b8b113b56060d",
+      "sha256": "307fdf2742bc3df37d7a71fe6d80df915824ebb4f85249b31483c7edec61372e",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/room-extra.html",
+      "gitBlob": "edc0e48c98bb2b04d1aa12b21c6cb171bf9e0d3a",
+      "sha256": "997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/room-kaskade.html",
+      "gitBlob": "cd0c8380275163d1727b51d6d516a552eee84a29",
+      "sha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/room-stale.html",
+      "gitBlob": "24d1fa407d126a525301581c4d91f4b71488b037",
+      "sha256": "347dc3d51d3b3999aeac330987763ee34f74e0db5285205de7b0bca82d306071",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/room-verify.html",
+      "gitBlob": "d2773a15b235bbe1bb9acc61fafc93c1948c9dfc",
+      "sha256": "eddadb679f387c562013bad9b90f9783d2d09871607ab1f4986c9af8c713b50f",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/room.html",
+      "gitBlob": "eab1b2ee05e15e34119e5f0aca03f575a68d45fa",
+      "sha256": "050f6c7ba4eb559a561576266d60497bf5a4cab14324878edd59a0cb6a3101c0",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/stats-basefee.html",
+      "gitBlob": "c85c692f442612bbb6a300c74dd7e5dbd795b85a",
+      "sha256": "6cdcb8987bbf93028eaf04c5f3f2775ca03840db473330a3bdd082bd84c3f5fa",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-baseload.html",
+      "gitBlob": "a5e43dd56b4623a81d893593fb41172e83e529cf",
+      "sha256": "984a60e4918b4f363645d186d29f97afaddc8efe60b0edad0b04228c6bf5e4c1",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/stats-batloss.html",
+      "gitBlob": "52ace47006dd24322a560e331f0b5c76d714649a",
+      "sha256": "cca4872ae84be55a9fb1c7d646ffec4d69c33b79fc3e07686b9acaa42ede7f23",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-battery.html",
+      "gitBlob": "daf335472395a0630f77f6d4910da491c11b1023",
+      "sha256": "b38d9bca9babdfb4e69d8cf53530bf2c220d6294182338037332514f93d5adf5",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-budget.html",
+      "gitBlob": "c9c73fa6a66cea5fc8c195e8f1b5731640d66077",
+      "sha256": "baa4f234bf2c3fa4f4afbd6987b7643fb9df0c34fd746d74a395c25e2e0e9f13",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-cc-cap.html",
+      "gitBlob": "e0f5d9f2f53c5daf531c8c87148f9112bd9ed078",
+      "sha256": "8acc52a38e5f0e22069491b358642cb5008f16f382450b19262abc1ef839b41c",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-ccgroup.html",
+      "gitBlob": "c29fbb9bf47348ccfeefb9b1aacae6acfbae0a66",
+      "sha256": "876f3d3d9bb8bf94ae1d38687e1024f94f72c2b90ae3ab12f140d64b94390a66",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-charts.html",
+      "gitBlob": "8e7b8ab0a25fc3f2719d7502fb40c551e2081002",
+      "sha256": "f2eb85a4f9aea16c5a82d2af156a6db3ae506b1a930f0608632893239f30eeee",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/stats-colors.html",
+      "gitBlob": "041fba4967baba47fc6bda44e5117a260874630b",
+      "sha256": "cfcbbff6f531c06c5dbbaed89cddc26a7c82642a14676105146ac0f3297a6408",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-costs.html",
+      "gitBlob": "f6bdc18a1cf8f9b6922e9f224b11bf131a98049c",
+      "sha256": "3efe64770cecb09a1ff7bd996ae2455f2083dbfec50d74ddecc1d566b8484b67",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-feedcard.html",
+      "gitBlob": "a2cd5bbe4aed9775df13d1196ed9b234fe895b7f",
+      "sha256": "36bd66bd04f439cc48dd4f6aab9359cb82c086eb4168c55aa09b10a0081850ed",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-feedhist.html",
+      "gitBlob": "654ffca898fa63fe43dc1e61b72d8febce5f9868",
+      "sha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/stats-fit.html",
+      "gitBlob": "8f502c6347979bc24bc795f4a878c32170a6e112",
+      "sha256": "57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-grid2.html",
+      "gitBlob": "8996ce45fbb7c48a52f56c5aa6c4b822cf56dc9e",
+      "sha256": "9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-grid2cost.html",
+      "gitBlob": "13991e0cad2c13d80e9dac9ed1c63b11d7358361",
+      "sha256": "b970e8d620c5fa1e44e0af0c732180cb70c908558a134f90021e174e7102d916",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-gridcharge.html",
+      "gitBlob": "d51df1cb3b9c410ac3d6ab7b753ef22a66c2bdec",
+      "sha256": "5b80fed40dc273a7c079c49832068955c5e5e4eb4dded42656ad8fa6969e9f06",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-hide.html",
+      "gitBlob": "129c14ead42c0b559431e766ea45bb9cef0d0fac",
+      "sha256": "1c10850f86c7f6584f5ba5b8d21d1c65baf6ed60b6291d9d2e051aff1e77e480",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-history.html",
+      "gitBlob": "25638363ef9291bb5a2a8259bb8a7fbb49ed0051",
+      "sha256": "321555eb6e66dfa0abf692e2fef89e45219acf771bb432d9f90beb032c64c822",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-hourly.html",
+      "gitBlob": "d1aff141643653a9c3642031ac9c955e26bcee99",
+      "sha256": "2f1f983ec849edb3c0e4dc8a37fa0f77120b432fc35efe3cd7dea7e629a712e2",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/stats-jump.html",
+      "gitBlob": "70127e78cb95322488efc5a60d8ffdef946fd148",
+      "sha256": "75243e74bca795f571f97bf6ce38881efcb1050c98f09e4480c55803951dd416",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/stats-loading.html",
+      "gitBlob": "542f1a379f8ddc5358ea685d589120801a652ff6",
+      "sha256": "3aacb071c2b75b0953adb52c18498940994c2fb8fe8ab771144f960778a1263f",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-longterm.html",
+      "gitBlob": "7a61f0c9c2ff857029bb405f8b13adf3f732cb5f",
+      "sha256": "63b8f7a3df3da7324810a26bacdb3d62bd83f449a34c022af3f1a94b508ff1e7",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-money-align.html",
+      "gitBlob": "5bc31f38a1f1a2287fca63363125eb24b4060401",
+      "sha256": "44f3897ec53def44491c4976df9da0d00af06d94ca148e7618e56c8db6c2528d",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-polish.html",
+      "gitBlob": "3b6824b61d78cd87c7e081e6e7d3222617a79a2c",
+      "sha256": "6704a60a39f5ce3575e97eaad30fa07f72108ec1ff00b82d56e305d4112c0bcb",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-pricehist.html",
+      "gitBlob": "636bcc96420fdb6b281ffc42a6bf66904e6b4273",
+      "sha256": "0a25518febc0c01ef50b95f9837c7ec9822b4b574d1870fc65d1d2881b0a9ccf",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-revisit.html",
+      "gitBlob": "d4c759745cd6e65fe0f75e4d31109aadbebefe69",
+      "sha256": "379860127ede6acd8f056f2c4ae6effcd79b268a479ebc9c78a2931dba889995",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-stable.html",
+      "gitBlob": "11352d275520b95e8920a0fb1c114e1ec13559db",
+      "sha256": "63c92b8b7081c3cdf0260adb575c9a1cb8d17a5effe517be2f6794d70a6585eb",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-start.html",
+      "gitBlob": "edd34df1832ea174cf7a5f06c4e24c3cc2ca6f79",
+      "sha256": "bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-startdate.html",
+      "gitBlob": "f9111e61a525bd4e1cc4efbaf80e61c6613bb944",
+      "sha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-textsize.html",
+      "gitBlob": "274e01629256c2d76cdb6cfb1ae2040de2304a6e",
+      "sha256": "757fa667265804fd01cdb1ddd65acc3b1ce8366de3aa5a2e05ffadd4b16a75a2",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/stats-timezone.html",
+      "gitBlob": "338290a1cdea5095745b60c0ea6cc11633a26464",
+      "sha256": "f1a9b491121c18e210b60b12905e7807a38846a617d2ee582764a8ba70dc0e4b",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats-today.html",
+      "gitBlob": "a94cf8a8f42c0dd91b9c89e05dddc2c13b72c657",
+      "sha256": "78d9fe2110334d596ab811bc8e76a86e5ba3ca13e3f6a2fb3cc8a0f157fb21cf",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/stats.html",
+      "gitBlob": "ec894651d8f093d07d9b32e41ae38394d5cae6d0",
+      "sha256": "e057b7c4eff1f75d3026bc81557055f9904304ee0e9ceda502a827ac59f2adfe",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    },
+    {
+      "path": "test/v0452-wishes.html",
+      "gitBlob": "a82f5f77ad0704833ce10c3b1613cb7efe709f4d",
+      "sha256": "72ecf13e98e8d2f006aaa627caef8db0aa507239b7fe61873587ef5919cb8d8d",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/v0453-wishes.html",
+      "gitBlob": "b932dac21c18fc0f3269267269dd265c67c9ac40",
+      "sha256": "6c07df54b96b9923657899e56575ce2748d17137e5fb3a397be932dd931fd715",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/v0470-big.html",
+      "gitBlob": "f4265e6b382e3d278774463126899895c5046339",
+      "sha256": "398422b3ae2cd1a7282cf9b8665290ae672d35ad4789005dd47b6f40b2fc29d7",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/v0480-wishes.html",
+      "gitBlob": "a73842658805122569fad77a73106b6873b1e491",
+      "sha256": "7682c9364c29c373846ac11a870242e5ac08260eb90c87525699521177f95060",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/v0490.html",
+      "gitBlob": "5b120a9238fee84765ccf3a08e6be1cb9c5749d0",
+      "sha256": "78b6fe1c158c2e078ebe20c47d7c64ad6fef7210efcf438987ddc07ca29274a7",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": true
+    },
+    {
+      "path": "test/wizard-forecast.html",
+      "gitBlob": "e282e564245e56a123fafd00ab3e0f9d186251de",
+      "sha256": "5d1c8e37e46fca677037f6704648533375cb67d63ee691745cae4a8b47e70422",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/wizard-help.html",
+      "gitBlob": "9d083f31da266248626d878dd7e7f8a512f7cd00",
+      "sha256": "74aadca5382df1bba115d2f62a780dc2de99443cfe50d8ecc230357d76b5a907",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/wizard-minus.html",
+      "gitBlob": "71c493ba0f56dbcfdbecdaa4aedf9df61030e346",
+      "sha256": "5eb6f402c111ea8a21a450d8ccb6271cbe6c4cc6585f2567b30f748129cd2dcc",
+      "hashEvidence": "historical-hash-runtime-recheck",
+      "upstreamSelector": null
+    },
+    {
+      "path": "test/wizard.html",
+      "gitBlob": "0e909962d85027f79de436814bd2b329716928a5",
+      "sha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
+      "hashEvidence": "read-on-pinned-head",
+      "upstreamSelector": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "devices-nav",
+      "path": "test/devices-nav.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "referenceGroup": "C-R3",
+      "referenceRun": 49596536177,
+      "referenceSource": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "c4360e23bd83671b5c2c2106c746541d773b3e36380844949b27eebb2da0c8f5",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "devices-oneroom",
+      "path": "test/devices-oneroom.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "sourceSha256": "1f8c5597226eabae22c70bc8a2c7c0718d9bccc3922a1fdc9ec590b2d3e6d9b8",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "devices-sensor",
+      "path": "test/devices-sensor.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "2fa52d0834bcf372a72e38bcf9c53307bb71492b16f5b18e52a6048b71d0ab7b",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "devices-textsize",
+      "path": "test/devices-textsize.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "39182f20679d4ffc853b011b8aded720714d2ffc7012d88411574d3dfcd939cb",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "devices-year",
+      "path": "test/devices-year.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 1,
+      "januaryAssertions": 1,
+      "sourceSha256": "257391fac08e0c38c591d9796802b377a2ecc4cfb172c65471794f24f2e1b0ef",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "devices",
+      "path": "test/devices.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "37853135ee3e55c14fe747091aaf77c16ff1a8eedd65e57ead583c2e58a4e60c",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "edge",
+      "path": "test/edge.html",
+      "query": "",
+      "expectedAssertions": 17,
+      "januaryAssertions": 17,
+      "resultFormat": "edge-json",
+      "timeoutMs": 120000,
+      "sourceSha256": "e7086ba86de8bfd570a0b15e5d0afb33b16b952c2201ff839f9e6639beeff973",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "editor-lists",
+      "path": "test/editor-lists.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 2,
+      "januaryAssertions": 2,
+      "sourceSha256": "ed0c376d25ecae7380e73457cfd56f51f740a760a72059c8bcf26b433bdca325",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-3d-size",
+      "path": "test/flow-3d-size.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      },
+      "referenceGroup": "E1",
+      "referenceRun": 49635398634,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "9d19a0dd50ecd82689ee72c7995ff67c58eaa4c4a39811b650611e2731fd5547",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-3d",
+      "path": "test/flow-3d.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 73,
+      "januaryAssertions": 73,
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      },
+      "referenceGroup": "E1",
+      "referenceRun": 49635398634,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "open",
+      "sourceSha256": "06340b0574d765e6cb0ea5a03ea3d85cd86f6a27856240436830c5550eb8b656",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-anim",
+      "path": "test/flow-anim.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "0ee155c5bb01be74790e98a5143aa8adb428b7a9164da873f43e567e5b02db62",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-banner-thr",
+      "path": "test/flow-banner-thr.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "097fd0b35fc0048008855731462ae7c3a370f5557d890a3914b35d1f32a8c91b",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-bat-bigvalue",
+      "path": "test/flow-bat-bigvalue.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 16,
+      "januaryAssertions": 16,
+      "sourceSha256": "b670dd9c72ac4271d6e59bfb787f127416d30d00d7d939ed235eaee4a6da3745",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-bat-gridcharge",
+      "path": "test/flow-bat-gridcharge.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "72c2a0573b05a538f4bdeb9c5114dcd81b56b451cf11b5b04e9e7473ec3909de",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-batrow",
+      "path": "test/flow-batrow.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "11e8b37ef3efddcd59e8d23dd663dc6ec3dfcd44907694191cfa21ca65a39aa8",
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-battoday",
+      "path": "test/flow-battoday.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "e2c7942c3e0f16dced1b4ed0459fcd0ba9df96ec4d4182e0832bc38691d5af26",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-behind-meter",
+      "path": "test/flow-behind-meter.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 21,
+      "januaryAssertions": 21,
+      "sourceSha256": "402d97437f9b18696ef96d64d823a5113c86b583dfb74fc676f84834db31ec91",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-big",
+      "path": "test/flow-big.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 59,
+      "januaryAssertions": 59,
+      "sourceSha256": "508d17be24f7fbe069c8b35abed86ffa08fa2ed3a55d9226b0b77a01a02a5d30",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-colors",
+      "path": "test/flow-colors.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 17,
+      "januaryAssertions": 17,
+      "sourceSha256": "e1759818a8f68921b9eef648dc9fa2e1daf2f71e2ea00ce659f77d3b889db080",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-compact-forecast",
+      "path": "test/flow-compact-forecast.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "1c9670a71ad30cb0bbb3d535443e9525687b344db84666ba2ea36d5dfdc14e83",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-compact-info",
+      "path": "test/flow-compact-info.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "5e0c78a45c3064b897f64c52abef32f1426c665647f99870f9d7c95361b11561",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-ctl",
+      "path": "test/flow-ctl.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "sourceSha256": "d8049f3d37f537b32df502567027a7470fac693c27875775c9424d33bd25b471",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-daily-ac",
+      "path": "test/flow-daily-ac.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 11,
+      "januaryAssertions": 11,
+      "sourceSha256": "e54161b6288466673669231a6130684bdf6b8a8d6a4ec4865423ef5e9bcceed5",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-daily-gas",
+      "path": "test/flow-daily-gas.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "f1680a2d59abc7b4c1396b4503d7e4ca1caa7c3fad62bf740f3d4c9a5fb5452e",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-daily-off",
+      "path": "test/flow-daily.html",
+      "query": "",
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "daily",
+      "timeoutMs": 60000,
+      "sourceSha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-daily-on",
+      "path": "test/flow-daily.html",
+      "query": "an=1",
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "daily",
+      "timeoutMs": 60000,
+      "sourceSha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-daily-error",
+      "path": "test/flow-daily.html",
+      "query": "an=1&fehler=1",
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "daily",
+      "timeoutMs": 60000,
+      "sourceSha256": "c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-extra",
+      "path": "test/flow-extra.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 40,
+      "januaryAssertions": 40,
+      "sourceSha256": "187521e75b49f327ed8f1d7deee18da71f6da7b5be2b4428394db626053b8f8e",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-feedin-home",
+      "path": "test/flow-feedin-home.html",
+      "query": "test=1&still=1",
+      "expectedAssertions": 11,
+      "januaryAssertions": 11,
+      "sourceSha256": "7ceb9772d44e0bd88c1a3dab88867489a8291e7a19225a82123cf66ae3f3c90d",
+      "timeoutMs": 60000,
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "NEW",
+      "referenceRun": null,
+      "referenceSource": "648e441994aae13b6df4f11e7bf54a45d66a2291",
+      "referenceStatus": "not_run",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-forecast",
+      "path": "test/flow-forecast.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 40,
+      "januaryAssertions": 40,
+      "sourceSha256": "61fbb2dab6481dfa67b8072d4d790ae1d10af1491cbe07920e24f9161b2518a6",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-fuel-water",
+      "path": "test/flow-fuel-water.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 31,
+      "januaryAssertions": 31,
+      "sourceSha256": "9dc60fe41eaf3b12a4196864f85f47740eb9c8f42d52ffa02f36e0d162c12c32",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-gas",
+      "path": "test/flow-gas.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 31,
+      "januaryAssertions": 31,
+      "sourceSha256": "86eb8e08e3fb74133684e184df15f27c689ad6947b655c6dea9a098ef9ca1d75",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-grid2",
+      "path": "test/flow-grid2.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 18,
+      "januaryAssertions": 18,
+      "sourceSha256": "a0fbdb0597519d69cca303ffab96427c9a814e25ba13224d96d8be9752c9e170",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-gridside",
+      "path": "test/flow-gridside.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 17,
+      "januaryAssertions": 17,
+      "referenceGroup": "E1",
+      "referenceRun": 49635398634,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "5de5915e446eb0b67b86d5987195bfc6994ad3f23b0354ac12a1084176308ee8",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-groupnames",
+      "path": "test/flow-groupnames.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "3aa03b7ec92f24bdeefe6f16627574389d6122109537ff2cd454a86042bdb346",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-groupsum",
+      "path": "test/flow-groupsum.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 18,
+      "januaryAssertions": 18,
+      "sourceSha256": "2c828a6847e277002015540bae2ef787f92e790fbf50c59b2d80afe7f6cfcf72",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-hidezero",
+      "path": "test/flow-hidezero.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 28,
+      "januaryAssertions": 28,
+      "sourceSha256": "85b61a84d6a7241efd34a4a23a37e7ed94b1ee271697ad4c2b9001680e72ae86",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "previousExpectedAssertions": 20,
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-hints",
+      "path": "test/flow-hints.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "8c8d66e2634a5dfb3f3f7306004d88489bfd269e4291febca1b015e8c264ebd0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-homecolor",
+      "path": "test/flow-homecolor.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 11,
+      "januaryAssertions": 11,
+      "sourceSha256": "b80731fc46c39ee8e9dd3da6c985d0aab3b1b5eea7067351965b60c88c66f059",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-homeicon",
+      "path": "test/flow-homeicon.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 14,
+      "januaryAssertions": 14,
+      "sourceSha256": "ef6091696fcd0e52b1dd4c48603281d1077abdc22026a85bd3d0a6f9ad1a3afd",
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-interval",
+      "path": "test/flow-interval.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "932fc016cdc55ad66b3bc2b347ca4ab9fcf5fc07a812aea3b7ebbe08f8a1efb0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-joe95",
+      "path": "test/flow-joe95.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "d0aa33da79dd753a7de1b950af7e2c9aca44c4688bae34f77efe225d93028879",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-phone",
+      "path": "test/flow-phone.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "d9b29d21f0f2d89cde2b6a3ddceae1726bb8906063ca61296243e7ac6680332d",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-phonefit",
+      "path": "test/flow-phonefit.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "bc6d5bd0f9509e0ea096dadbbd1ac6c2b702df23bcbff9260c6931fc95719a80",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-phonerows",
+      "path": "test/flow-phonerows.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "c656a64200a13c2f8d1a39c4aec5fa226da2fd8c72a765488603a9b3f566c908",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-price",
+      "path": "test/flow-price.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 14,
+      "januaryAssertions": 14,
+      "sourceSha256": "aea8c4e96106d064307660fe74e5340ff4ded06858c6ce0a0306fe7a564eeba0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-pv-invert",
+      "path": "test/flow-pv-invert.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "66bfc785f196914a24d885f32b1a758494ca2309637392073ea36b20909400c5",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-pv2-dcbat",
+      "path": "test/flow-pv2-dcbat.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "36a6aee441a04f66d9e7cde01bdd32cb151ce4df23c5a41265432b69f2775ffb",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-pv2-gridcharge",
+      "path": "test/flow-pv2-gridcharge.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 6,
+      "januaryAssertions": 6,
+      "sourceSha256": "b1cbcc979f688e09fa04340d73c82853f830114eb332940094205b2e677699fb",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-pv2-side",
+      "path": "test/flow-pv2-side.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 29,
+      "januaryAssertions": 29,
+      "referenceGroup": "E1",
+      "referenceRun": 49635398634,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "91d706bfcbb2851bfc1b11ed34347592e3c9eb3181e041b9052fdb0067265f1f",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-rest-consumers",
+      "path": "test/flow-rest-consumers.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 20,
+      "januaryAssertions": 20,
+      "sourceSha256": "bdb9ca0da83accd8fd4cd881fc38cca42c056c9ae541b17fcd0aef4724bb4994",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-ring",
+      "path": "test/flow-ring.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 27,
+      "januaryAssertions": 27,
+      "sourceSha256": "1c0db0083704e8b3e7563ef3f865ec40b726e65ea5e248d260b2b04c5c1a7224",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-share-soc",
+      "path": "test/flow-share-soc.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 19,
+      "januaryAssertions": 19,
+      "sourceSha256": "24e680e4c785487441aae9ba38acd20aaf3fc51aa6f39e759ca61e6139184967",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-shared",
+      "path": "test/flow-shared.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "a1825373d0ba3f658ea260d013f5292be68cf1ee051f4bb74e60c29ab41b01fc",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-sky",
+      "path": "test/flow-sky.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "70ca9b395543127b8c7be6e05e1c281648391bc4f92071682cb520865a7b60ee",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-solarbank",
+      "path": "test/flow-solarbank.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 26,
+      "januaryAssertions": 26,
+      "sourceSha256": "6c6dfca46d5cca70bc0e971693cf87c472f224c236ea423b7508ee1d5dee3322",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-sort",
+      "path": "test/flow-sort.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 21,
+      "januaryAssertions": 21,
+      "sourceSha256": "a4f6d56a4d1888c360e405b5c25c2e1cecf9ab3b435226530cd797ce3602f9af",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-sth-3d",
+      "path": "test/flow-sth-3d.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "referenceGroup": "E1",
+      "referenceRun": 49635398634,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "670ea8b80ff2242f7cae01c4777688edd1a8548865fcae2accbb290ede9d2866",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-sth",
+      "path": "test/flow-sth.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "referenceGroup": "E1",
+      "referenceRun": 49635398634,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "d002d93acd849fa7164e63c4fa3f79d176ebed3b876acfba561954539066af61",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-temp",
+      "path": "test/flow-temp.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "f82f7d5535f471a460e5a707e9fbc7085bbd08d670ff157a35bef931b2a7379f",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-top",
+      "path": "test/flow-top.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 11,
+      "januaryAssertions": 11,
+      "sourceSha256": "7a3dd77f5e903a6b8dc8c46e4c44d2f18beba3ccc0b8702dfd0ca26431461959",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F4",
+      "referenceRun": 49719923802,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-trend",
+      "path": "test/flow-trend.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 14,
+      "januaryAssertions": 14,
+      "sourceSha256": "1719a7513d2d0c810d90fc2d4531be0b9ceee163c9fbb8a018f855a884b44dbe",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-update",
+      "path": "test/flow-update.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "d4cb3ee25395cbfa034b3cc2a5277e5d46ff14536693749039c19d24b541d8a0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F5",
+      "referenceRun": 49720813148,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-via",
+      "path": "test/flow-via.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "9829f284fbfedd92259a07868c8c7447b3eec13da0cc26ba184d04e2209c7f72",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F1",
+      "referenceRun": 49654536423,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-why-pvbat",
+      "path": "test/flow-why-pvbat.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 36,
+      "januaryAssertions": 36,
+      "sourceSha256": "61bb2f51e2b84dd211b18b18975b3a61ff306b36cb59a4abfe5e81855ef01f30",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F2",
+      "referenceRun": 49657604825,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-why",
+      "path": "test/flow-why.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 71,
+      "januaryAssertions": 71,
+      "sourceSha256": "6fb1ebee60b08a49493c4f41ad33707e994399ccc4d593462362c191506366fe",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "F3",
+      "referenceRun": 49715745859,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow",
+      "path": "test/flow.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 6,
+      "januaryAssertions": 6,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "960bb0412b8e2eaf3e46c8fbe5d45d0f090722d7a3d62c642af246b2505b5396",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "i18n-lang",
+      "path": "test/i18n-lang.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 14,
+      "januaryAssertions": 14,
+      "sourceSha256": "febbfccb2d46a8d60a37826b81196da004016b12a28c5ae1a599f65cd4df4f55",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "prices",
+      "path": "test/prices.html",
+      "query": "",
+      "expectedAssertions": 21,
+      "januaryAssertions": 21,
+      "resultFormat": "prices-json",
+      "timeoutMs": 60000,
+      "sourceSha256": "2b5b98dd535e8401ff957d47d5b0ee016603d058dbce1c190c08e6150e73d14f",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "devicesAssistObservation": true,
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-cache",
+      "path": "test/room-cache.html",
+      "query": "",
+      "timeoutMs": 180000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "307fdf2742bc3df37d7a71fe6d80df915824ebb4f85249b31483c7edec61372e",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-extra",
+      "path": "test/room-extra.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-kaskade",
+      "path": "test/room-kaskade.html",
+      "query": "",
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "cascade",
+      "timeoutMs": 60000,
+      "sourceSha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-kaskade-multi",
+      "path": "test/room-kaskade.html",
+      "query": "multi=1",
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "cascade",
+      "timeoutMs": 60000,
+      "sourceSha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-kaskade-ohne",
+      "path": "test/room-kaskade.html",
+      "query": "ohne=1",
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "cascade",
+      "timeoutMs": 60000,
+      "sourceSha256": "a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-stale",
+      "path": "test/room-stale.html",
+      "query": "",
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "resultFormat": "three-lines",
+      "timeoutMs": 300000,
+      "sourceSha256": "347dc3d51d3b3999aeac330987763ee34f74e0db5285205de7b0bca82d306071",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room-verify",
+      "path": "test/room-verify.html",
+      "query": "",
+      "expectedAssertions": 21,
+      "januaryAssertions": 21,
+      "resultFormat": "room-json",
+      "timeoutMs": 60000,
+      "sourceSha256": "eddadb679f387c562013bad9b90f9783d2d09871607ab1f4986c9af8c713b50f",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I1-R1",
+      "referenceRun": 49739212162,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "room",
+      "path": "test/room.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "050f6c7ba4eb559a561576266d60497bf5a4cab14324878edd59a0cb6a3101c0",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-basefee",
+      "path": "test/stats-basefee.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "6cdcb8987bbf93028eaf04c5f3f2775ca03840db473330a3bdd082bd84c3f5fa",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-baseload",
+      "path": "test/stats-baseload.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 240000,
+      "expectedAssertions": 63,
+      "januaryAssertions": 63,
+      "referenceGroup": "C-R3",
+      "referenceRun": 49596536177,
+      "referenceSource": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "984a60e4918b4f363645d186d29f97afaddc8efe60b0edad0b04228c6bf5e4c1",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-batloss",
+      "path": "test/stats-batloss.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "cca4872ae84be55a9fb1c7d646ffec4d69c33b79fc3e07686b9acaa42ede7f23",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-battery",
+      "path": "test/stats-battery.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "b38d9bca9babdfb4e69d8cf53530bf2c220d6294182338037332514f93d5adf5",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-budget",
+      "path": "test/stats-budget.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 20,
+      "januaryAssertions": 20,
+      "sourceSha256": "baa4f234bf2c3fa4f4afbd6987b7643fb9df0c34fd746d74a395c25e2e0e9f13",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-cc-cap",
+      "path": "test/stats-cc-cap.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "8acc52a38e5f0e22069491b358642cb5008f16f382450b19262abc1ef839b41c",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-ccgroup",
+      "path": "test/stats-ccgroup.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "876f3d3d9bb8bf94ae1d38687e1024f94f72c2b90ae3ab12f140d64b94390a66",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-charts",
+      "path": "test/stats-charts.html",
+      "query": "",
+      "timeoutMs": 120000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "f2eb85a4f9aea16c5a82d2af156a6db3ae506b1a930f0608632893239f30eeee",
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-colors",
+      "path": "test/stats-colors.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "cfcbbff6f531c06c5dbbaed89cddc26a7c82642a14676105146ac0f3297a6408",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-costs",
+      "path": "test/stats-costs.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 180000,
+      "expectedAssertions": 46,
+      "januaryAssertions": 43,
+      "sourceSha256": "3efe64770cecb09a1ff7bd996ae2455f2083dbfec50d74ddecc1d566b8484b67",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "firstDayAdjustment": -1,
+      "referenceGroup": "B3-P2",
+      "referenceRun": 49765051035,
+      "referenceSource": "7754df09d9451e9d4faab22b2aa66b8bf05a12a1",
+      "referenceStatus": "passed_corrected_fixture",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-feedcard",
+      "path": "test/stats-feedcard.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "36bd66bd04f439cc48dd4f6aab9359cb82c086eb4168c55aa09b10a0081850ed",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-feedhist",
+      "path": "test/stats-feedhist.html",
+      "query": "test=1&still=1",
+      "expectedAssertions": 11,
+      "januaryAssertions": 9,
+      "sourceSha256": "d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580",
+      "timeoutMs": 60000,
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "NEW",
+      "referenceRun": null,
+      "referenceSource": "648e441994aae13b6df4f11e7bf54a45d66a2291",
+      "referenceStatus": "not_run",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-fit",
+      "path": "test/stats-fit.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "open",
+      "fontMode": "inter",
+      "resultFormat": "german"
+    },
+    {
+      "id": "stats-grid2",
+      "path": "test/stats-grid2.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 12,
+      "januaryAssertions": 12,
+      "sourceSha256": "9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-grid2cost",
+      "path": "test/stats-grid2cost.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "b970e8d620c5fa1e44e0af0c732180cb70c908558a134f90021e174e7102d916",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-gridcharge",
+      "path": "test/stats-gridcharge.html",
+      "query": "p=month",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "5b80fed40dc273a7c079c49832068955c5e5e4eb4dded42656ad8fa6969e9f06",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-hide",
+      "path": "test/stats-hide.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "1c10850f86c7f6584f5ba5b8d21d1c65baf6ed60b6291d9d2e051aff1e77e480",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-history",
+      "path": "test/stats-history.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 240000,
+      "expectedAssertions": 33,
+      "januaryAssertions": 24,
+      "sourceSha256": "321555eb6e66dfa0abf692e2fef89e45219acf771bb432d9f90beb032c64c822",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "monthAssertions": [
+        24,
+        24,
+        33,
+        33,
+        33,
+        33,
+        33,
+        33,
+        33,
+        33,
+        33,
+        33
+      ],
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-hourly",
+      "path": "test/stats-hourly.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 40,
+      "januaryAssertions": 39,
+      "referenceGroup": "C-R3",
+      "referenceRun": 49596536177,
+      "referenceSource": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "2f1f983ec849edb3c0e4dc8a37fa0f77120b432fc35efe3cd7dea7e629a712e2",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-jump",
+      "path": "test/stats-jump.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "sourceSha256": "75243e74bca795f571f97bf6ce38881efcb1050c98f09e4480c55803951dd416",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "resultFormat": "english-counted",
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-loading",
+      "path": "test/stats-loading.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "3aacb071c2b75b0953adb52c18498940994c2fb8fe8ab771144f960778a1263f",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-longterm",
+      "path": "test/stats-longterm.html",
+      "query": "test=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 41,
+      "januaryAssertions": 40,
+      "sourceSha256": "63b8f7a3df3da7324810a26bacdb3d62bd83f449a34c022af3f1a94b508ff1e7",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "monthAssertions": [
+        40,
+        41,
+        41,
+        40,
+        40,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "referenceGroup": "G1",
+      "referenceRun": 49722545878,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-money-align",
+      "path": "test/stats-money-align.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "44f3897ec53def44491c4976df9da0d00af06d94ca148e7618e56c8db6c2528d",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-polish",
+      "path": "test/stats-polish.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 13,
+      "januaryAssertions": 13,
+      "sourceSha256": "6704a60a39f5ce3575e97eaad30fa07f72108ec1ff00b82d56e305d4112c0bcb",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-pricehist",
+      "path": "test/stats-pricehist.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 9,
+      "januaryAssertions": 9,
+      "sourceSha256": "0a25518febc0c01ef50b95f9837c7ec9822b4b574d1870fc65d1d2881b0a9ccf",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-revisit",
+      "path": "test/stats-revisit.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 8,
+      "januaryAssertions": 8,
+      "sourceSha256": "379860127ede6acd8f056f2c4ae6effcd79b268a479ebc9c78a2931dba889995",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-stable",
+      "path": "test/stats-stable.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 16,
+      "januaryAssertions": 16,
+      "sourceSha256": "63c92b8b7081c3cdf0260adb575c9a1cb8d17a5effe517be2f6794d70a6585eb",
+      "viewport": {
+        "width": 2048,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-start",
+      "path": "test/stats-start.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "sourceSha256": "bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-startdate",
+      "path": "test/stats-startdate.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 6,
+      "januaryAssertions": 6,
+      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceStatus": "not_run",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-textsize",
+      "path": "test/stats-textsize.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 17,
+      "januaryAssertions": 17,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "referenceGroup": "C-R3",
+      "referenceRun": 49596536177,
+      "referenceSource": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "757fa667265804fd01cdb1ddd65acc3b1ce8366de3aa5a2e05ffadd4b16a75a2",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-timezone",
+      "path": "test/stats-timezone.html",
+      "query": "test=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 25,
+      "januaryAssertions": 25,
+      "sourceSha256": "f1a9b491121c18e210b60b12905e7807a38846a617d2ee582764a8ba70dc0e4b",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G3",
+      "referenceRun": 49727227003,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats-today",
+      "path": "test/stats-today.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 180000,
+      "expectedAssertions": 41,
+      "januaryAssertions": 41,
+      "sourceSha256": "78d9fe2110334d596ab811bc8e76a86e5ba3ca13e3f6a2fb3cc8a0f157fb21cf",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "G2",
+      "referenceRun": 49723963181,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "stats",
+      "path": "test/stats.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "e057b7c4eff1f75d3026bc81557055f9904304ee0e9ceda502a827ac59f2adfe",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "v0452-wishes",
+      "path": "test/v0452-wishes.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 10,
+      "januaryAssertions": 10,
+      "sourceSha256": "72ecf13e98e8d2f006aaa627caef8db0aa507239b7fe61873587ef5919cb8d8d",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H2",
+      "referenceRun": 49735890866,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "v0453-wishes",
+      "path": "test/v0453-wishes.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 29,
+      "januaryAssertions": 29,
+      "sourceSha256": "6c07df54b96b9923657899e56575ce2748d17137e5fb3a397be932dd931fd715",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H2",
+      "referenceRun": 49735890866,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "v0470-big",
+      "path": "test/v0470-big.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 31,
+      "januaryAssertions": 31,
+      "sourceSha256": "398422b3ae2cd1a7282cf9b8665290ae672d35ad4789005dd47b6f40b2fc29d7",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H2",
+      "referenceRun": 49735890866,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "v0480-wishes",
+      "path": "test/v0480-wishes.html",
+      "query": "test=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 22,
+      "januaryAssertions": 22,
+      "sourceSha256": "7682c9364c29c373846ac11a870242e5ac08260eb90c87525699521177f95060",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H2",
+      "referenceRun": 49735890866,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "v0490",
+      "path": "test/v0490.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 120000,
+      "expectedAssertions": 44,
+      "januaryAssertions": 38,
+      "referenceGroup": "C-R3",
+      "referenceRun": 49596536177,
+      "referenceSource": "199d726ba574d91e1dcbf81a84630d2b01b862bd",
+      "referenceStatus": "no_open_deviation",
+      "sourceSha256": "78b6fe1c158c2e078ebe20c47d7c64ad6fef7210efcf438987ddc07ca29274a7",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard-forecast",
+      "path": "test/wizard-forecast.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 7,
+      "januaryAssertions": 7,
+      "sourceSha256": "5d1c8e37e46fca677037f6704648533375cb67d63ee691745cae4a8b47e70422",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard-help",
+      "path": "test/wizard-help.html",
+      "query": "test=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "sourceSha256": "74aadca5382df1bba115d2f62a780dc2de99443cfe50d8ecc230357d76b5a907",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard-minus",
+      "path": "test/wizard-minus.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 60000,
+      "expectedAssertions": 5,
+      "januaryAssertions": 5,
+      "sourceSha256": "5eb6f402c111ea8a21a450d8ccb6271cbe6c4cc6585f2567b30f748129cd2dcc",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "H1",
+      "referenceRun": 49730996809,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard",
+      "path": "test/wizard.html",
+      "query": "",
+      "timeoutMs": 60000,
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard-devices",
+      "path": "test/wizard.html",
+      "query": "card=devices",
+      "timeoutMs": 60000,
+      "expectedAssertions": 3,
+      "januaryAssertions": 3,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard-stats",
+      "path": "test/wizard.html",
+      "query": "card=stats",
+      "timeoutMs": 60000,
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    },
+    {
+      "id": "wizard-room",
+      "path": "test/wizard.html",
+      "query": "card=room",
+      "timeoutMs": 60000,
+      "expectedAssertions": 4,
+      "januaryAssertions": 4,
+      "resultFormat": "smoke-i2",
+      "sourceSha256": "b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62",
+      "viewport": {
+        "width": 1280,
+        "height": 1000
+      },
+      "referenceGroup": "I2",
+      "referenceRun": 49740278929,
+      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
+      "referenceStatus": "no_open_deviation",
+      "fontMode": "inter"
+    }
+  ],
+  "shards": [
+    {
+      "id": "S1",
+      "label": "Energiefluss / PV / Speicher / 3D",
+      "caseIds": [
+        "flow-3d-size",
+        "flow-3d",
+        "flow-bat-bigvalue",
+        "flow-bat-gridcharge",
+        "flow-batrow",
+        "flow-battoday",
+        "flow-behind-meter",
+        "flow-daily-ac",
+        "flow-daily-gas",
+        "flow-feedin-home",
+        "flow-fuel-water",
+        "flow-gas",
+        "flow-grid2",
+        "flow-gridside",
+        "flow-price",
+        "flow-pv-invert",
+        "flow-pv2-dcbat",
+        "flow-pv2-gridcharge",
+        "flow-pv2-side",
+        "flow-share-soc",
+        "flow-shared",
+        "flow-solarbank",
+        "flow-sth-3d",
+        "flow-sth",
+        "flow-temp",
+        "flow-via",
+        "flow-why-pvbat"
+      ],
+      "nominalChecks": 477,
+      "scenarios": 27
+    },
+    {
+      "id": "S2",
+      "label": "Verbraucher / Gruppen / mobile Darstellung",
+      "caseIds": [
+        "flow-big",
+        "flow-colors",
+        "flow-compact-info",
+        "flow-ctl",
+        "flow-extra",
+        "flow-groupnames",
+        "flow-groupsum",
+        "flow-hidezero",
+        "flow-hints",
+        "flow-homecolor",
+        "flow-homeicon",
+        "flow-joe95",
+        "flow-phone",
+        "flow-phonefit",
+        "flow-phonerows",
+        "flow-rest-consumers",
+        "flow-ring",
+        "flow-sort",
+        "flow-top",
+        "flow-why"
+      ],
+      "nominalChecks": 395,
+      "scenarios": 20
+    },
+    {
+      "id": "S3",
+      "label": "Aktualisierung / Geräte / Editor / Raum / Smoke",
+      "caseIds": [
+        "devices-oneroom",
+        "devices-sensor",
+        "devices-textsize",
+        "devices-year",
+        "devices",
+        "edge",
+        "editor-lists",
+        "flow-anim",
+        "flow-banner-thr",
+        "flow-compact-forecast",
+        "flow-daily-off",
+        "flow-daily-on",
+        "flow-daily-error",
+        "flow-forecast",
+        "flow-interval",
+        "flow-sky",
+        "flow-trend",
+        "flow-update",
+        "flow",
+        "i18n-lang",
+        "prices",
+        "room-cache",
+        "room-extra",
+        "room-kaskade",
+        "room-kaskade-multi",
+        "room-kaskade-ohne",
+        "room-stale",
+        "room-verify",
+        "room",
+        "stats-charts",
+        "stats",
+        "v0452-wishes",
+        "v0453-wishes",
+        "v0470-big",
+        "v0480-wishes",
+        "wizard-forecast",
+        "wizard-help",
+        "wizard-minus",
+        "wizard",
+        "wizard-devices",
+        "wizard-stats",
+        "wizard-room"
+      ],
+      "nominalChecks": 405,
+      "scenarios": 42
+    },
+    {
+      "id": "S4",
+      "label": "Statistik Energie / Langzeit / Grundlast",
+      "caseIds": [
+        "stats-baseload",
+        "stats-batloss",
+        "stats-battery",
+        "stats-cc-cap",
+        "stats-ccgroup",
+        "stats-grid2",
+        "stats-gridcharge",
+        "stats-history",
+        "stats-jump",
+        "stats-longterm",
+        "stats-startdate"
+      ],
+      "nominalChecks": 198,
+      "scenarios": 11
+    },
+    {
+      "id": "S5",
+      "label": "Statistik Preise / Kosten / Stundenwerte",
+      "caseIds": [
+        "stats-basefee",
+        "stats-budget",
+        "stats-costs",
+        "stats-feedcard",
+        "stats-feedhist",
+        "stats-grid2cost",
+        "stats-hourly",
+        "stats-money-align",
+        "stats-pricehist",
+        "stats-today"
+      ],
+      "nominalChecks": 210,
+      "scenarios": 10
+    },
+    {
+      "id": "S6",
+      "label": "Statistik Layout / Sprache / Stabilität / Navigation",
+      "caseIds": [
+        "devices-nav",
+        "stats-colors",
+        "stats-fit",
+        "stats-hide",
+        "stats-loading",
+        "stats-polish",
+        "stats-revisit",
+        "stats-stable",
+        "stats-start",
+        "stats-textsize",
+        "stats-timezone",
+        "v0490"
+      ],
+      "nominalChecks": 181,
+      "scenarios": 12
+    }
+  ],
+  "fontPolicy": {
+    "reference": "inter",
+    "advisory": "system",
+    "systemCases": [
+      "flow-3d",
+      "stats-fit",
+      "stats-textsize"
+    ],
+    "package": "@fontsource-variable/inter@5.3.0",
+    "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="
+  },
+  "pilotIds": [
+    "stats-feedhist",
+    "stats-jump",
+    "flow-3d",
+    "stats-fit",
+    "flow-daily-off",
+    "flow-daily-on",
+    "flow-daily-error",
+    "room-stale",
+    "edge",
+    "prices",
+    "room-verify",
+    "room-kaskade",
+    "room-kaskade-multi",
+    "room-kaskade-ohne",
+    "devices",
+    "stats-textsize"
+  ],
+  "nominalChecks": 1866,
+  "pilotChecks": 208,
+  "pilotParts": [
+    {
+      "id": "A1",
+      "caseIds": [
+        "flow-3d",
+        "stats-fit",
+        "stats-textsize",
+        "stats-feedhist",
+        "stats-jump",
+        "devices",
+        "edge",
+        "prices"
+      ],
+      "checks": 155,
+      "timeoutMs": 660000
+    },
+    {
+      "id": "A2",
+      "caseIds": [
+        "flow-daily-off",
+        "flow-daily-on",
+        "flow-daily-error",
+        "room-stale",
+        "room-verify",
+        "room-kaskade",
+        "room-kaskade-multi",
+        "room-kaskade-ohne"
+      ],
+      "checks": 53,
+      "timeoutMs": 720000
+    }
+  ]
+}

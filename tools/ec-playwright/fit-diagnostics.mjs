@@ -26,7 +26,7 @@ export async function captureFit(page,context,mode,expectedWidth){
     const {nodeIds}=await session.send('DOM.pushNodesByBackendIdsToFrontend',{backendNodeIds:[node.shadowRoots[0].backendNodeId]});
     const targets=await session.send('DOM.querySelectorAll',{nodeId:nodeIds[0],selector:'.money .m .num'});
     data.fonts=await Promise.all(targets.nodeIds.map(async nodeId=>(await session.send('CSS.getPlatformFontsForNode',{nodeId})).fonts));
-    data.mode=mode;data.complete=data.hostStyleWidth===String(expectedWidth)+'px'&&data.panels.length>=3&&data.fonts.length===data.panels.length&&data.fonts.every(a=>a.some(f=>f.glyphCount>0))&&(mode==='system'||(data.interLoad==='loaded'&&data.fonts.every(a=>a.some(f=>f.glyphCount>0&&f.isCustomFont&&/Inter/i.test(f.familyName)))));
+    data.mode=mode;data.complete=data.hostStyleWidth===String(expectedWidth)+'px'&&data.panels.length>=3&&data.fonts.length===data.panels.length&&data.fonts.every(a=>a.some(f=>f.glyphCount>0))&&(mode==='system'||(data.interLoad?.status==='loaded'&&data.fonts.every(a=>a.some(f=>f.glyphCount>0&&f.isCustomFont&&/Inter/i.test(f.familyName)))));
     return data;
   }finally{await session.detach();}
 }

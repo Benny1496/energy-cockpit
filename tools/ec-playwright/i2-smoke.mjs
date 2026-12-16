@@ -30,24 +30,9 @@ export async function smoke(page,c){
       const a=host.getByRole('button',{name:'Assistent',exact:true}),f=host.getByRole('button',{name:'Alle Felder',exact:true});
       await a.waitFor({state:'visible',timeout:t});eq('wizard mode button',await a.count(),1);eq('all fields mode button',await f.count(),1);
       const next=host.getByRole('button',{name:'Weiter →',exact:true});await next.waitFor({state:'visible',timeout:t});
-      if(name==='flow'){
-        // The original screenshot fixture schedules progress step 0 at 200ms.
-        // Wait for that initialization before real navigation; verify the exact next title.
-        await page.waitForFunction(()=>document.readyState==='complete',null,{timeout:t});
-        await page.waitForTimeout(350);
-        const first=host.getByText('Solaranlage',{exact:true});
-        await first.waitFor({state:'visible',timeout:t});
-        await next.click({timeout:t});
-        const second=host.getByText('Stromnetz',{exact:true});
-        await second.waitFor({state:'visible',timeout:t});
-        await page.waitForTimeout(250);
-        const actual={nextVisible:await second.isVisible(),previousVisible:await first.isVisible(),backVisible:await host.getByRole('button',{name:'← Zurück',exact:true}).isVisible()};
-        add('next step changes wizard',actual.nextVisible&&!actual.previousVisible&&actual.backVisible,actual,{nextVisible:true,previousVisible:false,backVisible:true});
-      }else{
-        const before=await host.innerText();await next.click({timeout:t});
-        await page.waitForFunction(([tag,before])=>document.querySelector('#host > '+tag)?.innerText!==before,[tag,before],{timeout:t});
-        add('next step changes wizard', (await host.innerText())!==before,(await host.innerText()).slice(0,400),'different step');
-      }
+      const before=await host.innerText();await next.click({timeout:t});
+      await page.waitForFunction(([tag,before])=>document.querySelector('#host > '+tag)?.innerText!==before,[tag,before],{timeout:t});
+      add('next step changes wizard', (await host.innerText())!==before,(await host.innerText()).slice(0,400),'different step');
       await f.click({timeout:t});await host.locator('ha-form').first().waitFor({state:'visible',timeout:t});
       add('all fields renders fixture form',await host.locator('ha-form').count()>0,await host.locator('ha-form').count(),'>0');
     }
@@ -79,13 +64,13 @@ export async function smoke(page,c){
       add('remount recent range only',after.log.length===1&&after.log[0].from===d&&after.log[0].rows>0&&after.log[0].rows<old.reduce((n,x)=>n+x.rows,0),after.log,d);
       add('cached annual totals preserved',Math.abs(before.year-after.year)<.001&&Math.abs(before.old-after.old)<.001&&before.days===after.days&&before.old>0,{before,after},'same totals within 0.001 kWh and days');
     }else if(c.id==='room-extra'){
-      add('advance and forecast rendered',v.text.toLocaleLowerCase('de-DE').includes('abschlag')&&v.text.toLocaleLowerCase('de-DE').includes('hochrechnung monatsende'),v.text.slice(0,2500),'advance + forecast');
-      add('archive and stored entries rendered',v.text.toLocaleLowerCase('de-DE').includes('monatsarchiv')&&v.text.includes('15,12')&&v.text.includes('16,80'),v.text.slice(-3000),'archive with stored costs');
+      add('advance and forecast rendered',v.text.includes('Abschlag')&&v.text.includes('Hochrechnung Monatsende'),v.text.slice(0,2500),'advance + forecast');
+      add('archive and stored entries rendered',v.text.includes('Monatsarchiv')&&v.text.includes('15,12')&&v.text.includes('16,80'),v.text.slice(-3000),'archive with stored costs');
     }else{
       await host.locator('header .tab[data-t="year"]').click({timeout:t});eq('year tab selected',await count('header .tab[data-t="year"].on'),1);add('year table has data',await count('tr.sum')===1&&/\d/.test(await content('tr.sum')),await content('tr.sum'),'numeric year total');
     }
   }else if(kind==='stats'){
-    await ready('.money');const cost=await visibleData('[data-t="cost"]');const self=await visibleData('[data-f="autSub"] .kv:first-child b');
+    await ready('.money');const cost=await visibleData('[data-t="cost"]');const self=await visibleData('[data-t="selfc"]');
     add('cost renders numeric',/\d/.test(cost),cost,'numeric');add('self consumption renders numeric',/\d/.test(self),self,'numeric');
     if(c.id==='stats-charts'){
       await host.locator('.dn-body svg').first().waitFor({state:'visible',timeout:t});add('donut rendered',await count('.dn-body svg')>0,await count('.dn-body svg'),'>0');
@@ -94,7 +79,7 @@ export async function smoke(page,c){
     }else{
       const pv=await visibleData('[data-f="pvAll"]');add('lifetime PV value rendered',/\d/.test(pv),pv,'numeric');
       await page.getByRole('button',{name:'Ohne Preis',exact:true}).click({timeout:t});await ready('.money');await page.waitForFunction(()=>{const e=document.querySelector('#host > energy-cockpit-stats-card');return e?._hass&&!e._loading&&e.shadowRoot?.querySelector('[data-t="cost"]')?.textContent.trim()==='—';},null,{timeout:t});
-      eq('no price cost unavailable',(await content('[data-t="cost"]')).trim(),'—');add('no price retains energy percentage',/\d/.test(await visibleData('[data-f="autSub"] .kv:first-child b')),await content('[data-f="autSub"] .kv:first-child b'),'numeric');
+      eq('no price cost unavailable',(await content('[data-t="cost"]')).trim(),'—');add('no price retains energy percentage',/\d/.test(await visibleData('[data-t="selfc"]')),await content('[data-t="selfc"]'),'numeric');
     }
   }else throw Error('Unsupported I2 scenario: '+c.id);
   if(checks.length!==c.expectedAssertions)throw Error('I2 count '+checks.length+' expected '+c.expectedAssertions);

@@ -1,4 +1,4 @@
-name: EC Playwright reference
+name: EC-CI-001-A pilot
 on:
   push:
     branches:
@@ -8,10 +8,15 @@ permissions:
 jobs:
   reference:
     if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/pw-run/ec-t002-c'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [A1, A2]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_SHA: 0245e4a4736a52281435481d05789157a5c26e9d
+      SOURCE_SHA: 80562402aeab4d27b9c371332722b99b66038886
+      PILOT_PART: ${{ matrix.part }}
     steps:
       - name: Initialize evidence
         shell: bash
@@ -20,7 +25,7 @@ jobs:
           EVIDENCE="$RUNNER_TEMP/ec-playwright-evidence"
           mkdir -p "$EVIDENCE"
           printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
-          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "part=$PILOT_PART" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
@@ -41,12 +46,124 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           test ! -n "$(git status --porcelain)"
-          cat > "$EVIDENCE/original-sha256.txt" <<'A3_P1_HASHES'
-          3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3  test/stats-startdate.html
+          cat > "$EVIDENCE/original-sha256.txt" <<'CI_HASHES'
+          c4360e23bd83671b5c2c2106c746541d773b3e36380844949b27eebb2da0c8f5  test/devices-nav.html
+          1f8c5597226eabae22c70bc8a2c7c0718d9bccc3922a1fdc9ec590b2d3e6d9b8  test/devices-oneroom.html
+          2fa52d0834bcf372a72e38bcf9c53307bb71492b16f5b18e52a6048b71d0ab7b  test/devices-sensor.html
+          39182f20679d4ffc853b011b8aded720714d2ffc7012d88411574d3dfcd939cb  test/devices-textsize.html
+          257391fac08e0c38c591d9796802b377a2ecc4cfb172c65471794f24f2e1b0ef  test/devices-year.html
+          37853135ee3e55c14fe747091aaf77c16ff1a8eedd65e57ead583c2e58a4e60c  test/devices.html
+          e7086ba86de8bfd570a0b15e5d0afb33b16b952c2201ff839f9e6639beeff973  test/edge.html
+          ed0c376d25ecae7380e73457cfd56f51f740a760a72059c8bcf26b433bdca325  test/editor-lists.html
+          9d19a0dd50ecd82689ee72c7995ff67c58eaa4c4a39811b650611e2731fd5547  test/flow-3d-size.html
+          06340b0574d765e6cb0ea5a03ea3d85cd86f6a27856240436830c5550eb8b656  test/flow-3d.html
+          0ee155c5bb01be74790e98a5143aa8adb428b7a9164da873f43e567e5b02db62  test/flow-anim.html
+          097fd0b35fc0048008855731462ae7c3a370f5557d890a3914b35d1f32a8c91b  test/flow-banner-thr.html
+          b670dd9c72ac4271d6e59bfb787f127416d30d00d7d939ed235eaee4a6da3745  test/flow-bat-bigvalue.html
+          72c2a0573b05a538f4bdeb9c5114dcd81b56b451cf11b5b04e9e7473ec3909de  test/flow-bat-gridcharge.html
+          11e8b37ef3efddcd59e8d23dd663dc6ec3dfcd44907694191cfa21ca65a39aa8  test/flow-batrow.html
+          e2c7942c3e0f16dced1b4ed0459fcd0ba9df96ec4d4182e0832bc38691d5af26  test/flow-battoday.html
+          402d97437f9b18696ef96d64d823a5113c86b583dfb74fc676f84834db31ec91  test/flow-behind-meter.html
+          508d17be24f7fbe069c8b35abed86ffa08fa2ed3a55d9226b0b77a01a02a5d30  test/flow-big.html
+          e1759818a8f68921b9eef648dc9fa2e1daf2f71e2ea00ce659f77d3b889db080  test/flow-colors.html
+          1c9670a71ad30cb0bbb3d535443e9525687b344db84666ba2ea36d5dfdc14e83  test/flow-compact-forecast.html
+          5e0c78a45c3064b897f64c52abef32f1426c665647f99870f9d7c95361b11561  test/flow-compact-info.html
+          d8049f3d37f537b32df502567027a7470fac693c27875775c9424d33bd25b471  test/flow-ctl.html
+          e54161b6288466673669231a6130684bdf6b8a8d6a4ec4865423ef5e9bcceed5  test/flow-daily-ac.html
+          f1680a2d59abc7b4c1396b4503d7e4ca1caa7c3fad62bf740f3d4c9a5fb5452e  test/flow-daily-gas.html
+          c3e892bcf11258a4543297d32c5010c8e1c9298927d2ae34833e225c359513ba  test/flow-daily.html
+          187521e75b49f327ed8f1d7deee18da71f6da7b5be2b4428394db626053b8f8e  test/flow-extra.html
+          7ceb9772d44e0bd88c1a3dab88867489a8291e7a19225a82123cf66ae3f3c90d  test/flow-feedin-home.html
+          61fbb2dab6481dfa67b8072d4d790ae1d10af1491cbe07920e24f9161b2518a6  test/flow-forecast.html
+          9dc60fe41eaf3b12a4196864f85f47740eb9c8f42d52ffa02f36e0d162c12c32  test/flow-fuel-water.html
+          86eb8e08e3fb74133684e184df15f27c689ad6947b655c6dea9a098ef9ca1d75  test/flow-gas.html
+          a0fbdb0597519d69cca303ffab96427c9a814e25ba13224d96d8be9752c9e170  test/flow-grid2.html
+          5de5915e446eb0b67b86d5987195bfc6994ad3f23b0354ac12a1084176308ee8  test/flow-gridside.html
+          3aa03b7ec92f24bdeefe6f16627574389d6122109537ff2cd454a86042bdb346  test/flow-groupnames.html
+          2c828a6847e277002015540bae2ef787f92e790fbf50c59b2d80afe7f6cfcf72  test/flow-groupsum.html
+          85b61a84d6a7241efd34a4a23a37e7ed94b1ee271697ad4c2b9001680e72ae86  test/flow-hidezero.html
+          8c8d66e2634a5dfb3f3f7306004d88489bfd269e4291febca1b015e8c264ebd0  test/flow-hints.html
+          b80731fc46c39ee8e9dd3da6c985d0aab3b1b5eea7067351965b60c88c66f059  test/flow-homecolor.html
+          ef6091696fcd0e52b1dd4c48603281d1077abdc22026a85bd3d0a6f9ad1a3afd  test/flow-homeicon.html
+          932fc016cdc55ad66b3bc2b347ca4ab9fcf5fc07a812aea3b7ebbe08f8a1efb0  test/flow-interval.html
+          d0aa33da79dd753a7de1b950af7e2c9aca44c4688bae34f77efe225d93028879  test/flow-joe95.html
+          d9b29d21f0f2d89cde2b6a3ddceae1726bb8906063ca61296243e7ac6680332d  test/flow-phone.html
+          bc6d5bd0f9509e0ea096dadbbd1ac6c2b702df23bcbff9260c6931fc95719a80  test/flow-phonefit.html
+          c656a64200a13c2f8d1a39c4aec5fa226da2fd8c72a765488603a9b3f566c908  test/flow-phonerows.html
+          aea8c4e96106d064307660fe74e5340ff4ded06858c6ce0a0306fe7a564eeba0  test/flow-price.html
+          66bfc785f196914a24d885f32b1a758494ca2309637392073ea36b20909400c5  test/flow-pv-invert.html
+          36a6aee441a04f66d9e7cde01bdd32cb151ce4df23c5a41265432b69f2775ffb  test/flow-pv2-dcbat.html
+          b1cbcc979f688e09fa04340d73c82853f830114eb332940094205b2e677699fb  test/flow-pv2-gridcharge.html
+          91d706bfcbb2851bfc1b11ed34347592e3c9eb3181e041b9052fdb0067265f1f  test/flow-pv2-side.html
+          bdb9ca0da83accd8fd4cd881fc38cca42c056c9ae541b17fcd0aef4724bb4994  test/flow-rest-consumers.html
+          1c0db0083704e8b3e7563ef3f865ec40b726e65ea5e248d260b2b04c5c1a7224  test/flow-ring.html
+          24e680e4c785487441aae9ba38acd20aaf3fc51aa6f39e759ca61e6139184967  test/flow-share-soc.html
+          a1825373d0ba3f658ea260d013f5292be68cf1ee051f4bb74e60c29ab41b01fc  test/flow-shared.html
+          70ca9b395543127b8c7be6e05e1c281648391bc4f92071682cb520865a7b60ee  test/flow-sky.html
+          6c6dfca46d5cca70bc0e971693cf87c472f224c236ea423b7508ee1d5dee3322  test/flow-solarbank.html
+          a4f6d56a4d1888c360e405b5c25c2e1cecf9ab3b435226530cd797ce3602f9af  test/flow-sort.html
+          670ea8b80ff2242f7cae01c4777688edd1a8548865fcae2accbb290ede9d2866  test/flow-sth-3d.html
+          d002d93acd849fa7164e63c4fa3f79d176ebed3b876acfba561954539066af61  test/flow-sth.html
+          f82f7d5535f471a460e5a707e9fbc7085bbd08d670ff157a35bef931b2a7379f  test/flow-temp.html
+          7a3dd77f5e903a6b8dc8c46e4c44d2f18beba3ccc0b8702dfd0ca26431461959  test/flow-top.html
+          1719a7513d2d0c810d90fc2d4531be0b9ceee163c9fbb8a018f855a884b44dbe  test/flow-trend.html
+          d4cb3ee25395cbfa034b3cc2a5277e5d46ff14536693749039c19d24b541d8a0  test/flow-update.html
+          9829f284fbfedd92259a07868c8c7447b3eec13da0cc26ba184d04e2209c7f72  test/flow-via.html
+          61bb2f51e2b84dd211b18b18975b3a61ff306b36cb59a4abfe5e81855ef01f30  test/flow-why-pvbat.html
+          6fb1ebee60b08a49493c4f41ad33707e994399ccc4d593462362c191506366fe  test/flow-why.html
+          960bb0412b8e2eaf3e46c8fbe5d45d0f090722d7a3d62c642af246b2505b5396  test/flow.html
+          febbfccb2d46a8d60a37826b81196da004016b12a28c5ae1a599f65cd4df4f55  test/i18n-lang.html
+          2b5b98dd535e8401ff957d47d5b0ee016603d058dbce1c190c08e6150e73d14f  test/prices.html
+          307fdf2742bc3df37d7a71fe6d80df915824ebb4f85249b31483c7edec61372e  test/room-cache.html
+          997c296f8bdd0166b5a2a4421c3c455527f0c55284ce5baf677cca8ff8073d23  test/room-extra.html
+          a946e53960a935f49d0b1a38b61f3ad26cb164e7f96b47226a84cdac43b550ac  test/room-kaskade.html
+          347dc3d51d3b3999aeac330987763ee34f74e0db5285205de7b0bca82d306071  test/room-stale.html
+          eddadb679f387c562013bad9b90f9783d2d09871607ab1f4986c9af8c713b50f  test/room-verify.html
+          050f6c7ba4eb559a561576266d60497bf5a4cab14324878edd59a0cb6a3101c0  test/room.html
+          6cdcb8987bbf93028eaf04c5f3f2775ca03840db473330a3bdd082bd84c3f5fa  test/stats-basefee.html
+          984a60e4918b4f363645d186d29f97afaddc8efe60b0edad0b04228c6bf5e4c1  test/stats-baseload.html
+          cca4872ae84be55a9fb1c7d646ffec4d69c33b79fc3e07686b9acaa42ede7f23  test/stats-batloss.html
+          b38d9bca9babdfb4e69d8cf53530bf2c220d6294182338037332514f93d5adf5  test/stats-battery.html
+          baa4f234bf2c3fa4f4afbd6987b7643fb9df0c34fd746d74a395c25e2e0e9f13  test/stats-budget.html
+          8acc52a38e5f0e22069491b358642cb5008f16f382450b19262abc1ef839b41c  test/stats-cc-cap.html
+          876f3d3d9bb8bf94ae1d38687e1024f94f72c2b90ae3ab12f140d64b94390a66  test/stats-ccgroup.html
+          f2eb85a4f9aea16c5a82d2af156a6db3ae506b1a930f0608632893239f30eeee  test/stats-charts.html
+          cfcbbff6f531c06c5dbbaed89cddc26a7c82642a14676105146ac0f3297a6408  test/stats-colors.html
+          3efe64770cecb09a1ff7bd996ae2455f2083dbfec50d74ddecc1d566b8484b67  test/stats-costs.html
+          36bd66bd04f439cc48dd4f6aab9359cb82c086eb4168c55aa09b10a0081850ed  test/stats-feedcard.html
+          d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580  test/stats-feedhist.html
+          57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83  test/stats-fit.html
+          9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1  test/stats-grid2.html
+          b970e8d620c5fa1e44e0af0c732180cb70c908558a134f90021e174e7102d916  test/stats-grid2cost.html
+          5b80fed40dc273a7c079c49832068955c5e5e4eb4dded42656ad8fa6969e9f06  test/stats-gridcharge.html
+          1c10850f86c7f6584f5ba5b8d21d1c65baf6ed60b6291d9d2e051aff1e77e480  test/stats-hide.html
+          321555eb6e66dfa0abf692e2fef89e45219acf771bb432d9f90beb032c64c822  test/stats-history.html
+          2f1f983ec849edb3c0e4dc8a37fa0f77120b432fc35efe3cd7dea7e629a712e2  test/stats-hourly.html
           75243e74bca795f571f97bf6ce38881efcb1050c98f09e4480c55803951dd416  test/stats-jump.html
+          3aacb071c2b75b0953adb52c18498940994c2fb8fe8ab771144f960778a1263f  test/stats-loading.html
+          63b8f7a3df3da7324810a26bacdb3d62bd83f449a34c022af3f1a94b508ff1e7  test/stats-longterm.html
+          44f3897ec53def44491c4976df9da0d00af06d94ca148e7618e56c8db6c2528d  test/stats-money-align.html
+          6704a60a39f5ce3575e97eaad30fa07f72108ec1ff00b82d56e305d4112c0bcb  test/stats-polish.html
+          0a25518febc0c01ef50b95f9837c7ec9822b4b574d1870fc65d1d2881b0a9ccf  test/stats-pricehist.html
+          379860127ede6acd8f056f2c4ae6effcd79b268a479ebc9c78a2931dba889995  test/stats-revisit.html
+          63c92b8b7081c3cdf0260adb575c9a1cb8d17a5effe517be2f6794d70a6585eb  test/stats-stable.html
           bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc  test/stats-start.html
-          b5d62d697c26602b605363d8e4538e90659812063ad95bc61f1af9df35bd1074  src/common.js
-          A3_P1_HASHES
+          3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3  test/stats-startdate.html
+          757fa667265804fd01cdb1ddd65acc3b1ce8366de3aa5a2e05ffadd4b16a75a2  test/stats-textsize.html
+          f1a9b491121c18e210b60b12905e7807a38846a617d2ee582764a8ba70dc0e4b  test/stats-timezone.html
+          78d9fe2110334d596ab811bc8e76a86e5ba3ca13e3f6a2fb3cc8a0f157fb21cf  test/stats-today.html
+          e057b7c4eff1f75d3026bc81557055f9904304ee0e9ceda502a827ac59f2adfe  test/stats.html
+          72ecf13e98e8d2f006aaa627caef8db0aa507239b7fe61873587ef5919cb8d8d  test/v0452-wishes.html
+          6c07df54b96b9923657899e56575ce2748d17137e5fb3a397be932dd931fd715  test/v0453-wishes.html
+          398422b3ae2cd1a7282cf9b8665290ae672d35ad4789005dd47b6f40b2fc29d7  test/v0470-big.html
+          7682c9364c29c373846ac11a870242e5ac08260eb90c87525699521177f95060  test/v0480-wishes.html
+          78b6fe1c158c2e078ebe20c47d7c64ad6fef7210efcf438987ddc07ca29274a7  test/v0490.html
+          5d1c8e37e46fca677037f6704648533375cb67d63ee691745cae4a8b47e70422  test/wizard-forecast.html
+          74aadca5382df1bba115d2f62a780dc2de99443cfe50d8ecc230357d76b5a907  test/wizard-help.html
+          5eb6f402c111ea8a21a450d8ccb6271cbe6c4cc6585f2567b30f748129cd2dcc  test/wizard-minus.html
+          b70503c5f18102978a9880330cf635b59a23c7eea02795c882cce5dc01eaee62  test/wizard.html
+          399361c9bea97581b3a84705a330ef86b9ae9960b0784986e996afcabacd7cdd  tools/browser-tests.mjs
+          CI_HASHES
           sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
           printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
           failure=0
@@ -59,8 +176,12 @@ jobs:
           }
           step build npm run build
           step syntax npm run check
-          step node-tests npm test
-          step node-count node -e 'const fs=require("fs"),s=fs.readFileSync(process.argv[1],"utf8"),expected={tests:58,pass:58,fail:0,cancelled:0,skipped:0,todo:0};for(const [k,v] of Object.entries(expected)){const m=[...s.matchAll(new RegExp("^# "+k+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==v)throw Error("Unexpected Node summary "+k+": "+m.map(x=>x[1]).join(","));}console.log(JSON.stringify(expected))' "$EVIDENCE/node-tests.log"
+          if [[ "$PILOT_PART" == A1 ]]; then
+            step node-tests npm test
+            step node-count node -e 'const fs=require("fs"),s=fs.readFileSync(process.argv[1],"utf8"),expected={tests:58,pass:58,fail:0,cancelled:0,skipped:0,todo:0};for(const [k,v] of Object.entries(expected)){const m=[...s.matchAll(new RegExp("^# "+k+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==v)throw Error("Unexpected Node summary "+k+": "+m.map(x=>x[1]).join(","));}console.log(JSON.stringify(expected))' "$EVIDENCE/node-tests.log"
+          else
+            printf '%s\n' 'Node suite executed in A1 only; no duplicate counted' > "$EVIDENCE/node-scope.txt"
+          fi
           exit "$failure"
       - name: Install pinned browser dependency
         shell: bash
@@ -69,22 +190,40 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
           node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
-      - name: Browser EC-T003-A3-P1 start date and jump limits (20 original + 20 external)
+      - name: Record shared font and runner environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            uname -a
+            cat /etc/os-release
+            fc-match Inter
+            fc-match system-ui
+            fc-match sans-serif
+            fc-list | sort
+          } > "$EVIDENCE/runner-fonts.txt"
+      - name: Fetch exact test-only Inter reference font
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-font"
+          npm pack @fontsource-variable/inter@5.3.0 --ignore-scripts --json --pack-destination "$RUNNER_TEMP/ec-font" > "$EVIDENCE/font-package.json"
+          archive="$RUNNER_TEMP/ec-font/fontsource-variable-inter-5.3.0.tgz"
+          node -e 'const fs=require("fs"),crypto=require("crypto"),p=process.argv[1];const actual="sha512-"+crypto.createHash("sha512").update(fs.readFileSync(p)).digest("base64");if(actual!=="sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==")throw Error("Font package integrity mismatch: "+actual);console.log(actual)' "$archive" > "$EVIDENCE/font-package-integrity.txt"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/ec-font" package/files/inter-latin-wght-normal.woff2 package/LICENSE package/package.json
+          font="$RUNNER_TEMP/ec-font/package/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          cp "$RUNNER_TEMP/ec-font/package/LICENSE" "$EVIDENCE/font-license.txt"
+          cp "$RUNNER_TEMP/ec-font/package/package.json" "$EVIDENCE/font-package-metadata.json"
+          sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
+          printf '%s\n' "EC_INTER_FONT=$font" >> "$GITHUB_ENV"
+      - name: EC-CI-001-A Inter pilot
         shell: bash
         run: |
           set -euo pipefail
           rc=0
-          node harness/tools/ec-playwright/reference.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
+          node harness/tools/ec-playwright/browser-tests.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" "--pilot=$PILOT_PART" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
           printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
-          exit "$rc"
-      - name: Additional statCall boundaries (22 checks plus five exploratory dates)
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          rc=0
-          TZ=Europe/Berlin node harness/tools/ec-playwright/a3-statcall.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" > "$EVIDENCE/a3-statcall.log" 2>&1 || rc=$?
-          printf '%s\t%s\n' a3-statcall "$rc" >> "$EVIDENCE/exit-codes.tsv"
           exit "$rc"
       - name: Verify source integrity and hash evidence
         if: always()
@@ -103,24 +242,14 @@ jobs:
             printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
             failure=1
           fi
-          if [[ -s "$EVIDENCE/browser-report.json" ]]; then
-            node -e 'const fs=require("fs"),p=process.argv[1],s=JSON.parse(fs.readFileSync(process.argv[2])),r=JSON.parse(fs.readFileSync(p+"/browser-report.json"));if(r.sourceSha!==s.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||r.cases.length!==8||r.retries!==0||r.clock!=="real-timers-fixed-calendar"||s.cases.length!==8||s.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==40)throw Error("Browser manifest mismatch");let total=0,expectedTotal=0;for(let i=0;i<s.cases.length;i++){const c=s.cases[i],x=r.cases[i],single=JSON.parse(fs.readFileSync(p+"/"+c.id+"-report.json"));const month=x.browserClock?.month,day=x.browserClock?.day,expected=(c.monthAssertions?c.monthAssertions[month-1]:(month===1?c.januaryAssertions:c.expectedAssertions))+(day===1?(c.firstDayAdjustment??0):0);if(!Number.isInteger(day)||day<1||day>31||!Number.isInteger(month)||month<1||month>12||!Number.isInteger(expected)||expected<=0||x.id!==c.id||x.path!==c.path||x.query!==c.query||x.expectedAssertions!==expected||(c.resultFormat==="a3-boundary"&&(!Array.isArray(x.evaluations)||x.evaluations.length!==expected||x.evaluations.filter(v=>v.ok===true).length!==x.assertions?.ok||!x.observations?.requests?.length||x.observations.requests.some(q=>!q.response)||x.fixedTime!==c.fixedTime||new Date(x.browserClock.iso).getTime()!==new Date(c.fixedTime).getTime()||!fs.existsSync(p+"/"+c.id+".png")))||!x.assertions||x.assertions.ok+x.assertions.failed!==expected||JSON.stringify(single)!==JSON.stringify(x))throw Error("Incomplete or mismatched case: "+c.id);total+=x.assertions.ok+x.assertions.failed;expectedTotal+=expected;}if(total!==expectedTotal)throw Error("Incomplete assertions");console.log(total+"/"+expectedTotal+" original and external start/jump checks accounted for; functional status: "+r.success);' "$EVIDENCE" harness/tools/ec-playwright/cases.json > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
-          else
-            printf '%s\n' 'Browser stage did not produce a report' > "$EVIDENCE/browser-not-run.txt"
-            failure=1
-          fi
-          if [[ -s "$EVIDENCE/a3-statcall-report.json" ]]; then
-            node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1]));if(r.sourceSha!==process.env.SOURCE_SHA||r.timezone!=="Europe/Berlin"||r.checks.length!==22||new Set(r.checks.map(x=>x.id)).size!==22||r.diagnostics.length!==5)throw Error("Additional check completeness");console.log(r.checks.filter(x=>x.ok).length+"/22");' "$EVIDENCE/a3-statcall-report.json" > "$EVIDENCE/a3-statcall-completeness.log" 2>&1 || failure=1
-          else
-            failure=1
-          fi
+          node harness/tools/ec-playwright/ci-completeness.mjs harness/tools/ec-playwright/browser-test-manifest.json "$EVIDENCE" "--pilot=$PILOT_PART" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
           (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           exit "$failure"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ec-playwright-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: ec-ci-001-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}
           if-no-files-found: error
           retention-days: 7
