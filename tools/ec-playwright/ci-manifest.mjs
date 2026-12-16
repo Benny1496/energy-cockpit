@@ -13,7 +13,7 @@ export async function selectCases(source,output,args) {
   const declared=full.files.map(f=>f.path).sort();
   if(declared.length!==115||new Set(declared).size!==115||JSON.stringify(tracked)!==JSON.stringify(declared)||JSON.stringify(disk)!==JSON.stringify(declared))throw Error('HTML inventory mismatch');
   const ids=full.cases.map(c=>c.id),assigned=full.shards.flatMap(s=>s.caseIds);
-  if(ids.length!==122||new Set(ids).size!==122||assigned.length!==122||new Set(assigned).size!==122||assigned.some(id=>!ids.includes(id))||full.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==1871)throw Error('Scenario inventory mismatch');
+  if(ids.length!==122||new Set(ids).size!==122||assigned.length!==122||new Set(assigned).size!==122||assigned.some(id=>!ids.includes(id))||full.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==1874)throw Error('Scenario inventory mismatch');
   if(full.files.some(f=>!full.cases.some(c=>c.path===f.path)))throw Error('Page without scenario');
   const parts=full.fullParts,partIds=parts.flatMap(p=>p.caseIds);
   if(parts.length!==13||new Set(parts.map(p=>p.id)).size!==13||partIds.length!==122||new Set(partIds).size!==122||partIds.some(id=>!ids.includes(id))||full.shards.some(g=>JSON.stringify(parts.filter(p=>p.group===g.id).flatMap(p=>p.caseIds).sort())!==JSON.stringify([...g.caseIds].sort()))||parts.some(p=>p.nominalChecks!==full.cases.filter(c=>p.caseIds.includes(c.id)).reduce((n,c)=>n+c.expectedAssertions,0)||p.timeoutMs!==full.cases.filter(c=>p.caseIds.includes(c.id)).reduce((n,c)=>n+c.timeoutMs,0)||p.planningMs!==p.timeoutMs+40000*p.caseIds.length||p.planningMs>1440000))throw Error('Full acceptance partition mismatch');

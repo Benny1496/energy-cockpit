@@ -1,4 +1,4 @@
-name: EC-CI-002-R2 S3 regression acceptance
+name: EC-CI-003 full Inter acceptance
 on:
   push:
     branches:
@@ -10,13 +10,13 @@ jobs:
     if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/pw-run/ec-t002-c'
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
-        part: [S3-3, S3-4]
+        part: [S1-1, S1-2, S2-1, S2-2, S3-1, S3-2, S3-3, S3-4, S4-1, S4-2, S5-1, S6-1, S6-2]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SOURCE_SHA: 2d73e60304b7858af78b1a7608103a4d1f35a11e
+      SOURCE_SHA: f2423ae5bac0c63dec3b6a1d23e64542ca297c05
       CI_PART: ${{ matrix.part }}
     steps:
       - name: Initialize evidence
@@ -134,7 +134,7 @@ jobs:
           36bd66bd04f439cc48dd4f6aab9359cb82c086eb4168c55aa09b10a0081850ed  test/stats-feedcard.html
           d793edd5bc6b5ab030c6473a4defe249179a73dbc02f1a2c15e9d11375d9d580  test/stats-feedhist.html
           57be8b0f8efd7ee4ea9d12a911dde27846978a88f98110e3be98f49fc312ac83  test/stats-fit.html
-          9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1  test/stats-grid2.html
+          55085a7f51713b4f92ba2b97014aed3a5d272d71157aaa6dff71a88a1dfcfa35  test/stats-grid2.html
           b970e8d620c5fa1e44e0af0c732180cb70c908558a134f90021e174e7102d916  test/stats-grid2cost.html
           5b80fed40dc273a7c079c49832068955c5e5e4eb4dded42656ad8fa6969e9f06  test/stats-gridcharge.html
           1c10850f86c7f6584f5ba5b8d21d1c65baf6ed60b6291d9d2e051aff1e77e480  test/stats-hide.html
@@ -177,7 +177,12 @@ jobs:
           }
           step build npm run build
           step syntax npm run check
-          printf '%s\n' 'Targeted S3-3/S3-4 acceptance; existing 58 Node checks from EC-CI-002 remain separate' > "$EVIDENCE/node-scope.txt"
+          if [[ "$CI_PART" == S1-1 ]]; then
+            step node-tests npm test
+            step node-count node -e 'const fs=require("fs"),s=fs.readFileSync(process.argv[1],"utf8"),expected={tests:58,pass:58,fail:0,cancelled:0,skipped:0,todo:0};for(const [k,v] of Object.entries(expected)){const m=[...s.matchAll(new RegExp("^# "+k+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==v)throw Error("Unexpected Node summary "+k+": "+m.map(x=>x[1]).join(","));}console.log(JSON.stringify(expected))' "$EVIDENCE/node-tests.log"
+          else
+            printf '%s\n' 'Node suite executed in S1-1 only; no duplicate counted' > "$EVIDENCE/node-scope.txt"
+          fi
           exit "$failure"
       - name: Install pinned browser dependency
         shell: bash
@@ -213,7 +218,7 @@ jobs:
           cp "$RUNNER_TEMP/ec-font/package/package.json" "$EVIDENCE/font-package-metadata.json"
           sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
           printf '%s\n' "EC_INTER_FONT=$font" >> "$GITHUB_ENV"
-      - name: EC-CI-002-R2 full affected part
+      - name: EC-CI-003 required Inter group part
         shell: bash
         run: |
           set -euo pipefail
@@ -239,14 +244,49 @@ jobs:
             failure=1
           fi
           node harness/tools/ec-playwright/ci-completeness.mjs harness/tools/ec-playwright/browser-test-manifest.json "$EVIDENCE" "--part=$CI_PART" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
-          node -e 'const fs=require("fs"),s=JSON.parse(fs.readFileSync(process.argv[1])),p=process.env.CI_PART,n={"S3-3":[10,84],"S3-4":[11,124]}[p];if(!n||s.profile!=="inter"||s.selection.length!==n[0]||s.expected!==n[1]||s.ok!==n[1]||s.failed!==0||s.invalid!==0||s.reportedSuccess!==true||s.actualPassCases!==n[0])throw Error("S3 part acceptance incomplete");console.log(JSON.stringify({part:p,scenarios:n[0],checks:n[1]}))' "$EVIDENCE/ci-summary.json" > "$EVIDENCE/part-acceptance.log" 2>&1 || failure=1
           printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
           (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           exit "$failure"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ec-ci-002-r2-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: ec-ci-003-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7
+  acceptance:
+    if: ${{ always() && github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/pw-run/ec-t002-c' }}
+    needs: reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: ec-ci-003-S*-*${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: evidence
+          merge-multiple: false
+      - name: Independently verify all six groups and 122 scenarios
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/full-acceptance"
+          rc=0
+          node harness/tools/ec-playwright/ci-full-acceptance.mjs harness/tools/ec-playwright/browser-test-manifest.json "$GITHUB_WORKSPACE/evidence" "$RUNNER_TEMP/full-acceptance" > "$RUNNER_TEMP/full-acceptance/full-acceptance.log" 2>&1 || rc=$?
+          (cd "$RUNNER_TEMP/full-acceptance" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-ci-003-acceptance-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/full-acceptance
           if-no-files-found: error
           retention-days: 7

@@ -11,7 +11,7 @@ const sort=a=>JSON.stringify([...a].sort());
 const list=(dir,prefix='')=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>{const rel=prefix+x.name;check(!x.isSymbolicLink(),'Unexpected symlink '+rel);return x.isDirectory()?list(path.join(dir,x.name),rel+'/'):[rel];});
 let dist=null,nodeSuites=0;
 for(const p of m.fullParts){
- const name='ec-ci-002-'+p.id+'-'+process.env.GITHUB_RUN_ID+'-attempt-'+process.env.GITHUB_RUN_ATTEMPT;
+ const name='ec-ci-003-'+p.id+'-'+process.env.GITHUB_RUN_ID+'-attempt-'+process.env.GITHUB_RUN_ATTEMPT;
  const dir=path.join(root,name),read=n=>fs.readFileSync(path.join(dir,n)),json=n=>JSON.parse(read(n).toString('utf8'));
  try{
    const files=list(dir),sums=new Map();
@@ -53,9 +53,9 @@ for(const p of m.fullParts){
  }catch(e){errors.push(p.id+': '+String(e));parts.push({id:p.id,ok:false});}
 }
 const dirs=fs.existsSync(root)?fs.readdirSync(root):[];
-if(sort(dirs)!==sort(m.fullParts.map(p=>'ec-ci-002-'+p.id+'-'+process.env.GITHUB_RUN_ID+'-attempt-'+process.env.GITHUB_RUN_ATTEMPT)))errors.push('Artifact set mismatch');
-if(seen.size!==122||nodeSuites!==1||groups.size!==6||parts.length!==13||parts.reduce((n,p)=>n+(p.nominal||0),0)!==1871||m.shards.some(g=>groups.get(g.id)?.nominal!==g.nominalChecks||groups.get(g.id)?.scenarios!==g.caseIds.length))errors.push('Global coverage mismatch');
-const report={schema:1,sourceSha:m.sourceSha,harnessSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,profile:'inter',nominal:1871,actual:parts.reduce((n,p)=>n+(p.actual||0),0),uniqueScenarios:seen.size,nodeTests:nodeSuites===1?58:0,groups:[...groups.values()],parts,errors,success:errors.length===0};
+if(sort(dirs)!==sort(m.fullParts.map(p=>'ec-ci-003-'+p.id+'-'+process.env.GITHUB_RUN_ID+'-attempt-'+process.env.GITHUB_RUN_ATTEMPT)))errors.push('Artifact set mismatch');
+if(seen.size!==122||nodeSuites!==1||groups.size!==6||parts.length!==13||parts.reduce((n,p)=>n+(p.nominal||0),0)!==1874||m.shards.some(g=>groups.get(g.id)?.nominal!==g.nominalChecks||groups.get(g.id)?.scenarios!==g.caseIds.length))errors.push('Global coverage mismatch');
+const report={schema:1,sourceSha:m.sourceSha,harnessSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,profile:'inter',nominal:1874,actual:parts.reduce((n,p)=>n+(p.actual||0),0),uniqueScenarios:seen.size,nodeTests:nodeSuites===1?58:0,groups:[...groups.values()],parts,errors,success:errors.length===0};
 fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'full-acceptance.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));if(!report.success)process.exitCode=1;

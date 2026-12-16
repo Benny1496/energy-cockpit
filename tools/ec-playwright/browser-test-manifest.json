@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceSha": "2d73e60304b7858af78b1a7608103a4d1f35a11e",
+  "sourceSha": "f2423ae5bac0c63dec3b6a1d23e64542ca297c05",
   "sourceInventoryBase": "d6eaca534cd3f6f12682eed11ee17a9721992d93",
   "files": [
     {
@@ -607,9 +607,9 @@
     },
     {
       "path": "test/stats-grid2.html",
-      "gitBlob": "8996ce45fbb7c48a52f56c5aa6c4b822cf56dc9e",
-      "sha256": "9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1",
-      "hashEvidence": "historical-hash-runtime-recheck",
+      "gitBlob": "7581fca2940f943224c81fa636a7984996a727ce",
+      "sha256": "55085a7f51713b4f92ba2b97014aed3a5d272d71157aaa6dff71a88a1dfcfa35",
+      "hashEvidence": "direct-read-f2423ae5",
       "upstreamSelector": null
     },
     {
@@ -2504,9 +2504,9 @@
       "path": "test/stats-grid2.html",
       "query": "test=1&still=1",
       "timeoutMs": 60000,
-      "expectedAssertions": 12,
-      "januaryAssertions": 12,
-      "sourceSha256": "9f220c6dd78aa8e4b8c689790fc377ddf1ffa8a64eb7e761e774b8d38ae435d1",
+      "expectedAssertions": 15,
+      "januaryAssertions": 15,
+      "sourceSha256": "55085a7f51713b4f92ba2b97014aed3a5d272d71157aaa6dff71a88a1dfcfa35",
       "viewport": {
         "width": 1280,
         "height": 1000
@@ -2514,7 +2514,7 @@
       "referenceGroup": "G1",
       "referenceRun": 49722545878,
       "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
-      "referenceStatus": "no_open_deviation",
+      "referenceStatus": "new_source_pending",
       "resultFormat": "german",
       "fontMode": "inter"
     },
@@ -3255,7 +3255,7 @@
         "stats-longterm",
         "stats-startdate"
       ],
-      "nominalChecks": 198,
+      "nominalChecks": 201,
       "scenarios": 11
     },
     {
@@ -3326,7 +3326,7 @@
     "devices",
     "stats-textsize"
   ],
-  "nominalChecks": 1871,
+  "nominalChecks": 1874,
   "pilotChecks": 213,
   "pilotParts": [
     {
@@ -3547,7 +3547,7 @@
         "stats-jump",
         "stats-longterm"
       ],
-      "nominalChecks": 93,
+      "nominalChecks": 96,
       "timeoutMs": 540000,
       "planningMs": 740000
     },
