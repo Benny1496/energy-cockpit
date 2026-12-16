@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 const [sourceArg,baselineArg,outArg]=process.argv.slice(2);
 const source=path.resolve(sourceArg),baseline=path.resolve(baselineArg),out=path.resolve(outArg);
-const candidate='423aaf001eea917a5b6f0f074a067bdee5613efa',run='49862915972',attempt='1';
+const candidate='af00ce737c7493f9e777ab09186e4872bf8fe438',run=process.env.EC_REFERENCE_RUN,attempt=process.env.EC_REFERENCE_ATTEMPT;
+if(run!=='49874492471'||attempt!=='1')throw Error('Missing new reference run identity');
 const env={...process.env,GITHUB_SHA:candidate,GITHUB_RUN_ID:run,GITHUB_RUN_ATTEMPT:attempt,EC_SOURCE_DIR:source};
 const manifestPath=path.join(source,'tools/browser-ci/browser-test-manifest.json');
 const m=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
@@ -42,6 +43,9 @@ check(m.nominalChecks===1874&&m.nodeTests===58&&m.cases.length===122&&m.fullPart
 const expectedDirs=[...m.fullParts.map(p=>partName(p.id)),partName('system')].sort();
 check(JSON.stringify(fs.readdirSync(baseline).sort())===JSON.stringify(expectedDirs),'Original artifact set mismatch');
 const original=snapshot(baseline);
+const acceptancePath=path.join(out,'reference-acceptance','full-acceptance.json');
+check(hash(fs.readFileSync(acceptancePath))==='0cbd872df8df64d011a6f435e59c36bd3147263d95e845ecfadba9b7c07c58c2','Reference acceptance hash mismatch');
+const authentic=readJSON(acceptancePath);
 writeJSON(path.join(out,'original-artifact-hashes.json'),original);
 const aggregate=(name,dir)=>{
  const resultDir=path.join(out,name);fs.mkdirSync(resultDir,{recursive:true});
@@ -51,6 +55,7 @@ const aggregate=(name,dir)=>{
 await test('baseline-positive',()=>{
  const r=aggregate('baseline-positive',baseline);
  check(r.status===0&&r.report.success&&r.report.errors.length===0&&r.report.actual===1874&&r.report.uniqueScenarios===122&&r.report.nodeTests===58&&r.report.system?.actual===102&&r.report.system.passed===98&&r.report.system.failed===4,'Original evidence not accepted');
+ check(JSON.stringify(r.report)===JSON.stringify(authentic),'Recomputed acceptance differs from authentic report');
  return {exit:r.status,checks:r.report.actual,system:r.report.system};
 });
 const negative=async(name,change,reason)=>{
@@ -120,7 +125,7 @@ try{
  await test('selector-empty-prefix-rejected',async()=>{
   const dir=path.join(out,'empty-prefix');fs.mkdirSync(dir);
   let error,selection;try{selection=await selectCases(source,dir,['']);}catch(e){error=String(e);}
-  check(error?.includes('Unmatched filename prefix')||error?.includes('Invalid/empty selection')||error?.includes('Explicit selection required'),'Explicit empty prefix accepted '+(selection?.cases.length||0)+' scenarios');
+  check(error?.includes('Empty filename prefix'),'Explicit empty prefix accepted '+(selection?.cases.length||0)+' scenarios');
   return error;
  });
  for(const [name,mutate] of [['inventory-missing-page',x=>x.files.pop()],['inventory-extra-page',x=>x.files.push({path:'test/nonexistent-ec-ci-pr-b.html'})]]){
@@ -130,7 +135,7 @@ try{
   });
  }
 }finally{if(originalEnv===undefined)delete process.env.GITHUB_SHA;else process.env.GITHUB_SHA=originalEnv;}
-for(const [name,args,reason] of [['cli-unknown-prefix',['nonexistent-ec-ci-pr-b'],'Unmatched filename prefix'],['cli-mixed-prefix',['stats-grid2','nonexistent-ec-ci-pr-b'],'Unmatched filename prefix'],['cli-unknown-option',['--not-an-option'],'Unknown option'],['cli-empty-part',['--part='],'Invalid/empty selection']]){
+for(const [name,args,reason] of [['cli-empty-prefix',[''],'Empty filename prefix'],['cli-whitespace-prefix',['   \t'],'Empty filename prefix'],['cli-mixed-empty',['stats-grid2',''],'Empty filename prefix'],['cli-unknown-prefix',['nonexistent-ec-ci-pr-b'],'Unmatched filename prefix'],['cli-mixed-prefix',['stats-grid2','nonexistent-ec-ci-pr-b'],'Unmatched filename prefix'],['cli-unknown-option',['--not-an-option'],'Unknown option'],['cli-empty-part',['--part='],'Invalid/empty selection']]){
  await test(name,()=>{
   const dir=path.join(out,name);fs.mkdirSync(dir);
   const r=runNode(name,[cli,...args],{EC_EVIDENCE_DIR:dir,GITHUB_RUN_ID:process.env.GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT:process.env.GITHUB_RUN_ATTEMPT});
@@ -138,19 +143,21 @@ for(const [name,args,reason] of [['cli-unknown-prefix',['nonexistent-ec-ci-pr-b'
   return {exit:r.status,reason};
  });
 }
-await test('cli-prefix-positive',()=>{
- const dir=path.join(out,'cli-prefix-positive');fs.mkdirSync(dir);
- const r=runNode('cli-prefix-positive',[cli,'stats-grid2'],{EC_EVIDENCE_DIR:dir,GITHUB_RUN_ID:process.env.GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT:process.env.GITHUB_RUN_ATTEMPT});
- const report=readJSON(path.join(dir,'browser-report.json'));
- check(r.status===0&&report.success&&report.sourceSha===candidate&&report.harnessSha===candidate&&report.fontMode==='inter'&&report.cases.length===1&&report.cases[0].id==='stats-grid2'&&report.cases[0].status==='PASS'&&report.cases[0].expectedAssertions===15&&report.cases[0].assertions.ok===15&&report.cases[0].assertions.failed===0,'Prefix run failed or scope mismatch');
- return {exit:r.status,scenario:'stats-grid2',checks:15};
-});
+for(const [name,prefix,expected] of [['cli-prefix-positive','stats-grid2',[['stats-grid2',15],['stats-grid2cost',3]]],['cli-filename-positive','stats-grid2.html',[['stats-grid2',15]]]]){
+ await test(name,()=>{
+  const dir=path.join(out,name);fs.mkdirSync(dir);
+  const r=runNode(name,[cli,prefix],{EC_EVIDENCE_DIR:dir,GITHUB_RUN_ID:process.env.GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT:process.env.GITHUB_RUN_ATTEMPT});
+  const report=readJSON(path.join(dir,'browser-report.json'));
+  check(r.status===0&&report.success&&report.sourceSha===candidate&&report.harnessSha===candidate&&report.runId===process.env.GITHUB_RUN_ID&&report.attempt===process.env.GITHUB_RUN_ATTEMPT&&report.fontMode==='inter'&&report.cases.length===expected.length&&expected.every(([id,n])=>report.cases.some(x=>x.id===id&&x.status==='PASS'&&x.expectedAssertions===n&&x.assertions.ok===n&&x.assertions.failed===0)),'Prefix run failed or scope mismatch');
+  return {exit:r.status,scenarios:expected.map(x=>x[0]),checks:expected.reduce((n,x)=>n+x[1],0)};
+ });
+}
 await test('unchanged-originals',()=>{
  check(JSON.stringify(snapshot(baseline))===JSON.stringify(original),'Original artifacts altered');
  check(git('rev-parse','HEAD')===candidate&&!git('status','--porcelain'),'Candidate altered');
  return {originalFiles:Object.keys(original).length,source:candidate};
 });
-const result={schema:1,candidate,referenceRun:run,referenceAttempt:attempt,executionRun:process.env.GITHUB_RUN_ID,executionSha:process.env.GITHUB_SHA,tests,passed:tests.filter(t=>t.pass).length,total:tests.length,success:tests.every(t=>t.pass)};
+const result={schema:1,candidate,referenceRun:run,referenceAttempt:attempt,executionRun:process.env.GITHUB_RUN_ID,executionAttempt:process.env.GITHUB_RUN_ATTEMPT,executionSha:process.env.GITHUB_SHA,tests,passed:tests.filter(t=>t.pass).length,total:tests.length,success:tests.every(t=>t.pass)};
 writeJSON(path.join(out,'negative-acceptance.json'),result);
 console.log(JSON.stringify(result,null,2));
 if(!result.success)process.exitCode=1;
