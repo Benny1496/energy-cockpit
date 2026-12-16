@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        part: [S1-1, S1-2, S2-1, S2-2, S3-1, S3-2, S3-3, S3-4, S4-1, S4-2, S5-1, S6-1, S6-2, system]
+        part: [S5-1, S1-1, S6-2, S6-1, S4-1, S4-2, S1-2, S3-1, S2-2, S2-1, system, S3-2, S3-3, S3-4]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
