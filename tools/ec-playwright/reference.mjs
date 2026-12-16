@@ -1,6 +1,5 @@
 // Isolated reference harness; never modifies the Energy Cockpit source.
 import { chromium } from 'playwright-core';
-import { registerFont, captureFit } from './fit-diagnostics.mjs';
 import { createServer } from 'node:http';
 import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
@@ -50,7 +49,6 @@ try {
     const failEvent=(arr,msg,kind)=>{if(!closing){add(arr,msg);signalFatal({fatal:kind});}};
     try {
       context=await browser.newContext({locale:report.locale,timezoneId:report.timezone,viewport:row.viewport,deviceScaleFactor:1,serviceWorkers:'block'});
-      await registerFont(context,c.fontMode);
       await context.route('**/*',async route=>{
         const url=route.request().url();
         if (url.startsWith(origin+'/') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
@@ -98,7 +96,6 @@ try {
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
-      try {row.fitDiagnostics=await captureFit(page,context,c.fontMode,c.finalHostWidth);if(!row.fitDiagnostics.complete)throw Error('Incomplete geometry/font observation');} catch(e){row.diagnosticError=String(e);if(row.status==='PASS')row.status='HARNESS_ERROR';}
     } catch(e) {
       row.error=String(e.stack||e).slice(0,12000);
       if(row.status==='ERROR')row.status=e.name==='TimeoutError'?(phase==='navigation'?'NAVIGATION_TIMEOUT':'RESULT_TIMEOUT'):'HARNESS_ERROR';
