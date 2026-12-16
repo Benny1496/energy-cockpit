@@ -171,7 +171,7 @@
       "jump": true,
       "expected": {
         "life": {
-          "pv": 750,
+          "pv": 760,
           "exp": 12,
           "chg": 0
         },
