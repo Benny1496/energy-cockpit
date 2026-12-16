@@ -1,0 +1,93 @@
+name: EC-CI-PR-B negative evidence and CLI
+on:
+  push:
+    branches: ['ec/ci-pr-b']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  negative-evidence:
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/ci-pr-b'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated test driver
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: driver
+          persist-credentials: false
+      - name: Checkout unchanged PR candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 423aaf001eea917a5b6f0f074a067bdee5613efa
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Initialize evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-ci-pr-b"
+          printf 'EVIDENCE=%s\n' "$RUNNER_TEMP/ec-ci-pr-b" >> "$GITHUB_ENV"
+          printf '%s\n' "driver=$GITHUB_SHA" "candidate=423aaf001eea917a5b6f0f074a067bdee5613efa" "execution_run=$GITHUB_RUN_ID" "reference_run=49862915972" "reference_attempt=1" > "$RUNNER_TEMP/ec-ci-pr-b/manifest.txt"
+      - name: Download successful run A evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: Benny1496/energy-cockpit
+          run-id: 49862915972
+          pattern: browser-ci-*-49862915972-attempt-1
+          path: ${{ runner.temp }}/reference-evidence
+          merge-multiple: false
+      - name: Validate downloaded reference acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref="$RUNNER_TEMP/reference-evidence/browser-ci-acceptance-49862915972-attempt-1"
+          (cd "$ref" && sha256sum -c SHA256SUMS)
+          printf '%s  %s\n' a9936901a447c759471e2d32a34ba9db9d233e85682505b5acfe64decc2361dd "$ref/full-acceptance.json" | sha256sum -c -
+          mv "$ref" "$EVIDENCE/reference-acceptance"
+      - name: Build and verify unchanged candidate
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 423aaf001eea917a5b6f0f074a067bdee5613efa
+          test -z "$(git status --porcelain)"
+          npm run build > "$EVIDENCE/build.log" 2>&1
+          npm run check > "$EVIDENCE/syntax.log" 2>&1
+          test -z "$(git status --porcelain)"
+      - name: Install locked browser dependencies
+        working-directory: candidate/tools/browser-ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
+          node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
+      - name: Run positive controls and negative evidence checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node driver/tools/ci-pr-b.mjs "$GITHUB_WORKSPACE/candidate" "$RUNNER_TEMP/reference-evidence" "$EVIDENCE" | tee "$EVIDENCE/test-run.log"
+      - name: Preserve source integrity and evidence hashes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C candidate status --porcelain > "$EVIDENCE/source-status.txt"
+          git -C candidate diff --binary HEAD > "$EVIDENCE/source-diff.patch"
+          test "$(git -C candidate rev-parse HEAD)" = 423aaf001eea917a5b6f0f074a067bdee5613efa
+          (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test ! -s "$EVIDENCE/source-status.txt"
+          test ! -s "$EVIDENCE/source-diff.patch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-ci-pr-b-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7
