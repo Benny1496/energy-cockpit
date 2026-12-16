@@ -25,7 +25,7 @@ for(let i=0;i<selected.length;i++){
  if(font==='inter'&&(!x.fontRegistration?.check||x.fontRegistration.status!=='loaded'))invalid++;
  if(c.id==='flow-3d'&&(!x.fontDiagnostics?.complete||!x.layoutDiagnostics?.complete))invalid++;
  if(['stats-fit','stats-textsize'].includes(c.id)&&!x.fitDiagnostics?.complete)invalid++;
- if(x.status==='PASS'&&(x.assertions.failed!==0||x.pageErrors?.length||x.requestErrors?.length))invalid++;
+ if(x.pageErrors?.length||x.requestErrors?.length||x.error||x.traceError||x.closeError||x.diagnosticsTruncated||!['PASS','ASSERTION_FAILURE'].includes(x.status)||((x.status==='PASS')!==(x.assertions.failed===0)))invalid++;
 }
 const summary={profile:font,selection:expectedIds,expected,ok,failed,invalid,reportedSuccess:r.success,actualPassCases:r.cases.filter(x=>x.status==='PASS').length,upstreamSelectorCount:inv.selectorCount,excludedByUpstream:inv.files.filter(x=>!x.upstreamSelector).map(x=>x.path)};
 fs.writeFileSync(path.join(output,'ci-summary.json'),JSON.stringify(summary,null,2)+'\n');

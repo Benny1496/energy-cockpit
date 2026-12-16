@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceSha": "80562402aeab4d27b9c371332722b99b66038886",
+  "sourceSha": "2d73e60304b7858af78b1a7608103a4d1f35a11e",
   "sourceInventoryBase": "d6eaca534cd3f6f12682eed11ee17a9721992d93",
   "files": [
     {
@@ -68,8 +68,8 @@
     },
     {
       "path": "test/flow-3d.html",
-      "gitBlob": "87998c4d763a7b9ed688ae39490e053e9aaf5b59",
-      "sha256": "06340b0574d765e6cb0ea5a03ea3d85cd86f6a27856240436830c5550eb8b656",
+      "gitBlob": "af62d58bf9965a3eb8667c314a21d65610818188",
+      "sha256": "1a20b12999c42ce4f31d9d25807d17528719c62da5ebd923e712778cbfc38ba0",
       "hashEvidence": "read-on-pinned-head",
       "upstreamSelector": true
     },
@@ -982,17 +982,17 @@
       "path": "test/flow-3d.html",
       "query": "test=1&still=1",
       "timeoutMs": 120000,
-      "expectedAssertions": 73,
-      "januaryAssertions": 73,
+      "expectedAssertions": 78,
+      "januaryAssertions": 78,
       "viewport": {
         "width": 2048,
         "height": 1000
       },
       "referenceGroup": "E1",
-      "referenceRun": 49635398634,
-      "referenceSource": "46590e6625ea01f33a915d425de88ecc547fa92e",
-      "referenceStatus": "open",
-      "sourceSha256": "06340b0574d765e6cb0ea5a03ea3d85cd86f6a27856240436830c5550eb8b656",
+      "referenceRun": 49805846604,
+      "referenceSource": "2d73e60304b7858af78b1a7608103a4d1f35a11e",
+      "referenceStatus": "passed_inter_system_advisory",
+      "sourceSha256": "1a20b12999c42ce4f31d9d25807d17528719c62da5ebd923e712778cbfc38ba0",
       "resultFormat": "german",
       "fontMode": "inter"
     },
@@ -3158,7 +3158,7 @@
         "flow-via",
         "flow-why-pvbat"
       ],
-      "nominalChecks": 477,
+      "nominalChecks": 482,
       "scenarios": 27
     },
     {
@@ -3326,8 +3326,8 @@
     "devices",
     "stats-textsize"
   ],
-  "nominalChecks": 1866,
-  "pilotChecks": 208,
+  "nominalChecks": 1871,
+  "pilotChecks": 213,
   "pilotParts": [
     {
       "id": "A1",
@@ -3341,7 +3341,7 @@
         "edge",
         "prices"
       ],
-      "checks": 155,
+      "checks": 160,
       "timeoutMs": 660000
     },
     {

@@ -13,7 +13,7 @@ export async function selectCases(source,output,args) {
   const declared=full.files.map(f=>f.path).sort();
   if(declared.length!==115||new Set(declared).size!==115||JSON.stringify(tracked)!==JSON.stringify(declared)||JSON.stringify(disk)!==JSON.stringify(declared))throw Error('HTML inventory mismatch');
   const ids=full.cases.map(c=>c.id),assigned=full.shards.flatMap(s=>s.caseIds);
-  if(ids.length!==122||new Set(ids).size!==122||assigned.length!==122||new Set(assigned).size!==122||assigned.some(id=>!ids.includes(id))||full.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==1866)throw Error('Scenario inventory mismatch');
+  if(ids.length!==122||new Set(ids).size!==122||assigned.length!==122||new Set(assigned).size!==122||assigned.some(id=>!ids.includes(id))||full.cases.reduce((n,c)=>n+c.expectedAssertions,0)!==1871)throw Error('Scenario inventory mismatch');
   if(full.files.some(f=>!full.cases.some(c=>c.path===f.path)))throw Error('Page without scenario');
   const fontMode=args[0]==='--system'?'system':'inter';
   if(!args.length||args.some(a=>a.startsWith('--'))&&args.length!==1)throw Error('Explicit selection required');
