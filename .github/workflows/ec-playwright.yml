@@ -1,4 +1,4 @@
-name: EC-CI-002 full Inter acceptance
+name: EC-CI-002-R1 smoke correction
 on:
   push:
     branches:
@@ -8,16 +8,10 @@ permissions:
 jobs:
   reference:
     if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/pw-run/ec-t002-c'
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        part: [S1-1, S1-2, S2-1, S2-2, S3-1, S3-2, S3-3, S3-4, S4-1, S4-2, S5-1, S6-1, S6-2]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       SOURCE_SHA: 2d73e60304b7858af78b1a7608103a4d1f35a11e
-      CI_PART: ${{ matrix.part }}
     steps:
       - name: Initialize evidence
         shell: bash
@@ -26,7 +20,7 @@ jobs:
           EVIDENCE="$RUNNER_TEMP/ec-playwright-evidence"
           mkdir -p "$EVIDENCE"
           printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
-          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "part=$CI_PART" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.sha }}
@@ -177,12 +171,7 @@ jobs:
           }
           step build npm run build
           step syntax npm run check
-          if [[ "$CI_PART" == S1-1 ]]; then
-            step node-tests npm test
-            step node-count node -e 'const fs=require("fs"),s=fs.readFileSync(process.argv[1],"utf8"),expected={tests:58,pass:58,fail:0,cancelled:0,skipped:0,todo:0};for(const [k,v] of Object.entries(expected)){const m=[...s.matchAll(new RegExp("^# "+k+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==v)throw Error("Unexpected Node summary "+k+": "+m.map(x=>x[1]).join(","));}console.log(JSON.stringify(expected))' "$EVIDENCE/node-tests.log"
-          else
-            printf '%s\n' 'Node suite executed in S1-1 only; no duplicate counted' > "$EVIDENCE/node-scope.txt"
-          fi
+          printf '%s\n' 'Targeted 15-check adapter correction; existing 58 Node checks from EC-CI-002 remain separate' > "$EVIDENCE/node-scope.txt"
           exit "$failure"
       - name: Install pinned browser dependency
         shell: bash
@@ -218,12 +207,12 @@ jobs:
           cp "$RUNNER_TEMP/ec-font/package/package.json" "$EVIDENCE/font-package-metadata.json"
           sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
           printf '%s\n' "EC_INTER_FONT=$font" >> "$GITHUB_ENV"
-      - name: EC-CI-002 required Inter group part
+      - name: EC-CI-002-R1 three smoke cases
         shell: bash
         run: |
           set -euo pipefail
           rc=0
-          node harness/tools/ec-playwright/browser-tests.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" "--part=$CI_PART" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
+          node harness/tools/ec-playwright/browser-tests.mjs "$GITHUB_WORKSPACE/source" "$EVIDENCE" --repair > "$EVIDENCE/browser.log" 2>&1 || rc=$?
           printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
           exit "$rc"
       - name: Verify source integrity and hash evidence
@@ -243,50 +232,15 @@ jobs:
             printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
             failure=1
           fi
-          node harness/tools/ec-playwright/ci-completeness.mjs harness/tools/ec-playwright/browser-test-manifest.json "$EVIDENCE" "--part=$CI_PART" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+          node harness/tools/ec-playwright/ci-completeness.mjs harness/tools/ec-playwright/browser-test-manifest.json "$EVIDENCE" --repair > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+          node -e 'const fs=require("fs"),s=JSON.parse(fs.readFileSync(process.argv[1]));if(s.profile!=="inter"||s.selection.length!==3||s.expected!==15||s.ok!==15||s.failed!==0||s.invalid!==0||s.reportedSuccess!==true||s.actualPassCases!==3)throw Error("Repair acceptance incomplete")' "$EVIDENCE/ci-summary.json" > "$EVIDENCE/repair-acceptance.log" 2>&1 || failure=1
           printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
           (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           exit "$failure"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ec-ci-002-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: ec-ci-002-r1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}
-          if-no-files-found: error
-          retention-days: 7
-  acceptance:
-    if: ${{ always() && github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/pw-run/ec-t002-c' }}
-    needs: reference
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.sha }}
-          path: harness
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '22.23.5'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: ec-ci-002-S*-*${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: evidence
-          merge-multiple: false
-      - name: Independently verify all six groups and 122 scenarios
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/full-acceptance"
-          rc=0
-          node harness/tools/ec-playwright/ci-full-acceptance.mjs harness/tools/ec-playwright/browser-test-manifest.json "$GITHUB_WORKSPACE/evidence" "$RUNNER_TEMP/full-acceptance" > "$RUNNER_TEMP/full-acceptance/full-acceptance.log" 2>&1 || rc=$?
-          (cd "$RUNNER_TEMP/full-acceptance" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-          exit "$rc"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: ec-ci-002-acceptance-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/full-acceptance
           if-no-files-found: error
           retention-days: 7

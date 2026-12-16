@@ -5,7 +5,7 @@ const [manifestPath,output,mode]=process.argv.slice(2);
 const m=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
 const get=n=>JSON.parse(fs.readFileSync(path.join(output,n),'utf8'));
 const r=get('browser-report.json'),inv=get('inventory-report.json');
-const expectedIds=mode.startsWith('--part=')?m.fullParts.find(p=>p.id===mode.slice(7))?.caseIds:mode==='--pilot'?m.pilotIds:mode.startsWith('--pilot=')?m.pilotParts.find(s=>s.id===mode.slice(8))?.caseIds:mode==='--system'?m.fontPolicy.systemCases:mode.startsWith('--shard=')?m.shards.find(s=>s.id===mode.slice(8))?.caseIds:null;
+const expectedIds=mode==='--repair'?["room-extra","stats-charts","stats"]:mode.startsWith('--part=')?m.fullParts.find(p=>p.id===mode.slice(7))?.caseIds:mode==='--pilot'?m.pilotIds:mode.startsWith('--pilot=')?m.pilotParts.find(s=>s.id===mode.slice(8))?.caseIds:mode==='--system'?m.fontPolicy.systemCases:mode.startsWith('--shard=')?m.shards.find(s=>s.id===mode.slice(8))?.caseIds:null;
 if(!expectedIds?.length)throw Error('Unknown or empty expected selection');
 const selected=m.cases.filter(c=>expectedIds.includes(c.id)),font=mode==='--system'?'system':'inter';
 if(r.sourceSha!==m.sourceSha||r.harnessSha!==process.env.GITHUB_SHA||String(r.runId)!==process.env.GITHUB_RUN_ID||String(r.attempt)!==process.env.GITHUB_RUN_ATTEMPT||r.fontMode!==font||r.retries!==0||r.expected!==selected.length||r.cases.length!==selected.length||inv.sourceSha!==m.sourceSha||inv.fontMode!==font||inv.files.length!==115||new Set(inv.files.map(f=>f.path)).size!==115||inv.files.some(f=>!f.ok||!m.files.some(x=>x.path===f.path&&x.gitBlob===f.gitBlob&&x.sha256===f.sha256)))throw Error('Manifest, source or run identity mismatch');

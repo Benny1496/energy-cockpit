@@ -24,6 +24,7 @@ export async function selectCases(source,output,args) {
   else if(args[0]==='--pilot')selection=full.pilotIds;
   else if(args[0].startsWith('--pilot='))selection=full.pilotParts.find(s=>s.id===args[0].slice(8))?.caseIds;
   else if(args[0].startsWith('--part='))selection=full.fullParts.find(p=>p.id===args[0].slice(7))?.caseIds;
+  else if(args[0]==='--repair')selection=["room-extra","stats-charts","stats"];
   else if(args[0]==='--all')selection=ids;
   else if(args[0].startsWith('--shard='))selection=full.shards.find(s=>s.id===args[0].slice(8))?.caseIds;
   else if(args.some(a=>a.startsWith('--')))throw Error('Unknown option');

@@ -64,14 +64,36 @@ export async function smoke(page,c){
       add('remount recent range only',after.log.length===1&&after.log[0].from===d&&after.log[0].rows>0&&after.log[0].rows<old.reduce((n,x)=>n+x.rows,0),after.log,d);
       add('cached annual totals preserved',Math.abs(before.year-after.year)<.001&&Math.abs(before.old-after.old)<.001&&before.days===after.days&&before.old>0,{before,after},'same totals within 0.001 kWh and days');
     }else if(c.id==='room-extra'){
-      add('advance and forecast rendered',v.text.includes('Abschlag')&&v.text.includes('Hochrechnung Monatsende'),v.text.slice(0,2500),'advance + forecast');
-      add('archive and stored entries rendered',v.text.includes('Monatsarchiv')&&v.text.includes('15,12')&&v.text.includes('16,80'),v.text.slice(-3000),'archive with stored costs');
+      const billing=v.text.toLocaleLowerCase('de-DE');
+      const archive=await host.evaluate(e=>{
+        const panels=[...e.shadowRoot.querySelectorAll('.panel')].filter(p=>p.querySelector(':scope > .lbl')?.textContent.toLocaleLowerCase('de-DE').includes('monatsarchiv'));
+        return {count:panels.length,text:panels[0]?.innerText||'',costs:[...(panels[0]?.querySelectorAll('tbody tr:not(.sub)')||[])].map(r=>({month:r.cells[0]?.innerText,cost:r.cells[5]?.innerText.trim()}))};
+      });
+      observations.archive=archive;
+      add('advance and forecast rendered',billing.includes('abschlag')&&billing.includes('hochrechnung monatsende'),v.text.slice(0,2500),'advance + forecast');
+      add('archive and stored entries rendered',archive.count===1&&archive.text.toLocaleLowerCase('de-DE').includes('monatsarchiv')&&['15,12','16,80'].every(cost=>archive.costs.some(r=>r.cost===cost)),archive,'archive with stored costs');
     }else{
       await host.locator('header .tab[data-t="year"]').click({timeout:t});eq('year tab selected',await count('header .tab[data-t="year"].on'),1);add('year table has data',await count('tr.sum')===1&&/\d/.test(await content('tr.sum')),await content('tr.sum'),'numeric year total');
     }
   }else if(kind==='stats'){
+    await ready('.money');const defaultCost=await visibleData('[data-t="cost"]');
+    observations.defaultFixture=await host.evaluate(e=>({feedCard:e._c._feedCard,feed:!!e.shadowRoot.querySelector('[data-t="feed"]'),selfc:!!e.shadowRoot.querySelector('[data-t="selfc"]')}));
+    if(!observations.defaultFixture.feed||observations.defaultFixture.selfc)throw Error('Unexpected default feed-card fixture');
+    // Explicitly exercise the existing optional display with the unchanged demo data.
+    // Classic-script cfg/mount bindings belong only to this isolated fixture.
+    observations.configuredFixture=await page.evaluate(id=>{
+      if(typeof cfg!=='object'||typeof mount!=='function')throw Error('Demo fixture bindings unavailable');
+      const before=document.querySelector('#host > energy-cockpit-stats-card');
+      const snapshot=JSON.parse(JSON.stringify(cfg));
+      cfg.feed_in_card='pv_self_consumption';
+      if(id==='stats')mount(cfg);else if(id==='stats-charts')mount();else throw Error('Unexpected stats smoke case');
+      const after=document.querySelector('#host > energy-cockpit-stats-card');
+      const changed=Object.keys(cfg).filter(k=>JSON.stringify(cfg[k])!==JSON.stringify(snapshot[k]));
+      if(before===after||after?._c?._feedCard!=='pv_self_consumption'||changed.length!==1||changed[0]!=='feed_in_card')throw Error('Unexpected fixture remount/configuration');
+      return {remounted:true,changed,feedCard:after._c._feedCard};
+    },c.id);
     await ready('.money');const cost=await visibleData('[data-t="cost"]');const self=await visibleData('[data-t="selfc"]');
-    add('cost renders numeric',/\d/.test(cost),cost,'numeric');add('self consumption renders numeric',/\d/.test(self),self,'numeric');
+    add('cost renders numeric',/\d/.test(defaultCost)&&/\d/.test(cost),{defaultCost,cost},'numeric');add('self consumption renders numeric',/\d/.test(self),self,'numeric');
     if(c.id==='stats-charts'){
       await host.locator('.dn-body svg').first().waitFor({state:'visible',timeout:t});add('donut rendered',await count('.dn-body svg')>0,await count('.dn-body svg'),'>0');
       await host.locator('.sc-bars').first().waitFor({state:'visible',timeout:t});add('source chart rendered',await count('.sc-bars > *')>0,await count('.sc-bars > *'),'>0 bars');
