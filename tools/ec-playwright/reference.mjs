@@ -78,17 +78,21 @@ try {
       if(!nav||!nav.ok()){row.status='RESOURCE_ERROR';throw new Error('Navigation failed');}
       row.browserClock=await page.evaluate(()=>({local:new Date().toString(),iso:new Date().toISOString(),zone:Intl.DateTimeFormat().resolvedOptions().timeZone,month:new Date().getMonth()+1}));
       phase='result';
-      const terminal=await Promise.race([page.waitForFunction(()=> {
+      const terminal=await Promise.race([page.waitForFunction((format)=> {
         const s=document.getElementById('res')?.textContent||'';
-        return s.split(/\r?\n/).some(l=>/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
-      },null,{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
+        return s.split(/\r?\n/).some(l=>format==='english-counted'?/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(l.trim()):/^(?:ALLE OK|FEHLER(?:\s.*)?|\d+\s+FEHLER)$/.test(l.trim()));
+      },c.resultFormat||'german',{timeout:c.timeoutMs,polling:100}).then(()=>({done:true})),fatal]);
       if(terminal.fatal){row.status=terminal.fatal;throw new Error('Browser event before completion');}
       const content=await page.locator('#res').textContent({timeout:5000});
       row.resultText=content||'';
       const lines=row.resultText.split(/\r?\n/).map(x=>x.trim());
-      const pass=lines.filter(x=>x==='ALLE OK').length, fail=lines.filter(x=>/^(?:FEHLER(?:\s|$)|\d+\s+FEHLER$)/.test(x)).length;
+      const english=c.resultFormat==='english-counted';
+      const pass=lines.filter(x=>english?/^ALL OK \(\d+\)$/.test(x):x==='ALLE OK').length, fail=lines.filter(x=>english?/^FAIL=\d+ \(\d+\)$/.test(x):/^(?:FEHLER(?:\s|$)|\d+\s+FEHLER$)/.test(x)).length;
       row.assertions={ok:lines.filter(x=>/^OK\s+/.test(x)).length,failed:lines.filter(x=>/^FAIL(?:\s|$)/.test(x)).length};
-      row.expectedAssertions=row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions;
+      row.expectedAssertions=c.monthAssertions?c.monthAssertions[row.browserClock.month-1]:(row.browserClock.month===1?c.januaryAssertions:c.expectedAssertions);
+      if(!Number.isInteger(row.expectedAssertions)||row.expectedAssertions<=0)throw new Error('Invalid expected assertion count');
+      const counted=english?lines.filter(x=>/^(?:ALL OK|FAIL=\d+) \(\d+\)$/.test(x)):[];
+      if(english&&(counted.length!==1||Number(counted[0].match(/\((\d+)\)$/)[1])!==row.assertions.ok)){row.status='INVALID_RESULT';throw new Error('English terminal count mismatch');}
       if(fail>0||row.assertions.failed>0)row.status='ASSERTION_FAILURE';
       else if(pass!==1||row.assertions.ok!==row.expectedAssertions)row.status='INVALID_RESULT';
       else row.status='PASS';
