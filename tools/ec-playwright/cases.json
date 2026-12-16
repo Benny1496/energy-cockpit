@@ -1,195 +1,20 @@
 {
   "schema": 1,
-  "sourceSha": "0245e4a4736a52281435481d05789157a5c26e9d",
+  "sourceShas": [
+    "2d73e60304b7858af78b1a7608103a4d1f35a11e"
+  ],
   "cases": [
     {
-      "path": "test/stats-startdate.html",
-      "id": "stats-startdate",
+      "id": "flow-3d",
+      "path": "test/flow-3d.html",
       "query": "test=1&still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
+      "timeoutMs": 120000,
+      "expectedAssertions": 78,
+      "januaryAssertions": 78,
       "viewport": {
-        "width": 1280,
+        "width": 2048,
         "height": 1000
-      },
-      "expectedAssertions": 6,
-      "januaryAssertions": 6
-    },
-    {
-      "path": "test/stats-jump.html",
-      "id": "stats-jump",
-      "query": "test=1&still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "75243e74bca795f571f97bf6ce38881efcb1050c98f09e4480c55803951dd416",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "expectedAssertions": 4,
-      "januaryAssertions": 4,
-      "resultFormat": "english-counted"
-    },
-    {
-      "path": "test/stats-start.html",
-      "id": "stats-start",
-      "query": "test=1&still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "bafc93bd5b2b263db70bcf605bed7875f31d9ea41e82d5170c988c06c79522dc",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "expectedAssertions": 10,
-      "januaryAssertions": 10
-    },
-    {
-      "id": "start-midmonth",
-      "config": {
-        "start_date": "2026-02-10"
-      },
-      "expected": {
-        "life": {
-          "pv": 60,
-          "exp": 12,
-          "chg": 0
-        },
-        "amo": "15",
-        "minStart": "2026-02-09T23:00:00.000Z"
-      },
-      "path": "test/stats-startdate.html",
-      "query": "still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "resultFormat": "a3-boundary",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4
-    },
-    {
-      "id": "start-month-format",
-      "config": {
-        "start_date": "2026-02"
-      },
-      "expected": {
-        "life": {
-          "pv": 150,
-          "exp": 30,
-          "chg": 0
-        },
-        "amo": "38",
-        "minStart": "2026-01-31T23:00:00.000Z"
-      },
-      "path": "test/stats-startdate.html",
-      "query": "still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "resultFormat": "a3-boundary",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4
-    },
-    {
-      "id": "start-future",
-      "config": {
-        "start_date": "2026-03-01"
-      },
-      "expected": {
-        "life": {
-          "pv": 0,
-          "exp": 0,
-          "chg": 0
-        },
-        "amo": "0",
-        "minStart": "2026-02-28T23:00:00.000Z"
-      },
-      "path": "test/stats-startdate.html",
-      "query": "still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "resultFormat": "a3-boundary",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4
-    },
-    {
-      "id": "start-lifetime-loss-before",
-      "config": {
-        "start_date": "2026-02-10",
-        "pv_lifetime": "sensor.life",
-        "battery_losses": true,
-        "battery_efficiency": 80,
-        "battery_charge_total": "sensor.chg",
-        "battery_discharge_total": "sensor.dis",
-        "earned_before_eur": 10,
-        "feed_in_history": [
-          {
-            "until": "2026-02-28",
-            "ct": 10
-          }
-        ]
-      },
-      "expected": {
-        "life": {
-          "pv": 120,
-          "exp": 12,
-          "chg": 30
-        },
-        "amo": "42",
-        "minStart": "2026-02-09T23:00:00.000Z"
-      },
-      "path": "test/stats-startdate.html",
-      "query": "still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "resultFormat": "a3-boundary",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4
-    },
-    {
-      "id": "start-jump-combined",
-      "config": {
-        "start_date": "2026-02-10",
-        "jump_limit_kw": 30
-      },
-      "jump": true,
-      "expected": {
-        "life": {
-          "pv": 760,
-          "exp": 12,
-          "chg": 0
-        },
-        "amo": "100",
-        "minStart": "2026-02-09T23:00:00.000Z"
-      },
-      "path": "test/stats-startdate.html",
-      "query": "still=1",
-      "timeoutMs": 90000,
-      "sourceSha256": "3ba919460127fad9135d9737088ae86a38715a492e6f80f7b5610c02913d4da3",
-      "viewport": {
-        "width": 1280,
-        "height": 1000
-      },
-      "resultFormat": "a3-boundary",
-      "fixedTime": "2026-02-15T12:00:00+01:00",
-      "expectedAssertions": 4,
-      "januaryAssertions": 4
+      }
     }
   ]
 }
