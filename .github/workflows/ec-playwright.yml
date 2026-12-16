@@ -116,7 +116,7 @@ jobs:
           cp "$RUNNER_TEMP/ec-font/package/package.json" "$EVIDENCE/font-package-metadata.json"
           sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
           printf '%s\n' "EC_INTER_FONT=$font" >> "$GITHUB_ENV"
-      - name: EC-T003-B1-P2 System versus Inter flow-3d (73 each, no retries)
+      - name: EC-T003-B1-P2-R1 System versus Inter flow-3d with CSS/text diagnostics (73 each, no retries)
         shell: bash
         run: |
           set -euo pipefail
@@ -164,6 +164,7 @@ jobs:
           else
             failure=1
           fi
+          node -e 'const fs=require("fs"),p=process.argv[1];for(const tag of ["a","b"]){const d=JSON.parse(fs.readFileSync(p+"/"+tag+"/flow-3d-layout.json"));for(const [w,t] of [[320,"normal"],[360,"gross"],[393,"sehr_gross"]]){const rows=d.samples.filter(s=>s.width===w&&s.textSize===t&&s.scheduledMs===450);if(!rows.length||rows.some(s=>!s.nodes.length||s.nodes.some(n=>!n.elements.length||n.elements.some(e=>!e.metrics||!Number.isFinite(e.metrics.contentWidth)||!Number.isFinite(e.metrics.textRect.width)||typeof e.metrics.css.letterSpacing!=="string"))))throw Error("Missing CSS/text diagnostics "+tag+" "+w+" "+t);}}console.log("CSS/text diagnostics complete for both fonts");' "$EVIDENCE" > "$EVIDENCE/css-diagnostics-completeness.log" 2>&1 || failure=1
           cmp "$EVIDENCE/a/dist-sha256.txt" "$EVIDENCE/b/dist-sha256.txt" || failure=1
           node -e 'const fs=require("fs"),p=process.argv[1];let n=0;for(const tag of ["a","b"]){const dir=p+"/"+tag,r=JSON.parse(fs.readFileSync(dir+"/browser-report.json")),c=r.cases[0],one=JSON.parse(fs.readFileSync(dir+"/flow-3d-report.json"));if(r.harnessSha!==process.env.GITHUB_SHA||r.runId!==process.env.GITHUB_RUN_ID||r.clock!=="real"||r.retries!==0||c.query!=="test=1&still=1"||c.viewport.width!==2048||c.viewport.height!==1000||JSON.stringify(c)!==JSON.stringify(one)||!c.assertions||c.assertions.ok+c.assertions.failed!==73)throw Error("Incomplete "+tag);n+=c.assertions.ok+c.assertions.failed;}if(n!==146)throw Error("Wrong count");console.log(n+"/146 original assertions accounted for");' "$EVIDENCE" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           printf '%s\t%s\n' source-and-evidence "$failure" > "$EVIDENCE/integrity-exit.tsv"
