@@ -1,32 +1,23 @@
-name: EC-B06 live smoke
+name: EC-B06 run-control acceptance
 on:
   push:
-    branches: [ec/b06-live-smoke-20261217]
-  workflow_dispatch:
+    branches: [ec/b06-live-control-20261217]
 permissions:
   contents: read
 jobs:
-  smoke:
+  control:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: Verify isolated checkout and write evidence
+      - name: Controlled failure on first attempt and bounded cancellation window
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$GITHUB_REF" = "refs/heads/ec/b06-live-smoke-20261217"
-          test "$(cat test/ec-b06-live-smoke.txt)" = "EC-B06 live acceptance"
-          mkdir -p "$RUNNER_TEMP/ec-b06-evidence"
-          printf '%s\n' "head=$GITHUB_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ref=$GITHUB_REF" "result=PASS" > "$RUNNER_TEMP/ec-b06-evidence/result.txt"
-          cd "$RUNNER_TEMP/ec-b06-evidence"
-          sha256sum result.txt > SHA256SUMS.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: ec-b06-live-smoke
-          path: ${{ runner.temp }}/ec-b06-evidence/
-          if-no-files-found: error
-          retention-days: 7
+          test "$GITHUB_REF" = "refs/heads/ec/b06-live-control-20261217"
+          if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+            echo "Intentional failure for rerun-failed acceptance"
+            exit 1
+          fi
+          echo "Controlled cancellation window (120 seconds maximum)"
+          sleep 120
+          echo "Control test finished"
