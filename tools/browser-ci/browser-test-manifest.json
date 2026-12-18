@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "nodeTests": 115,
+  "nodeTests": 155,
   "files": [
     {
       "path": "test/devices-nav.html"
@@ -115,6 +115,9 @@
     },
     {
       "path": "test/flow-homeicon.html"
+    },
+    {
+      "path": "test/flow-hybrid.html"
     },
     {
       "path": "test/flow-interval.html"
@@ -902,6 +905,34 @@
       "januaryAssertions": 14,
       "viewport": {
         "width": 2048,
+        "height": 1000
+      },
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-hybrid",
+      "path": "test/flow-hybrid.html",
+      "query": "test=1&still=1",
+      "timeoutMs": 90000,
+      "expectedAssertions": 390,
+      "januaryAssertions": 390,
+      "viewport": {
+        "width": 1800,
+        "height": 1100
+      },
+      "resultFormat": "german",
+      "fontMode": "inter"
+    },
+    {
+      "id": "flow-hybrid-phone",
+      "path": "test/flow-hybrid.html",
+      "query": "test=1&still=1&phone=1",
+      "timeoutMs": 45000,
+      "expectedAssertions": 28,
+      "januaryAssertions": 28,
+      "viewport": {
+        "width": 430,
         "height": 1000
       },
       "resultFormat": "german",
@@ -2214,10 +2245,12 @@
         "wizard",
         "wizard-devices",
         "wizard-stats",
-        "wizard-room"
+        "wizard-room",
+        "flow-hybrid",
+        "flow-hybrid-phone"
       ],
-      "nominalChecks": 505,
-      "scenarios": 44
+      "nominalChecks": 923,
+      "scenarios": 46
     },
     {
       "id": "S4",
@@ -2396,11 +2429,13 @@
         "room-kaskade-ohne",
         "v0452-wishes",
         "v0480-wishes",
-        "wizard"
+        "wizard",
+        "flow-hybrid",
+        "flow-hybrid-phone"
       ],
-      "nominalChecks": 97,
-      "timeoutMs": 780000,
-      "planningMs": 1180000
+      "nominalChecks": 515,
+      "timeoutMs": 915000,
+      "planningMs": 1395000
     },
     {
       "id": "S3-3",
@@ -2532,5 +2567,5 @@
     "package": "@fontsource-variable/inter@5.3.0",
     "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="
   },
-  "nominalChecks": 1993
+  "nominalChecks": 2411
 }

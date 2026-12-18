@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy-Cockpit – normale AC/DC-Hybridansicht</title>
+<style>html,body{margin:0;background:#05070d;color:#e8eefc;font:14px/1.4 system-ui,sans-serif}main{padding:10px}#host{margin:12px auto;width:1100px;max-width:100%}button,select{background:#16203a;color:inherit;padding:5px 9px;border:1px solid #444;border-radius:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere}#scenario{font-weight:600}</style></head>
+<body><main><div><span id="scenario">AC/DC-Hybrid (#145)</span> <select id="cases"></select> <button id="run">Prüfen</button></div><div id="host"></div><pre id="res">Warte auf Testdaten …</pre></main>
+<script src="_icons.js"></script><script src="../dist/energy-cockpit.js"></script><script src="_theme.js"></script>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search), phone=q.get('phone')==='1';
+const host=document.getElementById('host'), result=document.getElementById('res'), scenario=document.getElementById('scenario');
+const state=(v,u='W')=>({state:String(v),attributes:{unit_of_measurement:u,device_class:u==='W'?'power':'battery',state_class:'measurement'},last_updated:'2026-01-15T12:00:00Z'});
+let fixture, ids, running=false, count=0, failed=0, lines=[];
+const add=(name,got,want=true)=>{
+  const ok=JSON.stringify(got)===JSON.stringify(want);
+  count++;if(!ok)failed++;
+  lines.push((ok?'OK   ':'FAIL ')+name+' -> Ist '+JSON.stringify(got)+' | Soll '+JSON.stringify(want));
+};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const frames=async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
+const config=()=>({pv:{entity:ids.acPv,coupling:'ac',name:'AC-PV'},
+  pv2:{entity:ids.dcPvInput,coupling:'dc',name:'DC-PV'},
+  grid:{entity:ids.grid},battery:{power:ids.battery,soc:'sensor.ec_test_soc'},
+  inverter:{entity:ids.inverterAc,dc_entity:ids.inverterDc,mppt_entity:ids.mpptOutput},
+  compact:false,style:'flach',language:'de',watt_only:true,animations:false,fit_screen:false,
+  consumers:[{entity:'sensor.ec_test_device',name:'Verbraucher'}],
+  consumer_groups:[{name:'Gruppe',items:[{entity:'sensor.ec_test_item',name:'Gerät'}]}]});
+const statesFor=(c)=>{
+  const s={};
+  for(const [k,id] of Object.entries(ids))if(k!=='acHomeOptional'&&Object.hasOwn(c.inputW,k))s[id]=state(c.inputW[k]*(k==='inverterAc'||k==='inverterDc'?-1:1));
+  s['sensor.ec_test_soc']=state(61,'%');s['sensor.ec_test_device']=state(123);s['sensor.ec_test_item']=state(45);
+  return s;
+};
+const hass=(states,lang='de')=>({states,language:lang,locale:{language:lang,number_format:'language'},config:{currency:'EUR'},callApi:async()=>[],callWS:async()=>({})});
+const tile=(r,k)=>r.querySelector('[data-k="'+k+'"]');
+const line=(r,k)=>r.querySelector('g[data-l="'+k+'"]');
+const raw=(el)=>el?.dataset.valueW===''?null:Number(el?.dataset.valueW);
+function textW(el){
+  const n=el?.querySelector('.num')?.textContent.trim(), u=el?.querySelector('.unit')?.textContent.trim();
+  if(n==='—'&&!u)return null;
+  if(u!=='W'||!n||!/^(?:\d+|\d{1,3}(?:[.\u00a0\u202f ]\d{3})+)$/.test(n))return 'invalid:'+n+' '+u;
+  return Number(n.replace(/[.\s\u00a0\u202f]/g,''));
+}
+function lineW(el){
+  const s=el?.querySelector('.hy-line-label')?.textContent.trim()||'';
+  if(s==='—')return null;
+  if(!s)return 'hidden';
+  const m=s.match(/^(?:≈\s*)?([\d.\u00a0\u202f ]+)\s+W$/);
+  return m?Number(m[1].replace(/[.\s\u00a0\u202f]/g,'')):'invalid:'+s;
+}
+const approx=el=>!!el?.querySelector('.hy-approx:not([hidden])');
+const mode=r=>r.querySelector('[data-hybrid-mode]')?.dataset.hybridMode;
+async function mount(cfg,states,width=1100,lang='de'){
+  host.style.width=width+'px';
+  const c=document.createElement('energy-cockpit-flow-card');
+  c.setConfig(cfg);host.replaceChildren(c);c.hass=hass(states,lang);
+  await frames();
+  return c;
+}
+async function settle(c,condition){
+  const deadline=performance.now()+2400;
+  while(performance.now()<deadline){
+    await frames();
+    if(condition(c.shadowRoot))return;
+    await wait(25);
+  }
+  throw Error('DOM nicht bereit: '+(c.shadowRoot.querySelector('.wrap')?.outerHTML||'').slice(0,200));
+}
+async function reference(c,w){
+  scenario.textContent=c.id+' – '+c.description;
+  const card=await mount(config(),statesFor(c),w);
+  await settle(card,r=>mode(r)==='hybrid'&&tile(r,'home')?.dataset.valueW!==undefined&&line(r,'inverterAc')?.querySelector('.track')?.getAttribute('d'));
+  const r=card.shadowRoot,i=c.inputW,e=c.expectedW,k=c.id+' ';
+  add(k+'Hybridmodus',mode(r),'hybrid');
+  add(k+'vier Kacheln ohne Wechselrichterkachel',r.querySelectorAll('.hy-layout>.node').length,4);
+  add(k+'AC-PV sichtbar',textW(tile(r,'pv')),i.acPv);
+  add(k+'DC-PV sichtbar',textW(tile(r,'pv2')),i.dcPvInput);
+  add(k+'Netz sichtbar',textW(tile(r,'grid')),Math.abs(i.grid));
+  add(k+'Akku sichtbar',textW(tile(r,'battery')),Math.abs(i.battery));
+  add(k+'AC-Haus sichtbar',textW(tile(r,'home')),e.acHome);
+  add(k+'Haus als berechnet markiert',approx(tile(r,'home')));
+  add(k+'MPPT-Linie',lineW(line(r,'mppt')),i.mpptOutput);
+  add(k+'Akku-Linie',lineW(line(r,'battery')),Math.abs(i.battery));
+  add(k+'WR AC-Linie',lineW(line(r,'inverterAc')),Math.abs(i.inverterAc));
+  add(k+'WR DC-Linie',lineW(line(r,'inverterDc')),Math.abs(i.inverterDc));
+  add(k+'Netz-Linie',lineW(line(r,'grid')),Math.abs(i.grid));
+  add(k+'WR AC Richtung',line(r,'inverterAc').dataset.direction,i.inverterAc===0?'idle':i.inverterAc<0?'inverter-to-ac':'ac-to-inverter');
+  add(k+'WR DC Richtung',line(r,'inverterDc').dataset.direction,i.inverterDc===0?'idle':i.inverterDc<0?'dc-to-inverter':'inverter-to-dc');
+  add(k+'Netz Richtung',line(r,'grid').dataset.direction,i.grid===0?'idle':i.grid>0?'grid-to-ac':'ac-to-grid');
+  add(k+'Akku Richtung',line(r,'battery').dataset.direction,i.battery===0?'idle':i.battery>0?'dc-to-battery':'battery-to-dc');
+  add(k+'tatsächlicher Richtungspfeil (oder 0 W ohne Pfeil)',!!line(r,'inverterAc').querySelector('.hy-arrow').getAttribute('d'),i.inverterAc!==0);
+  add(k+'keine unbelegten Quellanteile',r.querySelectorAll('.seg,.mix,[data-p="aut"],[data-p="self"]').length,0);
+  add(k+'alle Anschlusslinien besitzen Pfade',Array.from(r.querySelectorAll('g[data-l] .track')).every(p=>!!p.getAttribute('d')));
+  add(k+'DC-Messgrenze',tile(r,'pv2').dataset.point,'pv-input');
+  return card;
+}
+function noOverlap(a,b){return a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1;}
+function geometry(card,w){
+  const r=card.shadowRoot, n=Array.from(r.querySelectorAll('.hy-layout>.node')),h=tile(r,'home'),box=el=>el.getBoundingClientRect(),R=box(r.querySelector('.hy-stage'));
+  const P=box(tile(r,'pv')),D=box(tile(r,'pv2')),G=box(tile(r,'grid')),B=box(tile(r,'battery')),H=box(h);
+  const labels=Array.from(r.querySelectorAll('.hy-line-label')).filter(el=>el.textContent.trim()).map(box);
+  const key=w+'px ';
+  add(key+'tatsächliche Kartenbreite ±1px',Math.abs(box(card).width-w)<=1);
+  add(key+'AC-PV oberhalb DC-PV, Netz oberhalb Akku',P.bottom<=D.top+1&&G.bottom<=B.top+1&&P.right<G.left&&D.right<B.left);
+  add(key+'Haus richtig angeordnet',w<760?H.bottom<=Math.min(P.top,G.top)+1:H.left>=P.right-1&&H.right<=G.left+1);
+  add(key+'keine überlappenden Kacheln',n.every((el,i)=>n.slice(i+1).every(other=>noOverlap(box(el),box(other)))&&noOverlap(box(el),H)));
+  add(key+'Linienwerte nicht über den Kacheln/Haus',labels.every(l=>[...n,h].every(el=>noOverlap(l,box(el)))&&l.left>=R.left-1&&l.right<=R.right+1));
+  add(key+'keine überlappenden Linienwerte',labels.every((l,i)=>labels.slice(i+1).every(x=>noOverlap(l,x))));
+  add(key+'sichtbare Hauptwerte innerhalb ihrer Kacheln',[...n,h].every(el=>Array.from(el.querySelectorAll('.val .num,.val .unit')).filter(x=>x.textContent.trim()).every(x=>box(x).left>=box(el).left-1&&box(x).right<=box(el).right+1)));
+}
+async function extras(c){
+  let cfg=config(),s=statesFor(c),card,r;
+  const open=async()=>{card=await mount(cfg,s);await settle(card,x=>mode(x)==='hybrid'&&tile(x,'home')?.dataset.valueW!==undefined);r=card.shadowRoot;};
+  delete cfg.pv2.entity;await open();
+  add('nur MPPT: Kachelwert',textW(tile(r,'pv2')),c.inputW.mpptOutput);
+  add('nur MPPT: Messgrenze',tile(r,'pv2').dataset.point,'mppt-output');
+  add('nur MPPT: richtige klickbare Entität',tile(r,'pv2').dataset.hyE,ids.mpptOutput);
+  let event=null;card.addEventListener('hass-more-info',e=>event=e.detail.entityId);tile(r,'pv2').click();
+  add('nur MPPT: Klick öffnet Ausgang',event,ids.mpptOutput);
+  cfg=config();delete cfg.inverter.mppt_entity;await open();
+  add('nur Eingang: Kachelwert',textW(tile(r,'pv2')),c.inputW.dcPvInput);
+  add('nur Eingang: kein Ausgangswert',lineW(line(r,'mppt')),'hidden');
+  add('nur Eingang: kein aktiver Ausgangspfeil',line(r,'mppt').querySelector('.hy-arrow').getAttribute('d'),'');
+  cfg=config();s=statesFor(c);s[ids.dcPvInput]=state(0);await open();
+  add('gemessene 0 bleibt 0',textW(tile(r,'pv2')),0);
+  add('0 bleibt Eingangs-Messpunkt',tile(r,'pv2').dataset.point,'pv-input');
+  s[ids.dcPvInput]=state('unavailable');s[ids.mpptOutput]=state('unknown');await open();
+  add('fehlende DC-PV bleibt unbekannt',textW(tile(r,'pv2')),null);
+  add('fehlende MPPT-Linie bleibt unbekannt',lineW(line(r,'mppt')),null);
+  add('fehlende MPPT-Linie ohne Pfeil',line(r,'mppt').querySelector('.hy-arrow').getAttribute('d'),'');
+  s=statesFor(c);cfg.inverter.calculated=['pv2','ac','dc'];await open();
+  add('gemessener Ausgang vor berechnetem Eingang',textW(tile(r,'pv2')),c.inputW.mpptOutput);
+  add('berechnete WR-AC-Linie ≈',line(r,'inverterAc').querySelector('.hy-line-label').textContent.startsWith('≈'));
+  add('berechnete zeitlich ungeprüfte Linie ohne Animation',line(r,'inverterAc').classList.contains('on'),false);
+  add('berechnete Leistung bleibt mit Richtungspfeil',!!line(r,'inverterAc').querySelector('.hy-arrow').getAttribute('d'),c.inputW.inverterAc!==0);
+  cfg=config();cfg.home={entity:ids.acHomeOptional};s=statesFor(c);s[ids.acHomeOptional]=state(0);await open();
+  add('unabhängiger Hauswert 0',textW(tile(r,'home')),0);
+  add('gemessener Hauswert nicht ≈',approx(tile(r,'home')),false);
+  cfg=config();s=statesFor(c);s[ids.inverterAc]=state('unknown');await open();
+  add('fehlende WR-AC-Leistung: Haus nicht falsch berechnet',textW(tile(r,'home')),null);
+  add('unabhängiger Verbraucher bleibt sichtbar',textW(r.querySelector('[data-hy-c="0"]')),123);
+  add('unabhängige Gruppensumme bleibt sichtbar',textW(r.querySelector('[data-hy-g="0"]')),45);
+  cfg=config();[cfg.pv,cfg.pv2]=[cfg.pv2,cfg.pv];s=statesFor(c);await open();
+  add('umgekehrte Rollen: AC oben',tile(r,'pv2').dataset.slot,'pv-top');
+  add('umgekehrte Rollen: DC unten',tile(r,'pv').dataset.slot,'pv-bottom');
+  cfg=config();cfg.grid={power_import:'sensor.ec_test_import',power_export:'sensor.ec_test_export'};
+  s=statesFor(c);s['sensor.ec_test_import']=state(500);s['sensor.ec_test_export']=state(200);await open();
+  add('Split-Netz 300 W',raw(tile(r,'grid')),300);
+  add('Split-Netz ist berechnet',approx(tile(r,'grid')));
+  add('kein einzelner Sensor als Split-Netto-Entität',tile(r,'grid').dataset.hyE||'', '');
+  cfg=config();cfg.pv.name='<img src=x onerror=alert(1)>';s=statesFor(c);await open();
+  add('Konfigurationsname maskiert',tile(r,'pv').querySelector('.lbl').textContent,cfg.pv.name);
+  add('keine injizierte Markup-Struktur',tile(r,'pv').querySelectorAll('img').length,0);
+  cfg=config();cfg.style='3d';card=await mount(cfg,s);add('3D Hybrid ausdrücklich nicht unterstützt',mode(card.shadowRoot),'unsupported');
+  cfg=config();cfg.compact=true;card=await mount(cfg,s);add('Kurzansicht Hybrid ausdrücklich nicht unterstützt',mode(card.shadowRoot),'unsupported');
+  cfg=config();cfg.inverter.grid='inverter';card=await mount(cfg,s);add('grid: inverter nicht als home verrechnet',mode(card.shadowRoot),'unsupported');
+  cfg=config();cfg.inverter={};card=await mount(cfg,s);add('fehlerhafter Block kein AC-Fallback',mode(card.shadowRoot),'invalid');
+  cfg=config();cfg.compact='auto';card=await mount(cfg,s,393);
+  await settle(card,x=>mode(x)==='unsupported');add('compact:auto unter 600',mode(card.shadowRoot),'unsupported');
+  host.style.width='1100px';await settle(card,x=>mode(x)==='hybrid'&&tile(x,'home')?.dataset.valueW!==undefined);
+  add('compact:auto Rückkehr zur normalen Ansicht',mode(card.shadowRoot),'hybrid');
+  const normal={pv:{entity:ids.acPv},grid:{entity:ids.grid},battery:{power:ids.inverterAc,invert:true},compact:false,style:'flach',watt_only:true,fit_screen:false,animations:false};
+  card.setConfig(normal);await frames();
+  add('Hybrid -> Standard ohne hybrides DOM',!!card.shadowRoot.querySelector('.hy'),false);
+  add('Standard nutzt Original-PV-Kachel',!!card.shadowRoot.querySelector('[data-k="pv"]'));
+  card.setConfig(config());await settle(card,x=>mode(x)==='hybrid'&&tile(x,'home')?.dataset.valueW!==undefined);
+  add('Standard -> Hybrid',textW(tile(card.shadowRoot,'home')),c.expectedW.acHome);
+  await wait(1100);const other=fixture.cases.find(x=>x.id==='L06');card.hass=hass(statesFor(other));
+  await settle(card,x=>raw(tile(x,'home'))===other.expectedW.acHome&&line(x,'inverterAc')?.dataset.direction==='ac-to-inverter');
+  add('Live-Wechsel AC-Richtung',line(card.shadowRoot,'inverterAc').dataset.direction,'ac-to-inverter');
+  add('Live-Wechsel Hauswert',textW(tile(card.shadowRoot,'home')),other.expectedW.acHome);
+  card.setConfig({...config(),language:'en'});card.hass=hass(statesFor(other),'en');
+  await settle(card,x=>x.querySelector('.hy-ac-label')?.textContent==='AC distribution');
+  add('Sprachwechsel echte Hybridbeschriftung',card.shadowRoot.querySelector('.hy-ac-label').textContent,'AC distribution');
+}
+async function run(){
+  if(running)return;running=true;count=0;failed=0;lines=[];
+  try {
+    await document.fonts.ready;
+    const c=fixture.cases.find(x=>x.id==='L04');
+    if(phone){geometry(await reference(c,393),393);}
+    else {
+      for(const row of fixture.cases)await reference(row,1100);
+      await extras(c);
+      for(const w of [1592,1100,600,393,304]){
+        const card=await mount(config(),statesFor(c),w);await settle(card,r=>line(r,'inverterAc')?.querySelector('.track')?.getAttribute('d'));geometry(card,w);
+      }
+      await mount(config(),statesFor(c),1100);await frames();
+    }
+    result.textContent=lines.join('\n')+'\n'+(failed?'FEHLER '+failed:'ALLE OK');
+  }catch(e){result.textContent=lines.join('\n')+'\nFAIL Prüfaufbau -> '+String(e)+'\nFEHLER '+(failed+1);}
+  finally{running=false;}
+}
+(async()=>{
+  // Originale, bereits getestete Fixture lesen; keine Sollbilanz im UI-Test nachrechnen.
+  const response=await fetch('flow-victron.html');if(!response.ok)throw Error('Referenzdatei fehlt');
+  const source=await response.text();
+  fixture=JSON.parse(source.match(/^const fixture = (\{[\s\S]*?\n\});$/m)[1]);
+  if(fixture.cases.length!==15)throw Error('15 Referenzfälle erwartet');
+  ids=fixture.syntheticEntityIds;
+  const select=document.getElementById('cases');
+  for(const c of fixture.cases){const o=document.createElement('option');o.value=c.id;o.textContent=c.id+' – '+c.description;select.append(o);}
+  select.value='L04';select.addEventListener('change',()=>{if(!running){const c=fixture.cases.find(x=>x.id===select.value);scenario.textContent=c.description;mount(config(),statesFor(c),phone?393:1100);}});
+  document.getElementById('run').addEventListener('click',run);
+  if(q.get('test')==='1')await run();
+  else{scenario.textContent='L04 – normale AC/DC-Hybridansicht';await mount(config(),statesFor(fixture.cases.find(x=>x.id==='L04')),phone?393:1100);result.textContent='Bereit. Test per Prüfen oder ?test=1. Seite über HTTP öffnen.';}
+})().catch(e=>{result.textContent='FAIL Prüfaufbau -> '+String(e)+'\nFEHLER 1';});
+</script></body></html>

@@ -582,6 +582,28 @@ class EnergyCockpitFlowCard extends HTMLElement {
   static getConfigElement() { return document.createElement('energy-cockpit-flow-card-editor'); }
   setConfig(config) {
     WD.applyTheme(this, config, this._hass);
+    // Hybridmodus vor der Normalisierung der alten AC-Konfiguration erkennen.
+    const hybrid = !!config && Object.prototype.hasOwnProperty.call(config, 'inverter');
+    if (hybrid || this._hybrid) {
+      if (this._raf) { cancelAnimationFrame(this._raf); this._raf = null; }
+      clearTimeout(this._fitT); clearTimeout(this._bFit);
+      this._tw = {}; this._links = []; this._mode = null; this._cmp = false;
+      this._scale = null; this._forceFit = true; this._hyMode = null;
+    }
+    this._hybrid = hybrid;
+    if (hybrid) {
+      this._c = JSON.parse(JSON.stringify(config));
+      this._s3d = false;
+      this._dec = WD.decOf(this._c);
+      const pf = WD.palFor(this._c.colors);
+      this._pal = pf.pal; this._palSet = pf.set;
+      const ui = parseFloat(String(this._c.update_interval ?? '').replace(',', '.'));
+      this._upMs = !isNaN(ui) && ui > 0 ? Math.min(60, Math.max(1, ui)) * 1000 : null;
+      if (this._hass) setLocale(this._hass, this._c);
+      this._build();
+      if (this._hass) this._applyHass(this._hass);
+      return;
+    }
     const gridSet = (g) => !!(g && (g.entity || g.power_import || g.power_export));
     if (!config || ((!config.pv || !config.pv.entity) && !gridSet(config.grid))) {
       // Noch nicht eingerichtet: Hinweisfläche statt Fehlermeldung, der Assistent im Editor hilft weiter
@@ -679,7 +701,21 @@ class EnergyCockpitFlowCard extends HTMLElement {
     this._hLast = Date.now();
     WD.applyTheme(this, null, h);
     setLocale(h, this._c);
+    if (this._hybrid) {
+      this._hass = h;
+      const conf = this._c;
+      const ready = WD.ensureLang && WD.ensureLang(WD.state.lang);
+      this._update();
+      if (ready && typeof ready.then === 'function') ready.then((fresh) => {
+        if (fresh && this._hybrid && this._c === conf && this._hass === h) {
+          setLocale(h, conf);
+          this._build();
+        }
+      });
+      return;
+    }
     const run = () => {
+      if (this._hybrid) return;
       // Sprache aus Home Assistant erst jetzt bekannt: statische Texte neu aufbauen
       if (this._c && this._bl !== WD.state.lang) this._build();
       this._hass = h;
@@ -1109,7 +1145,7 @@ class EnergyCockpitFlowCard extends HTMLElement {
     if (!this._kaSub) this._kaSub = () => this._kaRender();
     KA.subs.add(this._kaSub);
     this._kaRender();
-    this._clockT = setInterval(() => { this._clock(); this._wasteChip(); this._sky(); }, 15000);
+    this._clockT = setInterval(() => { this._clock(); if (!this._hybrid) { this._wasteChip(); this._sky(); } }, 15000);
     this._clock();
     this._schedLayout();
     // Nicht sichtbar (weggescrollt, anderer Tab, Bildschirm aus): Animationen anhalten, das spart auf Wandtablets Rechenleistung und Akku
@@ -1174,8 +1210,8 @@ class EnergyCockpitFlowCard extends HTMLElement {
     try { return fn(); } finally { Object.assign(PAL, keep); }
   }
   // Nach dem Neuaufbau (z. B. Wechsel in die Kurzansicht) das Himmelsband gleich wieder füllen, sonst bleibt es bis zum nächsten Takt leer
-  _build() { const r = this._withPal(() => this._build0()); if (this._hass && this._c && this._c.weather) this._sky(); return r; }
-  _update() { return this._withPal(() => { this._update0(); this._xtUpdate(); const w = this._$('.wdlg'); if (w && w.open) this._whyRender(); }); }
+  _build() { if (this._hybrid) return WD.flowHybridUI.update(this, CSS, true); const r = this._withPal(() => this._build0()); if (this._hass && this._c && this._c.weather) this._sky(); return r; }
+  _update() { if (this._hybrid) return WD.flowHybridUI.update(this, CSS); return this._withPal(() => { this._update0(); this._xtUpdate(); const w = this._$('.wdlg'); if (w && w.open) this._whyRender(); }); }
   _build0() {
     this._xtC = [];
     const c = this._c;
@@ -1409,8 +1445,9 @@ class EnergyCockpitFlowCard extends HTMLElement {
     // Nur einmal registrieren: _build läuft bei jeder Konfigurationsänderung erneut
     if (!this._clk) {
       this._clk = true;
-      this.shadowRoot.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.why')) { e.preventDefault(); const b = e.target.closest('.why'); this._whyOpen(b.dataset.w, +b.dataset.i || 0); } });
+      this.shadowRoot.addEventListener('keydown', (e) => { if (this._hybrid) return; if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.why')) { e.preventDefault(); const b = e.target.closest('.why'); this._whyOpen(b.dataset.w, +b.dataset.i || 0); } });
       this.shadowRoot.addEventListener('click', (e) => {
+        if (this._hybrid) return;
         const dlg = this._$('.gdlg');
         if (dlg && dlg.open && (e.target === dlg || e.target.closest('.d-x'))) { dlg.close(); return; }
         const wy = e.target.closest('.why');
@@ -1558,6 +1595,7 @@ class EnergyCockpitFlowCard extends HTMLElement {
     });
   }
   _layout() {
+    if (this._hybrid) return WD.flowHybridUI.layout(this);
     // 3D: Die Linien enden am Ring um das Haus, nicht an der ganzen Hub-Fläche mit der Zahl
     const wrap = this._$('.wrap'), st = this._$('.stage'), hub = this._$(this._s3d ? '.hub .o3d' : '.hub');
     if (!st || !hub) return;
