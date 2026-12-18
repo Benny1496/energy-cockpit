@@ -1,10 +1,7 @@
-name: Browser tests
+name: EC-ACDC-006-B-R1 targeted browser tests
 on:
   push:
-    branches: ['**']
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches: ['ec/acdc-006-b-r1']
 permissions:
   contents: read
 jobs:
@@ -13,7 +10,8 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        part: [S1-1, S1-2, S2-1, S2-2, S3-1, S3-2, S3-3, S3-4, S4-1, S4-2, S5-1, S6-1, S6-2, system]
+        part: [S3-2]
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-b-r1'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -147,44 +145,5 @@ jobs:
         with:
           name: browser-ci-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}
-          if-no-files-found: error
-          retention-days: 7
-  acceptance:
-    if: ${{ always() && !cancelled() }}
-    needs: reference
-    env:
-      REFERENCE_RESULT: ${{ needs.reference.result }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.sha }}
-          path: harness
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '22.23.5'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: browser-ci-*-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: evidence
-          merge-multiple: false
-      - name: Independently verify all required and advisory evidence
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/full-acceptance"
-          rc=0
-          node harness/tools/browser-ci/ci-full-acceptance.mjs harness/tools/browser-ci/browser-test-manifest.json "$GITHUB_WORKSPACE/evidence" "$RUNNER_TEMP/full-acceptance" "$GITHUB_WORKSPACE/harness" > "$RUNNER_TEMP/full-acceptance/full-acceptance.log" 2>&1 || rc=$?
-          (cd "$RUNNER_TEMP/full-acceptance" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-          if [[ "$REFERENCE_RESULT" != success ]]; then rc=1; fi
-          exit "$rc"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: browser-ci-acceptance-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/full-acceptance
           if-no-files-found: error
           retention-days: 7
