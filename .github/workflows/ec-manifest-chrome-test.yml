@@ -1,0 +1,94 @@
+name: EC manifest installed Chrome test
+on:
+  push:
+    branches: [ec/manifest-chrome-001-a]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-chrome-dry-run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Establish evidence and run maintenance unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/ec-manifest-chrome"
+          mkdir -p "$evidence"
+          printf 'EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
+          printf '%s\n' "source_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$evidence/identity.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          sha256sum tools/browser-ci/browser-test-manifest.json > "$evidence/manifest-before.sha256"
+          node --test tools/browser-ci/update-manifest.test.mjs > "$evidence/unit-tests.log" 2>&1
+          npm ci --prefix tools/browser-ci --include=dev --ignore-scripts --no-audit --no-fund > "$evidence/npm-ci.log" 2>&1
+      - name: Test CI rejection and simulate local Chrome dry-run
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          test -n "$chrome"
+          test -x "$chrome"
+          "$chrome" --version > "$EVIDENCE/installed-browser.txt"
+          # The production CI guard must still reject any browser override, even dry-run.
+          rc=0
+          CHROME="$chrome" node tools/browser-ci/update-manifest.mjs stats-gridcharge --dry-run > "$EVIDENCE/ci-rejection.log" 2>&1 || rc=$?
+          test "$rc" = 1
+          grep -F 'CHROME override is manual only' "$EVIDENCE/ci-rejection.log"
+          # Only this child process simulates a local developer invocation, strictly dry-run.
+          # No installed Playwright Chromium is downloaded by this test job.
+          env -u GITHUB_ACTIONS CHROME="$chrome" node tools/browser-ci/update-manifest.mjs stats-gridcharge --dry-run > "$EVIDENCE/installed-chrome.log" 2>&1
+          maintenance="$(sed -n 's/^Maintenance evidence: //p' "$EVIDENCE/installed-chrome.log")"
+          test -d "$maintenance"
+          cp -a "$maintenance" "$EVIDENCE/maintenance"
+          node --input-type=module - "$EVIDENCE/maintenance" <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {join} from 'node:path';
+          const d=process.argv[2],read=p=>JSON.parse(fs.readFileSync(join(d,p),'utf8'));
+          const report=read('browser-report.json'),changes=read('changes.json'),row=read('stats-gridcharge-report.json');
+          assert.equal(report.sourceSha,process.env.GITHUB_SHA);
+          assert.equal(report.runId,process.env.GITHUB_RUN_ID);
+          assert.equal(report.attempt,process.env.GITHUB_RUN_ATTEMPT);
+          assert.equal(report.fontMode,'inter');
+          assert.equal(report.success,true);
+          assert.equal(report.expected,1);
+          assert.equal(row.status,'PASS');
+          assert.equal(row.assertions.ok,6);
+          assert.deepEqual(changes.selection,['stats-gridcharge']);
+          assert.deepEqual(changes.changes,[]);
+          assert.equal(changes.browserSource,'installed-chrome');
+          assert.equal(changes.browserVersion,report.browser);
+          assert.ok(report.browser);
+          assert.equal(changes.nominalBefore,1899);
+          assert.equal(changes.nominalAfter,1899);
+          assert.deepEqual(read('proposed-manifest.json'),JSON.parse(fs.readFileSync('tools/browser-ci/browser-test-manifest.json','utf8')));
+          console.log(JSON.stringify({assertions:row.assertions.ok,browser:report.browser,source:changes.browserSource,unchanged:true}));
+          NODE
+      - name: Verify unchanged source and hash evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/ec-manifest-chrome"
+          test -d "$evidence"
+          git status --porcelain > "$evidence/source-status.txt"
+          git diff --binary HEAD > "$evidence/source-diff.patch"
+          test ! -s "$evidence/source-status.txt"
+          test ! -s "$evidence/source-diff.patch"
+          sha256sum -c "$evidence/manifest-before.sha256" > "$evidence/manifest-after.log"
+          (cd "$evidence" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-manifest-chrome-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ec-manifest-chrome
+          if-no-files-found: error
+          retention-days: 7
