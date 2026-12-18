@@ -2117,11 +2117,10 @@
         "flow-sth",
         "flow-temp",
         "flow-via",
-        "flow-victron",
         "flow-why-pvbat"
       ],
-      "nominalChecks": 572,
-      "scenarios": 28
+      "nominalChecks": 482,
+      "scenarios": 27
     },
     {
       "id": "S2",
@@ -2174,6 +2173,7 @@
         "flow-sky",
         "flow-trend",
         "flow-update",
+        "flow-victron",
         "flow",
         "i18n-lang",
         "prices",
@@ -2199,8 +2199,8 @@
         "wizard-stats",
         "wizard-room"
       ],
-      "nominalChecks": 409,
-      "scenarios": 42
+      "nominalChecks": 499,
+      "scenarios": 43
     },
     {
       "id": "S4",
@@ -2278,10 +2278,9 @@
         "flow-shared",
         "flow-sth-3d",
         "flow-temp",
-        "flow-victron",
         "flow-why-pvbat"
       ],
-      "nominalChecks": 324,
+      "nominalChecks": 234,
       "timeoutMs": 840000,
       "planningMs": 1400000
     },
@@ -2356,15 +2355,16 @@
         "flow-compact-forecast",
         "flow-interval",
         "flow-update",
+        "flow-victron",
         "room-kaskade",
         "room-verify",
         "v0470-big",
         "wizard-help",
         "wizard-devices"
       ],
-      "nominalChecks": 104,
-      "timeoutMs": 780000,
-      "planningMs": 1220000
+      "nominalChecks": 194,
+      "timeoutMs": 840000,
+      "planningMs": 1320000
     },
     {
       "id": "S3-2",
