@@ -1,0 +1,80 @@
+name: EC ACDC 004 E R1 native fixed-time layout comparison
+on:
+  push:
+    branches: ['ec/acdc-004-e-r1']
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'Benny1496/energy-cockpit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE_SHA: '4db2116d104c9e719bfab6a6a0dd9997ff4ec7b9'
+    steps:
+      - name: Initialize evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-acdc-004-e-r1"
+          echo "EVIDENCE=$RUNNER_TEMP/ec-acdc-004-e-r1" >> "$GITHUB_ENV"
+          printf '%s\n' "repository=$GITHUB_REPOSITORY" "head=$GITHUB_SHA" "base=$BASE_SHA" "ref=$GITHUB_REF" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/ec-acdc-004-e-r1/manifest.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify unchanged original product and isolated change scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/ec/acdc-004-e-r1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test -z "$(git status --porcelain)"
+          git diff --name-status "$BASE_SHA" HEAD > "$EVIDENCE/changed-files.txt"
+          printf '%s\n' $'M\t.github/workflows/browser-ci.yml' $'A\t.github/workflows/ec-acdc-004-e-r1.yml' $'A\ttest/acdc/native-layout.browser.mjs' $'A\ttest/acdc/native-layout.html' | diff -u - "$EVIDENCE/changed-files.txt"
+          git show "$BASE_SHA:.github/workflows/browser-ci.yml" | sed "s/branches: \['\*\*'\]/branches: ['**', '!ec\/acdc-004-e-r1']/" | diff -u - .github/workflows/browser-ci.yml
+          printf '%s\n' '46c68a662a65be5bc278c3e238849e889d4e26e7ef93beff686a5fb4128a4f86  src/flow-card.js' 'fcce6f76b1e985d8cdf9c688424197a2e994ce36ca6a5a7ffe922517f7ce1ba4  src/flow-3d.js' 'b5d62d697c26602b605363d8e4538e90659812063ad95bc61f1af9df35bd1074  src/common.js' 'dd8f73e754428304f2a404a8881fcf17115b56cb05dd5e1cdd92d1033569d5a6  test/_icons.js' '170d2c61615e23646be189a2ed75250ec8abed7e1f11da51e98e1458ea6d42a4  test/_theme.js' | sha256sum -c - | tee "$EVIDENCE/original-source.log"
+          git diff --exit-code "$BASE_SHA" HEAD -- src/ dist/ test/_icons.js test/_theme.js
+          git show "$BASE_SHA:dist/energy-cockpit.js" | sha256sum > "$EVIDENCE/original-dist-sha256.txt"
+          sha256sum dist/energy-cockpit.js src/flow-card.js src/flow-3d.js src/common.js test/_icons.js test/_theme.js .github/workflows/browser-ci.yml .github/workflows/ec-acdc-004-e-r1.yml test/acdc/native-layout.browser.mjs test/acdc/native-layout.html > "$EVIDENCE/input-sha256.txt"
+          node --check test/acdc/native-layout.browser.mjs
+      - name: Install pinned browser test dependencies
+        working-directory: tools/browser-ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund 2>&1 | tee "$EVIDENCE/npm-ci.log"
+          sha256sum node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 > "$EVIDENCE/font-sha256.txt"
+      - name: Compare original native card with zero-power additional tile
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH" && test -x "$CHROME_PATH"
+          export CHROME_PATH
+          printf '%s\n' "$CHROME_PATH" > "$EVIDENCE/chrome-path.txt"
+          "$CHROME_PATH" --version | tee "$EVIDENCE/chrome-version.txt"
+          node test/acdc/native-layout.browser.mjs "$EVIDENCE" 2>&1 | tee "$EVIDENCE/native-browser.log"
+          node -e 'const s=require(process.argv[1]);if(s.cases!==16||s.failed!==0||s.rows.length!==16||s.screenshots.length!==8||s.rows.some(r=>r.assertions!==47)||s.assertions!==752)throw Error("Incomplete native result");console.log("16 native comparisons / 752 assertions / 8 PNGs")' "$EVIDENCE/native-layout-summary.json"
+      - name: Verify checkout integrity and hash evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain > "$EVIDENCE/source-status.txt"
+          test ! -s "$EVIDENCE/source-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum -c "$EVIDENCE/input-sha256.txt" > "$EVIDENCE/postflight.log"
+          (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-acdc-004-e-r1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7
