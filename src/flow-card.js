@@ -1182,6 +1182,8 @@ class EnergyCockpitFlowCard extends HTMLElement {
   _observe() {
     if (!this._ro || !this.shadowRoot) return;
     this._ro.disconnect();
+    // Die Hybrid-Hinweisansicht hat keine stage/node/hub-Elemente. Auch dort die Kartenbreite beobachten.
+    if (this._hybrid) this._ro.observe(this);
     this.shadowRoot.querySelectorAll('.stage,.node,.hub,.cons,.grp,.banner,.sky').forEach((el) => this._ro.observe(el));
   }
   _$(s) { return this.shadowRoot.querySelector(s); }
