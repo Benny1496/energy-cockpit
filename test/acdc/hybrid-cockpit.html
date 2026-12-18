@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EC-ACDC-004-C – 3D-Grafikprototyp</title>
+<style>
+@font-face{font-family:Inter;src:url('/inter.woff2') format('woff2');font-weight:100 900;font-display:block}
+*{box-sizing:border-box}body{margin:0;background:#101726;color:#e5edf9;font:14px system-ui,sans-serif}
+body.inter{font-family:Inter,system-ui,sans-serif}
+h1{font-size:clamp(12px,2.4vw,16px);margin:12px 10px 6px}
+#stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(54px,.65fr) minmax(0,1fr);grid-template-rows:150px 150px;grid-template-areas:"ac house grid" "dc house battery";gap:8px;padding:8px;isolation:isolate}
+.tile{min-width:0;align-self:stretch;border:1px solid var(--accent);border-radius:12px;background:#1a2331;padding:clamp(6px,1.3vw,18px);display:flex;flex-direction:column;justify-content:center;gap:6px;overflow-wrap:anywhere;z-index:2}
+.tile h2{font-size:clamp(10px,1.6vw,15px);line-height:1.2;margin:0;color:#c5cfdf}
+.value{font-size:clamp(12px,2.6vw,24px);font-weight:700;color:var(--accent);line-height:1.2}
+.status{font-size:clamp(10px,1.2vw,12px);color:#bac6d6;line-height:1.2}
+[data-card=ac]{grid-area:ac;--accent:#f2c24e}[data-card=dc]{grid-area:dc;--accent:#e7ad55}[data-card=grid]{grid-area:grid;--accent:#5ccbb3}[data-card=battery]{grid-area:battery;--accent:#6bb9f7}
+#house{grid-area:house;align-self:center;justify-self:stretch;z-index:2;border:2px solid #7d93ad;border-radius:26px;background:#172637;text-align:center;padding:8px 2px;min-width:0;overflow-wrap:anywhere;--accent:#e5edf9}
+#house h2{font-size:clamp(11px,1.4vw,16px);margin:0 0 5px}
+#routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+path.route{fill:none;stroke:#556579;stroke-width:1.6;opacity:.40}
+path.route[data-active=true]{opacity:1;stroke:var(--line-color);stroke-width:2.4;stroke-dasharray:3 5;animation:forward 1s linear infinite}
+path.route[data-reverse=true]{animation-direction:reverse}
+@keyframes forward{to{stroke-dashoffset:-16}}
+#note{margin:8px 10px;font-size:12px;color:#b9c9de;overflow-wrap:anywhere}
+#stage[hidden],#fallback[hidden]{display:none}
+#fallback{padding:10px}
+@media(min-width:700px){#stage{grid-template-rows:155px 155px;gap:20px;padding:14px}#house{max-width:180px;width:95%;justify-self:center;padding:14px}}
+
+/* Test-only closer-to-product visual; no product stylesheet mutations. */
+body{background:#101622;color:#e5edf9;--ov:255,255,255}
+h1{padding:7px 4px;margin:6px 10px 0}
+#stage{grid-template-rows:190px 190px;background:radial-gradient(ellipse at 42% 42%,#182736,#101622 74%);border-radius:18px}
+.tile{border-radius:18px;border-color:#263346;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),#171f2d;gap:4px;padding:8px;align-items:flex-start;justify-content:center;min-height:0}
+.tile[data-flow=true]{border-color:var(--accent);box-shadow:0 0 16px -10px var(--accent)}
+.tile h2{text-transform:uppercase;letter-spacing:.025em;font-size:clamp(10px,1.3vw,13px);line-height:1.16;font-weight:650}
+.tile .value{color:var(--accent);font-size:clamp(12px,2.4vw,25px);font-variant-numeric:tabular-nums;max-width:100%}
+.tile:not([data-flow=true]) .value{color:#a7b3c5}
+.tile .status{background:#253142;border-radius:8px;padding:2px 4px;max-width:100%;font-size:clamp(10px,1.1vw,12px);line-height:1.15}
+#house{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;gap:2px}
+#house h2{order:1;font-size:clamp(10px,1.3vw,13px);margin:0}
+#house .value{order:2;font-variant-numeric:tabular-nums;color:#e5edf9;text-align:center}
+#house .status{order:3;text-align:center;font-size:clamp(9px,1.1vw,11px)}
+#house .asset{order:4;display:block;width:100%;min-width:0;height:auto}
+.asset{display:flex;justify-content:center;align-items:center;width:100%;height:62px;min-height:0;min-width:0;flex:none}
+.asset svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
+#house .asset svg{height:auto;max-height:none;overflow:visible}
+.tile .soc{font-size:clamp(10px,1.1vw,12px);font-variant-numeric:tabular-nums;color:#ccdef4;max-width:100%}
+.tile .soc[hidden]{display:none}
+[data-card=ac],[data-card=dc]{--accent:#ffc53d}
+[data-card=grid]{--accent:#34d399}
+[data-card=battery]{--accent:#60a5fa}
+@media(min-width:700px){#stage{grid-template-rows:185px 185px;gap:20px;padding:14px}.tile{display:grid;grid-template-columns:minmax(0, .7fr) minmax(0, 1fr);grid-auto-rows:min-content;column-gap:12px;padding:12px;align-content:center}.tile>*{grid-column:2}.tile .asset{grid-column:1;grid-row:1 / span 5;height:115px;align-self:center}.tile .value{margin-top:5px}.tile .soc{margin-top:3px}#house{max-width:240px;width:100%}}
+@media(max-width:350px){.tile{padding:6px}.asset{height:51px}}
+</style></head><body class="s3d"><h1>Energy Cockpit – AC/DC-Testansicht mit 3D-Grafiken</h1>
+<div id="stage">
+<svg id="routes" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto-start-reverse"><path d="M0 0 L5 2.5 L0 5Z" fill="#dbe9ff"/></marker></defs>
+<path class="route" data-line="acPv"/><path class="route" data-line="grid"/><path class="route" data-line="dcPv"/><path class="route" data-line="battery"/><path class="route" data-line="conversion"/></svg>
+<section class="tile" data-card="ac"><div class="asset"></div><h2>Solis Dachanlage – PV AC</h2><div class="value"></div><div class="status"></div></section>
+<section class="tile" data-card="dc"><div class="asset"></div><h2>Carport-Anlage – PV DC</h2><div class="value"></div><div class="status"></div></section>
+<div id="house" aria-label="Haus"><h2>Haus</h2><div class="value"></div><div class="status"></div><div class="asset"></div></div>
+<section class="tile" data-card="grid"><div class="asset"></div><h2>Stromnetz</h2><div class="value"></div><div class="status"></div></section>
+<section class="tile" data-card="battery"><div class="asset"></div><h2>Victron – 3 Akkupacks</h2><div class="value"></div><div class="status"></div><div class="soc" hidden></div></section>
+</div><div id="fallback" hidden>Standardansicht – nicht Teil dieses Prototyps.</div>
+<p id="note">Synthetische Messwerte. DC-Leitungen zeigen netto gemessene bzw. berechnete Leistungen am gemeinsamen DC-Bus, keine eindeutige Herkunftszuordnung.</p>
+<script src="/upstream-common.js"></script><script src="/upstream-flow-3d.js"></script><script type="module" src="/hybrid-cockpit.mjs"></script></body></html>

@@ -1,0 +1,89 @@
+name: EC ACDC 004 C original 3D drawings prototype
+on:
+  push:
+    branches: ['ec/acdc-004-c']
+permissions:
+  contents: read
+jobs:
+  visual:
+    if: github.repository == 'Benny1496/energy-cockpit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE_SHA: '4db2116d104c9e719bfab6a6a0dd9997ff4ec7b9'
+    steps:
+      - name: Initialize evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-acdc-004-c"
+          echo "EVIDENCE=$RUNNER_TEMP/ec-acdc-004-c" >> "$GITHUB_ENV"
+          printf '%s\n' "repository=$GITHUB_REPOSITORY" "head=$GITHUB_SHA" "base=$BASE_SHA" "ref=$GITHUB_REF" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/ec-acdc-004-c/manifest.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify pinned parent and isolated change scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/ec/acdc-004-c
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test -z "$(git status --porcelain)"
+          git diff --name-status "$BASE_SHA" HEAD > "$EVIDENCE/changed-files.txt"
+          printf '%s\n' $'M\t.github/workflows/browser-ci.yml' $'A\t.github/workflows/ec-acdc-004-c.yml' $'A\ttest/acdc/adapter-cases.json' $'A\ttest/acdc/fixtures.json' $'A\ttest/acdc/ha-adapter.mjs' $'A\ttest/acdc/ha-adapter.test.mjs' $'A\ttest/acdc/hybrid-cockpit.browser.mjs' $'A\ttest/acdc/hybrid-cockpit.html' $'A\ttest/acdc/hybrid-cockpit.mjs' $'A\ttest/acdc/hybrid-reference.mjs' $'A\ttest/acdc/hybrid-reference.test.mjs' $'A\ttest/acdc/hybrid-visual.browser.mjs' $'A\ttest/acdc/hybrid-visual.html' $'A\ttest/acdc/hybrid-visual.mjs' $'A\ttest/acdc/uv-cases.json' $'A\ttest/acdc/uv-source.test.mjs' | diff -u - "$EVIDENCE/changed-files.txt"
+          git show "$BASE_SHA:.github/workflows/browser-ci.yml" | sed "s/branches: \['\*\*'\]/branches: ['**', '!ec\/acdc-004-c']/" | diff -u - .github/workflows/browser-ci.yml
+          sha256sum .github/workflows/browser-ci.yml .github/workflows/ec-acdc-004-c.yml test/acdc/adapter-cases.json test/acdc/fixtures.json test/acdc/ha-adapter.mjs test/acdc/ha-adapter.test.mjs test/acdc/hybrid-cockpit.browser.mjs test/acdc/hybrid-cockpit.html test/acdc/hybrid-cockpit.mjs test/acdc/hybrid-reference.mjs test/acdc/hybrid-reference.test.mjs test/acdc/hybrid-visual.browser.mjs test/acdc/hybrid-visual.html test/acdc/hybrid-visual.mjs test/acdc/uv-cases.json test/acdc/uv-source.test.mjs src/common.js src/flow-3d.js src/flow-card.js > "$EVIDENCE/input-sha256.txt"
+          printf '%s\n' "node=$(node --version)" >> "$EVIDENCE/manifest.txt"
+      - name: Verify eleven unchanged test files and pinned original drawings; run three suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '9bc062dc492804f3ed71b2f76164c3bf30edeaba9353cd6cb5890cb389bac41a  test/acdc/hybrid-visual.html' '290113df175b5765b6b121d40d22da52243c8a649cf13890e0fc112013222a07  test/acdc/hybrid-visual.mjs' 'ab64c89da2099444d2793a48918ca2e6fc78cd3c037d647d7d17c2000a0e8e9d  test/acdc/hybrid-visual.browser.mjs' '91d8ccca7125a78f30a857b48261e9ffa8cdaa406f50ea007fae8341898577d8  test/acdc/adapter-cases.json' '4b01ce74240bc013eecf7a14ccf91111bb0f3944a675575de8baafc39b7307e3  test/acdc/fixtures.json' '9421227856c4f52856744208ef4bda12806b1b382c542b63ffc406d047e78212  test/acdc/ha-adapter.mjs' '42cf2c76906d0cc8e236fa7a9a03ea93bf679ae12a413c0578f7ea70f2551648  test/acdc/ha-adapter.test.mjs' '58da2cd1f2b9a9d6fbad58dc54758c3d755c1c4ed7032971d9dddd54df9e7377  test/acdc/hybrid-reference.mjs' '1b05dbb235d4d2f2e5cbca8bdfdbdb32661fcf09e1132c3c04e6fa4bc0b0314d  test/acdc/hybrid-reference.test.mjs' '4ffff9c3ee28565a5cbf014f37af67fe6a7582ab8b74157e237f4d01e34a1e29  test/acdc/uv-cases.json' 'e8a8f2d44de04ca14be0ef78e26628cc78320837d8e71a12aae0d673347095c4  test/acdc/uv-source.test.mjs' 'b5d62d697c26602b605363d8e4538e90659812063ad95bc61f1af9df35bd1074  src/common.js' 'fcce6f76b1e985d8cdf9c688424197a2e994ce36ca6a5a7ffe922517f7ce1ba4  src/flow-3d.js' '46c68a662a65be5bc278c3e238849e889d4e26e7ef93beff686a5fb4128a4f86  src/flow-card.js' | sha256sum -c - | tee "$EVIDENCE/baseline-sha256.log"
+          for f in test/acdc/*.mjs; do node --check "$f"; done
+          node --test test/acdc/hybrid-reference.test.mjs 2>&1 | tee "$EVIDENCE/reference-tests.log"
+          node --test test/acdc/ha-adapter.test.mjs 2>&1 | tee "$EVIDENCE/adapter-tests.log"
+          node --test test/acdc/uv-source.test.mjs 2>&1 | tee "$EVIDENCE/uv-tests.log"
+          node --input-type=module -e 'import fs from "node:fs";const groups=[["reference-tests.log",63,{L:[15,181],F:[12,48],Q:[26,60],A:[10,47]},"assertions"],["adapter-tests.log",72,{L:[15,180],B:[57,279]},"adapter-assertions"],["uv-tests.log",28,{E:[28,480]},"uv-assertions"]];const result={};for(const [file,count,expected,prefix] of groups){const s=fs.readFileSync(process.argv[1]+"/"+file,"utf8");const tap={tests:count,pass:count,fail:0,cancelled:0,skipped:0,todo:0};for(const [key,value] of Object.entries(tap)){const m=[...s.matchAll(new RegExp("^# "+key+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==value)throw Error(file+" "+key);}const m=[...s.matchAll(new RegExp("^[ \\t]*# "+prefix+" ([A-Z]\\d{2})=(\\d+)\\s*$","gm"))];if(m.length!==count||new Set(m.map(x=>x[1])).size!==count)throw Error(file+" incomplete case evidence");for(const [group,[n,k]] of Object.entries(expected)){const a=m.filter(x=>x[1].startsWith(group));if(a.length!==n||a.reduce((sum,x)=>sum+Number(x[2]),0)!==k)throw Error(file+" group "+group);}result[file]={cases:count,assertions:m.reduce((sum,x)=>sum+Number(x[2]),0),groups:expected,failed:0};}console.log(JSON.stringify(result));' "$EVIDENCE" | tee "$EVIDENCE/summary.json"
+      - name: Install pinned browser test dependencies
+        working-directory: tools/browser-ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund 2>&1 | tee "$EVIDENCE/npm-ci.log"
+          node -e 'const p=require("./node_modules/@fontsource-variable/inter/package.json"),l=require("./package-lock.json").packages["node_modules/@fontsource-variable/inter"];if(p.version!==l.version)throw Error("Font package mismatch");console.log(JSON.stringify({version:p.version,integrity:l.integrity}))' > "$EVIDENCE/font-package.json"
+          sha256sum node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 > "$EVIDENCE/font-sha256.txt"
+      - name: Run isolated original 3D drawing acceptance using installed Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || true)"
+          test -n "$CHROME_PATH" && test -x "$CHROME_PATH"
+          export CHROME_PATH
+          printf '%s\n' "$CHROME_PATH" > "$EVIDENCE/chrome-path.txt"
+          "$CHROME_PATH" --version | tee "$EVIDENCE/chrome-version.txt"
+          node test/acdc/hybrid-cockpit.browser.mjs "$EVIDENCE" 2>&1 | tee "$EVIDENCE/visual-browser.log"
+          node -e 'const s=require(process.argv[1]);if(s.cases!==288||s.failed!==0||s.rows.length!==288||s.assertions!==s.rows.reduce((n,r)=>n+r.assertions,0)||s.rows.some(r=>r.assertions<14))throw Error("Incomplete visual result");console.log("288 visual cases: "+s.assertions+" assertions")' "$EVIDENCE/visual-summary.json"
+          node -e 'const s=require(process.argv[1]);if(s.count!==12||s.verifiedPngHeaders!==true)throw Error("Missing screenshot evidence");console.log("12 screenshots verified")' "$EVIDENCE/screenshot-inventory.json"
+      - name: Verify checkout integrity and hash evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain > "$EVIDENCE/source-status.txt"
+          test ! -s "$EVIDENCE/source-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum -c "$EVIDENCE/input-sha256.txt" > "$EVIDENCE/postflight.log"
+          (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-acdc-004-c-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7
