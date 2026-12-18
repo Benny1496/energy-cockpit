@@ -1,0 +1,69 @@
+name: EC ACDC 003 E sensor adapter
+on:
+  push:
+    branches: ['ec/acdc-003-e']
+permissions:
+  contents: read
+jobs:
+  adapter:
+    if: github.repository == 'Benny1496/energy-cockpit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BASE_SHA: '4db2116d104c9e719bfab6a6a0dd9997ff4ec7b9'
+    steps:
+      - name: Initialize evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ec-acdc-003-e"
+          echo "EVIDENCE=$RUNNER_TEMP/ec-acdc-003-e" >> "$GITHUB_ENV"
+          printf '%s\n' "repository=$GITHUB_REPOSITORY" "head=$GITHUB_SHA" "base=$BASE_SHA" "ref=$GITHUB_REF" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/ec-acdc-003-e/manifest.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify pinned parent and isolated change scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/ec/acdc-003-e
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test -z "$(git status --porcelain)"
+          git diff --name-status "$BASE_SHA" HEAD > "$EVIDENCE/changed-files.txt"
+          printf '%s\n' $'M\t.github/workflows/browser-ci.yml' $'A\t.github/workflows/ec-acdc-003-e.yml' $'A\ttest/acdc/adapter-cases.json' $'A\ttest/acdc/fixtures.json' $'A\ttest/acdc/ha-adapter.mjs' $'A\ttest/acdc/ha-adapter.test.mjs' $'A\ttest/acdc/hybrid-reference.mjs' $'A\ttest/acdc/hybrid-reference.test.mjs' $'A\ttest/acdc/uv-cases.json' $'A\ttest/acdc/uv-source.test.mjs' | diff -u - "$EVIDENCE/changed-files.txt"
+          git show "$BASE_SHA:.github/workflows/browser-ci.yml" | sed "s/branches: \['\*\*'\]/branches: ['**', '!ec\/acdc-003-e']/" | diff -u - .github/workflows/browser-ci.yml
+          sha256sum .github/workflows/browser-ci.yml .github/workflows/ec-acdc-003-e.yml test/acdc/adapter-cases.json test/acdc/fixtures.json test/acdc/ha-adapter.mjs test/acdc/ha-adapter.test.mjs test/acdc/hybrid-reference.mjs test/acdc/hybrid-reference.test.mjs test/acdc/uv-cases.json test/acdc/uv-source.test.mjs > "$EVIDENCE/input-sha256.txt"
+          printf '%s\n' "node=$(node --version)" >> "$EVIDENCE/manifest.txt"
+      - name: Verify unchanged A and B fixtures and run all three suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' '91d8ccca7125a78f30a857b48261e9ffa8cdaa406f50ea007fae8341898577d8  test/acdc/adapter-cases.json' '4b01ce74240bc013eecf7a14ccf91111bb0f3944a675575de8baafc39b7307e3  test/acdc/fixtures.json' '42cf2c76906d0cc8e236fa7a9a03ea93bf679ae12a413c0578f7ea70f2551648  test/acdc/ha-adapter.test.mjs' '1b05dbb235d4d2f2e5cbca8bdfdbdb32661fcf09e1132c3c04e6fa4bc0b0314d  test/acdc/hybrid-reference.test.mjs' | sha256sum -c - | tee "$EVIDENCE/baseline-sha256.log"
+          for f in test/acdc/*.mjs; do node --check "$f"; done
+          node --test test/acdc/hybrid-reference.test.mjs 2>&1 | tee "$EVIDENCE/reference-tests.log"
+          node --test test/acdc/ha-adapter.test.mjs 2>&1 | tee "$EVIDENCE/adapter-tests.log"
+          node --test test/acdc/uv-source.test.mjs 2>&1 | tee "$EVIDENCE/uv-tests.log"
+          node --input-type=module -e 'import fs from "node:fs";const groups=[["reference-tests.log",63,{L:[15,181],F:[12,48],Q:[26,60],A:[10,47]},"assertions"],["adapter-tests.log",72,{L:[15,180],B:[57,279]},"adapter-assertions"],["uv-tests.log",28,{E:[28,480]},"uv-assertions"]];const result={};for(const [file,count,expected,prefix] of groups){const s=fs.readFileSync(process.argv[1]+"/"+file,"utf8");const tap={tests:count,pass:count,fail:0,cancelled:0,skipped:0,todo:0};for(const [key,value] of Object.entries(tap)){const m=[...s.matchAll(new RegExp("^# "+key+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==value)throw Error(file+" "+key);}const m=[...s.matchAll(new RegExp("^[ \\t]*# "+prefix+" ([A-Z]\\d{2})=(\\d+)\\s*$","gm"))];if(m.length!==count||new Set(m.map(x=>x[1])).size!==count)throw Error(file+" incomplete case evidence");for(const [group,[n,k]] of Object.entries(expected)){const a=m.filter(x=>x[1].startsWith(group));if(a.length!==n||a.reduce((sum,x)=>sum+Number(x[2]),0)!==k)throw Error(file+" group "+group);}result[file]={cases:count,assertions:m.reduce((sum,x)=>sum+Number(x[2]),0),groups:expected,failed:0};}console.log(JSON.stringify(result));' "$EVIDENCE" | tee "$EVIDENCE/summary.json"
+      - name: Verify checkout integrity and hash evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --porcelain > "$EVIDENCE/source-status.txt"
+          test ! -s "$EVIDENCE/source-status.txt"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum -c "$EVIDENCE/input-sha256.txt" > "$EVIDENCE/postflight.log"
+          (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-acdc-003-e-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7

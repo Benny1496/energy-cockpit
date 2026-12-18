@@ -1,0 +1,1601 @@
+{
+  "schema": 1,
+  "scope": "Synthetic values only; not HA measurements",
+  "baseline": {
+    "states": {
+      "sensor.ec_s": {
+        "state": 800,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_g": {
+        "state": 0,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_q": {
+        "state": 420,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_mu": {
+        "state": 50,
+        "attributes": {
+          "unit_of_measurement": "V",
+          "device_class": "voltage",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_mi": {
+        "state": 8,
+        "attributes": {
+          "unit_of_measurement": "A",
+          "device_class": "current",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_a": {
+        "state": -140,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_du": {
+        "state": 50,
+        "attributes": {
+          "unit_of_measurement": "V",
+          "device_class": "voltage",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_di": {
+        "state": -3,
+        "attributes": {
+          "unit_of_measurement": "A",
+          "device_class": "current",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_b": {
+        "state": 250,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_r": {
+        "state": 0,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_dn": {
+        "state": 999,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      },
+      "sensor.ec_mh": {
+        "state": 0,
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "sample_ms": 99000
+        }
+      }
+    },
+    "contract": {
+      "enabled": true,
+      "view": "normal",
+      "gridConnection": "home",
+      "acBoundaryConfirmed": true,
+      "dcBusConfirmed": true,
+      "mpptBoundaryConfirmed": true,
+      "houseIndependent": false,
+      "pvReference": "input",
+      "roles": {
+        "acPv": {
+          "kind": "sensor",
+          "entity": "sensor.ec_s",
+          "sign": 1,
+          "timestamp": {
+            "source": "attribute_ms",
+            "attribute": "sample_ms",
+            "trusted": true
+          }
+        },
+        "grid": {
+          "kind": "sensor",
+          "entity": "sensor.ec_g",
+          "sign": 1,
+          "timestamp": {
+            "source": "attribute_ms",
+            "attribute": "sample_ms",
+            "trusted": true
+          }
+        },
+        "dcPvInput": {
+          "kind": "sensor",
+          "entity": "sensor.ec_q",
+          "sign": 1,
+          "timestamp": {
+            "source": "attribute_ms",
+            "attribute": "sample_ms",
+            "trusted": true
+          }
+        },
+        "mpptOutput": {
+          "kind": "voltage_current",
+          "voltage": {
+            "kind": "sensor",
+            "entity": "sensor.ec_mu",
+            "timestamp": {
+              "source": "attribute_ms",
+              "attribute": "sample_ms",
+              "trusted": true
+            }
+          },
+          "current": {
+            "kind": "sensor",
+            "entity": "sensor.ec_mi",
+            "timestamp": {
+              "source": "attribute_ms",
+              "attribute": "sample_ms",
+              "trusted": true
+            }
+          },
+          "sign": 1
+        },
+        "inverterAc": {
+          "kind": "sensor",
+          "entity": "sensor.ec_a",
+          "sign": 1,
+          "timestamp": {
+            "source": "attribute_ms",
+            "attribute": "sample_ms",
+            "trusted": true
+          }
+        },
+        "inverterDc": {
+          "kind": "voltage_current",
+          "voltage": {
+            "kind": "sensor",
+            "entity": "sensor.ec_du",
+            "timestamp": {
+              "source": "attribute_ms",
+              "attribute": "sample_ms",
+              "trusted": true
+            }
+          },
+          "current": {
+            "kind": "sensor",
+            "entity": "sensor.ec_di",
+            "timestamp": {
+              "source": "attribute_ms",
+              "attribute": "sample_ms",
+              "trusted": true
+            }
+          },
+          "sign": 1
+        },
+        "battery": {
+          "kind": "sensor",
+          "entity": "sensor.ec_b",
+          "sign": 1,
+          "timestamp": {
+            "source": "attribute_ms",
+            "attribute": "sample_ms",
+            "trusted": true
+          }
+        },
+        "dcResidual": {
+          "kind": "sensor",
+          "entity": "sensor.ec_r",
+          "sign": 1,
+          "timestamp": {
+            "source": "attribute_ms",
+            "attribute": "sample_ms",
+            "trusted": true
+          }
+        }
+      }
+    },
+    "legacy": {},
+    "policy": {
+      "nowMs": 100000,
+      "maxAgeMs": 20000,
+      "maxSkewMs": 1000
+    }
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "description": "positive inverter DC",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": 10,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": 500,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 500,
+            "renderLines.conversion.direction": "ac-to-dc",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "description": "negative inverter DC",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": -10,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -500,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 500,
+            "renderLines.conversion.direction": "dc-to-ac",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "description": "real zero current",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": 0,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": 0,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 0,
+            "renderLines.conversion.direction": "idle",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E04",
+      "description": "explicit reversed sign",
+      "variants": [
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_di",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "sign": -1
+            }
+          },
+          "states": {
+            "sensor.ec_di": {
+              "state": -10,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": 500,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 500,
+            "renderLines.conversion.direction": "ac-to-dc",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_di",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "sign": -1
+            }
+          },
+          "states": {
+            "sensor.ec_di": {
+              "state": 10,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -500,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 500,
+            "renderLines.conversion.direction": "dc-to-ac",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E05",
+      "description": "unknown voltage",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": "unknown",
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "unavailable",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "unavailable",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "description": "unavailable current",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "unavailable",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "unavailable",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "unavailable",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "description": "missing current entity",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": null
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "unavailable",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "unavailable",
+            "renderLines.conversion.quality": "estimated",
+            "issueCodes.missing_entity": true,
+            "dependency.sensor.ec_di": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "description": "nonpositive voltage",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": 0,
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": -1,
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E09",
+      "description": "invalid or empty values",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "NaN",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "Infinity",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "1e309",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "12 A",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "0x10",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": true,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": false,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "unavailable",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "unavailable",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": "bad",
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E10",
+      "description": "wrong dimensions and missing units",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": 50,
+              "attributes": {
+                "unit_of_measurement": "W",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated",
+            "issueCodes.invalid_or_missing_electrical_unit": true
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": 3,
+              "attributes": {
+                "unit_of_measurement": null,
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": 3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "power",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated",
+            "issueCodes.wrong_electrical_device_class": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "description": "millivolt and milliamp scale",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": 50000,
+              "attributes": {
+                "unit_of_measurement": "mV",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            },
+            "sensor.ec_di": {
+              "state": -3000,
+              "attributes": {
+                "unit_of_measurement": "mA",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 150,
+            "renderLines.conversion.direction": "dc-to-ac",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E12",
+      "description": "nonfinite product",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": 1e+308,
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 99000
+              }
+            },
+            "sensor.ec_di": {
+              "state": 10,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E13",
+      "description": "MPPT output independent of input",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_mi": {
+              "state": 4,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.mpptOutput.valueW": 200,
+            "model.measurements.mpptOutput.status": "calculated",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": 200,
+            "renderLines.dcPv.direction": "pv-to-dc",
+            "renderLines.dcPv.status": "calculated",
+            "renderLines.dcPv.quality": "estimated",
+            "model.measurements.dcPvInput.valueW": 420,
+            "model.measurements.dcPvInput.status": "measured",
+            "model.pvCombined.valueW": 1220
+          }
+        }
+      ]
+    },
+    {
+      "id": "E14",
+      "description": "real zero MPPT current",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_mi": {
+              "state": 0,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.mpptOutput.valueW": 0,
+            "model.measurements.mpptOutput.status": "calculated",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": 0,
+            "renderLines.dcPv.direction": "idle",
+            "renderLines.dcPv.status": "calculated",
+            "renderLines.dcPv.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E15",
+      "description": "negative MPPT current",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_mi": {
+              "state": -1,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.mpptOutput.valueW": null,
+            "model.measurements.mpptOutput.status": "invalid",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": null,
+            "renderLines.dcPv.direction": "unknown",
+            "renderLines.dcPv.status": "invalid",
+            "renderLines.dcPv.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E16",
+      "description": "unselected helper zero must not replace missing raw current",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_mi": {
+              "state": "unavailable",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.mpptOutput.valueW": null,
+            "model.measurements.mpptOutput.status": "unavailable",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": null,
+            "renderLines.dcPv.direction": "unknown",
+            "renderLines.dcPv.status": "unavailable",
+            "renderLines.dcPv.quality": "estimated",
+            "model.measurements.dcPvInput.valueW": 420,
+            "model.measurements.dcPvInput.status": "measured",
+            "dependency.sensor.ec_mh": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "E17",
+      "description": "duplicate entity and declared alias",
+      "variants": [
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "sign": 1
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid_configuration",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "invalid_configuration",
+            "issueCodes.duplicate_measurement": true
+          }
+        },
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                },
+                "sourceKey": "shared"
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_di",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                },
+                "sourceKey": "shared"
+              },
+              "sign": 1
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid_configuration",
+            "issueCodes.duplicate_measurement": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "E18",
+      "description": "cross-role alias invalidates both",
+      "variants": [
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                },
+                "sourceKey": "alias"
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_di",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "sign": 1
+            },
+            "battery": {
+              "kind": "sensor",
+              "entity": "sensor.ec_b",
+              "sign": 1,
+              "timestamp": {
+                "source": "attribute_ms",
+                "attribute": "sample_ms",
+                "trusted": true
+              },
+              "sourceKey": "alias"
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid_configuration",
+            "model.measurements.battery.valueW": null,
+            "model.measurements.battery.status": "invalid_configuration",
+            "model.dcUnallocated.valueW": null,
+            "issueCodes.duplicate_measurement": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "E19",
+      "description": "stale current",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": -3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 79999
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "stale",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "stale",
+            "renderLines.conversion.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E20",
+      "description": "maximum timestamp skew",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": 50,
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 98000
+              }
+            },
+            "sensor.ec_di": {
+              "state": -3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99001
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "time_mismatch",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "time_mismatch",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_du": {
+              "state": 50,
+              "attributes": {
+                "unit_of_measurement": "V",
+                "device_class": "voltage",
+                "sample_ms": 98000
+              }
+            },
+            "sensor.ec_di": {
+              "state": -3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 150,
+            "renderLines.conversion.direction": "dc-to-ac",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated",
+            "model.measurements.inverterDc.timing": "coherent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E21",
+      "description": "unverified and future time",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": -3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current"
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "model.measurements.inverterDc.timing": "unverified",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "time_unverified",
+            "renderLines.conversion.quality": "estimated",
+            "issueCodes.derived_time_unverified": true
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": -3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 100001
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "future_time",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "future_time",
+            "renderLines.conversion.quality": "estimated"
+          }
+        },
+        {
+          "policy": {
+            "nowMs": 100000
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "time_unverified",
+            "renderLines.conversion.quality": "estimated",
+            "renderLines.dcPv.valueW": null,
+            "renderLines.dcPv.direction": "unknown",
+            "renderLines.dcPv.status": "time_unverified",
+            "renderLines.dcPv.quality": "estimated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E22",
+      "description": "unconfirmed DC boundary",
+      "variants": [
+        {
+          "contract": {
+            "dcBusConfirmed": false
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "model.measurements.mpptOutput.valueW": 400,
+            "model.measurements.mpptOutput.status": "calculated",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "boundary_unverified",
+            "renderLines.dcPv.valueW": null,
+            "renderLines.dcPv.direction": "unknown",
+            "renderLines.dcPv.status": "boundary_unverified",
+            "model.acHome.valueW": 940,
+            "model.pvCombined.valueW": 1220
+          }
+        }
+      ]
+    },
+    {
+      "id": "E23",
+      "description": "simultaneous charge and AC delivery with coherent net flows",
+      "variants": [
+        {
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 150,
+            "renderLines.conversion.direction": "dc-to-ac",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated",
+            "model.measurements.mpptOutput.valueW": 400,
+            "model.measurements.mpptOutput.status": "calculated",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": 400,
+            "renderLines.dcPv.direction": "pv-to-dc",
+            "renderLines.dcPv.status": "calculated",
+            "renderLines.dcPv.quality": "estimated",
+            "renderLines.battery.valueW": 250,
+            "renderLines.battery.direction": "dc-to-battery",
+            "renderLines.battery.status": "measured",
+            "model.dcImbalance.valueW": 0,
+            "model.dcImbalance.quality": "estimated",
+            "model.sourceAttribution.valueW": null,
+            "model.verifiedInverterLoss.valueW": null,
+            "model.acHome.valueW": 940
+          }
+        }
+      ]
+    },
+    {
+      "id": "E24",
+      "description": "unknown residual or competing source",
+      "variants": [
+        {
+          "roles": {
+            "dcResidual": {
+              "kind": "unconfigured"
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": -150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 150,
+            "renderLines.conversion.direction": "dc-to-ac",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated",
+            "model.measurements.mpptOutput.valueW": 400,
+            "model.measurements.mpptOutput.status": "calculated",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": 400,
+            "renderLines.dcPv.direction": "pv-to-dc",
+            "renderLines.dcPv.status": "calculated",
+            "renderLines.dcPv.quality": "estimated",
+            "model.dcImbalance.valueW": null,
+            "model.sourceAttribution.valueW": null,
+            "model.verifiedInverterLoss.valueW": null
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_r": {
+              "state": 100,
+              "attributes": {
+                "unit_of_measurement": "W",
+                "device_class": "power",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.dcImbalance.valueW": -100,
+            "model.sourceAttribution.valueW": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "E25",
+      "description": "concurrent PV and AC charge",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_a": {
+              "state": 160,
+              "attributes": {
+                "unit_of_measurement": "W",
+                "device_class": "power",
+                "sample_ms": 99000
+              }
+            },
+            "sensor.ec_di": {
+              "state": 3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            },
+            "sensor.ec_b": {
+              "state": 550,
+              "attributes": {
+                "unit_of_measurement": "W",
+                "device_class": "power",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": 150,
+            "model.measurements.inverterDc.status": "calculated",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": 150,
+            "renderLines.conversion.direction": "ac-to-dc",
+            "renderLines.conversion.status": "calculated",
+            "renderLines.conversion.quality": "estimated",
+            "model.measurements.mpptOutput.valueW": 400,
+            "model.measurements.mpptOutput.status": "calculated",
+            "model.measurements.mpptOutput.quality": "estimated",
+            "renderLines.dcPv.valueW": 400,
+            "renderLines.dcPv.direction": "pv-to-dc",
+            "renderLines.dcPv.status": "calculated",
+            "renderLines.dcPv.quality": "estimated",
+            "renderLines.battery.valueW": 550,
+            "renderLines.battery.direction": "dc-to-battery",
+            "renderLines.battery.status": "measured",
+            "model.sourceAttribution.valueW": null,
+            "model.verifiedInverterLoss.valueW": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "E26",
+      "description": "fast current reversal with mismatched samples",
+      "variants": [
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": 3,
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 97000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "time_mismatch",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "time_mismatch",
+            "renderLines.conversion.quality": "estimated",
+            "model.measurements.dcPvInput.valueW": 420,
+            "model.measurements.dcPvInput.status": "measured",
+            "renderLines.battery.valueW": 250,
+            "renderLines.battery.direction": "dc-to-battery",
+            "renderLines.battery.status": "measured",
+            "model.sourceAttribution.valueW": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "E27",
+      "description": "explicit native or calculated source, never fallback",
+      "variants": [
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "sensor",
+              "entity": "sensor.ec_dn",
+              "sign": 1,
+              "timestamp": {
+                "source": "attribute_ms",
+                "attribute": "sample_ms",
+                "trusted": true
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": 999,
+            "model.measurements.inverterDc.status": "measured",
+            "renderLines.conversion.valueW": 999,
+            "renderLines.conversion.direction": "ac-to-dc",
+            "renderLines.conversion.status": "measured",
+            "dependency.sensor.ec_du": false,
+            "dependency.sensor.ec_di": false,
+            "estimated.inverterDc": false
+          }
+        },
+        {
+          "states": {
+            "sensor.ec_di": {
+              "state": "unavailable",
+              "attributes": {
+                "unit_of_measurement": "A",
+                "device_class": "current",
+                "sample_ms": 99000
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "unavailable",
+            "model.measurements.inverterDc.quality": "estimated",
+            "renderLines.conversion.valueW": null,
+            "renderLines.conversion.direction": "unknown",
+            "renderLines.conversion.status": "unavailable",
+            "renderLines.conversion.quality": "estimated",
+            "dependency.sensor.ec_dn": false
+          }
+        },
+        {
+          "roles": {
+            "inverterDc": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_di",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "sign": 1,
+              "fallback": {
+                "kind": "sensor",
+                "entity": "sensor.ec_dn",
+                "sign": 1,
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              }
+            }
+          },
+          "expect": {
+            "model.measurements.inverterDc.valueW": null,
+            "model.measurements.inverterDc.status": "invalid_configuration",
+            "issueCodes.invalid_role_configuration": true
+          }
+        },
+        {
+          "roles": {
+            "grid": {
+              "kind": "voltage_current",
+              "voltage": {
+                "kind": "sensor",
+                "entity": "sensor.ec_du",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "current": {
+                "kind": "sensor",
+                "entity": "sensor.ec_di",
+                "timestamp": {
+                  "source": "attribute_ms",
+                  "attribute": "sample_ms",
+                  "trusted": true
+                }
+              },
+              "sign": 1
+            }
+          },
+          "expect": {
+            "model.measurements.grid.valueW": null,
+            "model.measurements.grid.status": "invalid_configuration",
+            "issueCodes.invalid_role_configuration": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "E28",
+      "description": "hybrid disabled preserves standard mode",
+      "variants": [
+        {
+          "contract": {
+            "enabled": false
+          },
+          "expect": {
+            "mode": "standard",
+            "issues": [],
+            "dependencies": [],
+            "readings": null,
+            "model": null
+          }
+        }
+      ]
+    }
+  ],
+  "expectedAssertions": 480
+}
