@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EC-ACDC-004-E – native Layoutreferenz</title><style>
+@font-face{font-family:Inter;src:url('/inter.woff2') format('woff2');font-weight:100 900;font-display:block}
+html,body{margin:0;background:#05070d;color:#e8eefc;font-family:system-ui,sans-serif}
+body.inter{font-family:Inter,system-ui,sans-serif}
+#host{width:100%;margin:0 auto}
+#label{font-size:12px;padding:8px 10px;color:#c3d0e7}
+</style></head><body><div id="label">Isolierter Layoutvergleich – native Bestandskarte; zweite PV ausschließlich bei 0 W, keine DC-Integration.</div><div id="host"></div>
+<script src="/test/_icons.js"></script><script src="/dist/energy-cockpit.js"></script><script src="/test/_theme.js"></script><script type="module">
+const S=(v,u='W')=>({state:String(v),attributes:{unit_of_measurement:u},last_updated:'2026-12-18T15:00:00Z'});
+const groups=[
+ ['Heizung & Pumpen','mdi:radiator',[['Vorlaufpumpe',53],['Warmwasserpumpe',41],['Heizung',4]]],
+ ['Klimaanlage','mdi:air-conditioner',[['Wohnzimmer',0],['Schlafzimmer',0],['Leon',0]]],
+ ['Küche','mdi:gift',[['Wasserkocher',2120],['Kühlschrank',76],['Geschirrspüler',0]]],
+ ['Wohnzimmer','mdi:sofa-outline',[['Fernseher',60],['Unterputz',14]]],
+ ['Kinderzimmer & Flur','mdi:home-outline',[['Licht',4]]],
+ ['Hauswirtschaft & Außen','mdi:home-outline',[['Licht',22],['Außenbeleuchtung',21]]]
+];
+const stateGroups={},consumer_groups=groups.map(([name,icon,items],i)=>({name,icon,items:items.map(([name,w],j)=>{const entity='sensor.group_'+i+'_'+j;stateGroups[entity]=S(w);return {name,entity};})}));
+const config={style:'3d',grid_side:'right',compact:'auto',fit_screen:false,theme:'dunkel',why:true,show_soc:true,groups_columns:3,title:'Energy Cockpit – Energiefluss',
+ pv:{entity:'sensor.pv',name:'Solis Dachanlage',peak_w:18810,daily:'sensor.pv_day'},grid:{entity:'sensor.grid',name:'Stromnetz',daily_import:'sensor.grid_in',daily_export:'sensor.grid_out'},
+ battery:{power:'sensor.bat',soc:'sensor.soc',name:'Victron – 3 Akkupacks',capacity_kwh:43},consumer_groups,hide_rest:true};
+const variants={night:{pv:0,grid:33,bat:-2750,soc:21},day:{pv:800,grid:20,bat:250,soc:25}};
+window.mountNative=(variant,second)=>{
+ const v=variants[variant];if(!v)throw Error('unknown state');
+ const states={...stateGroups,'sensor.pv':S(v.pv),'sensor.grid':S(v.grid),'sensor.bat':S(v.bat),'sensor.soc':S(v.soc,'%'),'sensor.pv_day':S(5,'kWh'),'sensor.grid_in':S(4.1,'kWh'),'sensor.grid_out':S(0,'kWh'),'sensor.dc_layout_only':S(0)};
+ const c=structuredClone(config);if(second)c.pv2={name:'Carport – DC-PV (Layout)',entity:'sensor.dc_layout_only'};
+ const host=document.getElementById('host'),e=document.createElement('energy-cockpit-flow-card');host.replaceChildren();
+ e.setConfig(c);host.append(e);e.hass={states,language:'de',locale:{language:'de'},config:{currency:'EUR'},callApi:async()=>[],callWS:async()=>({})};return true;
+};
+window.nativeReady=true;
+</script></body></html>
