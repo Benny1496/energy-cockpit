@@ -1,23 +1,24 @@
-name: EC-ACDC-006-C-AB system font comparison
+name: EC-ACDC-006-C-AB-R1 system font comparison
 on:
   push:
-    branches: ['ec/acdc-006-c-system-ab']
+    branches: ['ec/acdc-006-c-system-ab-r1']
 permissions:
   contents: read
 jobs:
   system-ab:
-    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-c-system-ab'
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-c-system-ab-r1'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       MAIN_SHA: 4db2116d104c9e719bfab6a6a0dd9997ff4ec7b9
       HYBRID_SHA: 14e54ceb239cd3cd04a2f3d1da3e7b5966b9a1d9
-      EVIDENCE: ${{ runner.temp }}/ec-acdc-system-ab
     steps:
       - name: Initialize evidence
         shell: bash
         run: |
           set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/ec-acdc-system-ab"
+          printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
           mkdir -p "$EVIDENCE"/{main,hybrid}
           printf '%s\n' "main_sha=$MAIN_SHA" "hybrid_sha=$HYBRID_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$EVIDENCE/manifest.txt"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -123,6 +124,6 @@ jobs:
         if: always()
         with:
           name: ec-acdc-system-ab-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ env.EVIDENCE }}
+          path: ${{ runner.temp }}/ec-acdc-system-ab
           if-no-files-found: error
           retention-days: 7
