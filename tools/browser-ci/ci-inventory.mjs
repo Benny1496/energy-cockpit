@@ -13,7 +13,8 @@ export function inventory(source,m){
     const i=line.indexOf('\t'),[mode,type,blob]=line.slice(0,i).split(' ');
     return [line.slice(i+1),{mode,type,blob}];
   }));
-  const declared=m.files.map(f=>f.path);
+  // Separat ausgeführte Hybrid-Darstellungsfixtures bleiben im verifizierten Dateiinventar.
+  const declared=[...m.files,...(m.auxiliaryFiles||[])].map(f=>f.path);
   const tracked=[...tree.keys()].filter(p=>/^test\/[^/]+\.html$/.test(p));
   const disk=readdirSync(resolve(source,'test')).filter(p=>p.endsWith('.html')).map(p=>'test/'+p);
   if(!declared.length||new Set(declared).size!==declared.length||sorted(declared)!==sorted(tracked)||sorted(declared)!==sorted(disk))throw Error('HTML inventory mismatch: update manifest when adding or removing pages');

@@ -117,9 +117,6 @@
       "path": "test/flow-homeicon.html"
     },
     {
-      "path": "test/flow-hybrid.html"
-    },
-    {
       "path": "test/flow-interval.html"
     },
     {
@@ -905,34 +902,6 @@
       "januaryAssertions": 14,
       "viewport": {
         "width": 2048,
-        "height": 1000
-      },
-      "resultFormat": "german",
-      "fontMode": "inter"
-    },
-    {
-      "id": "flow-hybrid",
-      "path": "test/flow-hybrid.html",
-      "query": "test=1&still=1",
-      "timeoutMs": 90000,
-      "expectedAssertions": 390,
-      "januaryAssertions": 390,
-      "viewport": {
-        "width": 1800,
-        "height": 1100
-      },
-      "resultFormat": "german",
-      "fontMode": "inter"
-    },
-    {
-      "id": "flow-hybrid-phone",
-      "path": "test/flow-hybrid.html",
-      "query": "test=1&still=1&phone=1",
-      "timeoutMs": 45000,
-      "expectedAssertions": 28,
-      "januaryAssertions": 28,
-      "viewport": {
-        "width": 430,
         "height": 1000
       },
       "resultFormat": "german",
@@ -2245,12 +2214,10 @@
         "wizard",
         "wizard-devices",
         "wizard-stats",
-        "wizard-room",
-        "flow-hybrid",
-        "flow-hybrid-phone"
+        "wizard-room"
       ],
-      "nominalChecks": 923,
-      "scenarios": 46
+      "nominalChecks": 505,
+      "scenarios": 44
     },
     {
       "id": "S4",
@@ -2429,13 +2396,11 @@
         "room-kaskade-ohne",
         "v0452-wishes",
         "v0480-wishes",
-        "wizard",
-        "flow-hybrid",
-        "flow-hybrid-phone"
+        "wizard"
       ],
-      "nominalChecks": 515,
-      "timeoutMs": 915000,
-      "planningMs": 1395000
+      "nominalChecks": 97,
+      "timeoutMs": 780000,
+      "planningMs": 1180000
     },
     {
       "id": "S3-3",
@@ -2567,5 +2532,13 @@
     "package": "@fontsource-variable/inter@5.3.0",
     "integrity": "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="
   },
-  "nominalChecks": 2411
+  "nominalChecks": 1993,
+  "auxiliaryFiles": [
+    {
+      "path": "test/flow-hybrid.html"
+    },
+    {
+      "path": "test/flow-hybrid-native.html"
+    }
+  ]
 }

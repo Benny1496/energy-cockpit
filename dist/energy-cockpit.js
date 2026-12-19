@@ -1783,10 +1783,14 @@ WD.flowHybridView = (() => {
   });
   function project(config, states, options = {}) {
     // Der Aufrufer liefert die echte Kartenbreite, nicht die Bildschirmbreite.
-    const normalized = WD.flowHybrid.normalize(config,
-      config?.compact === 'auto' && Number.isFinite(options.width) && options.width > 0 && options.width < 600 ? 'compact' : 'normal');
+    // Der native Renderer unterstützt dieselben Messgrenzen auch in seiner 3D-/Schmal-Anordnung.
+    // Nur Darstellungsoptionen neutralisieren; Topologie und Sensorvertrag unverändert prüfen.
+    const normalized = options.nativeLayout
+      ? WD.flowHybrid.normalize(config && { ...config, style: 'flach', compact: false }, 'normal')
+      : WD.flowHybrid.normalize(config,
+        config?.compact === 'auto' && Number.isFinite(options.width) && options.width > 0 && options.width < 600 ? 'compact' : 'normal');
     if (normalized.mode !== 'hybrid') return { mode: normalized.mode, issues: normalized.issues || [] };
-    if (config.compact === 'auto' && !(Number.isFinite(options.width) && options.width > 0)) {
+    if (!options.nativeLayout && config.compact === 'auto' && !(Number.isFinite(options.width) && options.width > 0)) {
       return { mode: 'pending', issues: ['view'] };
     }
     const { model: m } = WD.flowHybrid.calculate(normalized, states, options.policy);
@@ -1845,58 +1849,51 @@ WD.flowHybridView = (() => {
 
 
 /* ---- flow-hybrid-ui.js ---- */
-/* Normale AC/DC-Ansicht (#145). Die Bestands-CSS bleibt die Grundlage.
- * Alle Hauptleistungen und Richtungen stammen ausschließlich aus flowHybridView. */
+/* AC/DC-Hybrid: native Kartenstruktur und Original-3D-Renderer.
+ * Layout-/Integrationspilot, Messwerte ausschliesslich aus flowHybridView. */
 WD.flowHybridUI = (() => {
   const { esc, T, PAL, rgb } = WD;
   const CSS = `
-.hy .hy-stage{padding-bottom:164px}
-.hy .hy-layout{grid-template-columns:minmax(0,1fr) minmax(150px,1fr) minmax(0,1fr);grid-template-areas:"pv hub grid" "pv2 hub bat";gap:24px clamp(86px,8vw,125px)}
-.hy .hy-layout>.node{align-self:stretch}
-.hy .hy-layout [data-slot="pv-top"]{grid-area:pv}
-.hy .hy-layout [data-slot="pv-bottom"]{grid-area:pv2}
-.hy .hy-layout [data-slot="grid-top"]{grid-area:grid}
-.hy .hy-layout [data-slot="battery-bottom"]{grid-area:bat}
-.hy .hy-layout>.hub-wrap{grid-area:hub;align-self:center;min-width:0}
-.hy .hy-layout .val{min-width:0;flex-wrap:wrap;gap:3px}
-.hy .hy-layout .num{min-width:0;overflow-wrap:anywhere}
-.hy .hy-layout .unit{white-space:nowrap;margin-left:2px}
-.hy .hy-layout .core .val{justify-content:center}
-.hy .hy-layout .hub-lbl{letter-spacing:.08em;overflow-wrap:anywhere}
-.hy .hy-ac-label{font-size:.72rem;color:rgb(var(--mut));text-align:center;margin:10px 0 0}
-.hy .hy-line-label,.hy .hy-rail-label{fill:var(--txt);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg0);stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}
-.hy .hy-rail-label{fill:rgb(var(--mut));font-weight:500}
-.hy .hy-rail{stroke:rgba(var(--mut),.6);stroke-width:2;fill:none;stroke-dasharray:3 3}
-.hy .hy-boundary{stroke:rgb(var(--mut));stroke-width:1.5}
-.hy .hy-arrow{fill:rgb(var(--c))}
-.hy .link.known .track{stroke:rgba(var(--c),.45)}
-.hy .link.unknown .track{stroke:rgba(var(--mut),.4);stroke-dasharray:3 5}
-.hy .hy-measurements{margin-top:8px;color:var(--txt);border-top:1px solid var(--stroke);padding-top:10px;font-size:.8rem}
-.hy .hy-measurements summary{cursor:pointer;color:rgb(var(--mut))}
-.hy .hy-detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--stroke)}
-.hy .hy-detail-row b{font-variant-numeric:tabular-nums}
-.hy .hy-detail-row button{font:inherit;background:var(--glass);color:var(--txt);border:1px solid var(--stroke);border-radius:8px;padding:4px 7px;cursor:pointer;overflow-wrap:anywhere;text-align:left}
-.hy .hy-note{font-size:.76rem;line-height:1.4;color:rgb(var(--mut));margin-top:8px}
-.hy .hy-error{padding:10px 0;line-height:1.5;overflow-wrap:anywhere}
-.hy .hy-consumers,.hy .hy-groups{margin-top:18px}
-.hy .hy-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
-.hy .hy-group-rows{margin-top:9px}
-.hy .hy-group-rows .sr{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;line-height:1.5;flex-wrap:wrap}
-.hy .hy-group-rows .sr b{font-variant-numeric:tabular-nums}
-.hy .hy-point{font-size:.72rem;color:rgb(var(--mut));line-height:1.35;margin-top:8px}
-.hy .hy-approx{font-size:.7em;color:rgb(var(--mut))}
-.hy .hy-consumers .val,.hy .hy-groups .val{flex-wrap:wrap}
-.hy.narrow .hy-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hub hub" "pv grid" "pv2 bat";gap:58px 34px}
-.hy.narrow .hy-layout>.hub-wrap{min-height:180px}
-.hy.narrow .hy-layout>.node{padding:11px 10px;border-radius:17px}
-.hy.narrow .hy-layout .ico{width:26px;height:26px;margin-right:5px}
-.hy.narrow .hy-layout .num{font-size:calc(1.35rem*var(--vs,1))}
-.hy.narrow .hy-layout .core .num{font-size:calc(1.65rem*var(--vs,1)*var(--hs,1))}
-.hy.narrow .hy-layout .tag{font-size:.58rem;padding:3px 6px;max-width:100%;overflow-wrap:anywhere}
-.hy.narrow .hy-layout .n-top{font-size:.65rem;letter-spacing:0}
-.hy.narrow .hy-line-label,.hy.narrow .hy-rail-label{font-size:11px}
+/* Nur Hybridkarten. Natives Vier-Kachel-Raster, zwei gleich hohe Rasterzeilen. */
+.wrap.hy .layout{grid-template-areas:"pv hub grid" "pv2 hub bat";grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr 1fr;align-items:stretch;margin-bottom:38px}
+.wrap.hy .layout>.node{align-self:stretch}
+.wrap.hy .layout>.hub-wrap{grid-area:hub;align-self:center;min-width:0}
+.wrap.hy .layout .val{min-width:0;flex-wrap:wrap}
+.wrap.hy .seg{visibility:hidden}
+.wrap.hy .hy-approx{font-size:.7em;color:rgb(var(--mut))}
+.wrap.hy .hy-line-label,.wrap.hy .hy-rail-label{fill:var(--txt);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg0);stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle}
+.wrap.hy .hy-rail-label{fill:rgb(var(--mut));font-weight:500;font-size:10px}
+.wrap.hy .hy-rail{stroke:rgba(var(--mut),.6);stroke-width:1.5;fill:none;stroke-dasharray:3 3}
+.wrap.hy .hy-boundary{stroke:rgb(var(--mut));stroke-width:1.5}
+.wrap.hy .hy-arrow{fill:rgb(var(--c))}
+.wrap.hy .link.known .track{stroke:rgba(var(--c),.45)}
+.wrap.hy .link.unknown .track{stroke:rgba(var(--mut),.4);stroke-dasharray:3 5}
+.wrap.hy .hy-measurements{margin-top:8px;color:var(--txt);border-top:1px solid var(--stroke);padding-top:10px;font-size:.8rem}
+.wrap.hy .hy-measurements summary{cursor:pointer;color:rgb(var(--mut))}
+.wrap.hy .hy-detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--stroke)}
+.wrap.hy .hy-detail-row b{font-variant-numeric:tabular-nums}
+.wrap.hy .hy-detail-row button{font:inherit;background:var(--glass);color:var(--txt);border:1px solid var(--stroke);border-radius:8px;padding:4px 7px;cursor:pointer;overflow-wrap:anywhere;text-align:left}
+.wrap.hy .hy-note{font-size:.76rem;line-height:1.4;color:rgb(var(--mut));margin-top:8px}
+.wrap.hy .hy-point{font-size:.68rem;color:rgb(var(--mut));line-height:1.3}
+.wrap.hy .hy-point:empty{display:none}
+/* Auch bei gesetzten groups_columns muss die Gerätespalte in ihre eigene Kachel passen. */
+.wrap.hy .groups.gc-fixed .its{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.wrap.hy.narrow .layout.gr.gr-bat.has-pv2{grid-template-areas:"pv hub grid" "pv2 hub bat";grid-template-rows:1fr 1fr;grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1fr);gap:14px 8px;margin-bottom:40px}
+.wrap.hy.narrow .layout>.node{padding:9px 7px;border-radius:17px}
+.wrap.hy.narrow .layout .num{font-size:calc(1.20rem*var(--vs,1))}
+.wrap.hy.narrow .layout .core .num{font-size:calc(1.15rem*var(--vs,1)*var(--hs,1))}
+.wrap.hy.narrow .layout .unit{font-size:calc(.68rem*var(--vs,1));margin-left:3px}
+.wrap.hy.narrow .layout .tag{font-size:calc(.54rem*var(--ts,1));letter-spacing:.02em;padding:2px 5px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.wrap.hy.narrow .layout .n-top{font-size:calc(.58rem*var(--ts,1));letter-spacing:.04em}
+.wrap.hy.narrow .layout .val{margin-top:7px;gap:1px}
+.wrap.hy.narrow.s3d .node.d3tall>.o3d svg{height:60px;margin-bottom:4px}
+.wrap.hy.narrow .layout .sub,.wrap.hy.narrow .layout .soc-row{font-size:.64rem;line-height:1.3}
+.wrap.hy.narrow .layout .hy-point{font-size:.59rem}
+.wrap.hy.narrow .hub .core .hico{width:24px;height:24px;border-radius:8px;margin-bottom:2px}
+.wrap.hy.narrow .hub .core .hico ha-icon{--mdc-icon-size:16px}
+.wrap.hy.narrow .hy-line-label{font-size:9px}
+.wrap.hy.narrow .hy-rail-label{font-size:8px}
 `;
-
   const list = (v) => Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v).sort((a,b) => a-b).map(k => v[k]) : [];
   const entity = (id) => typeof id === 'string' && /^[a-z][a-z0-9_]*\.[a-z0-9_]+$/.test(id) ? id : '';
   const src = (card, id) => entity(id) && card._hass?.states?.[id] ? id : '';
@@ -1963,8 +1960,8 @@ WD.flowHybridUI = (() => {
     card._hyBound = true;
     const act = (e) => {
       if (!card._hybrid || !e.target.closest) return;
-      const nav = e.target.closest('[data-hy-nav]');
-      if (nav) { WD.haNavigate(nav.dataset.hyNav); return; }
+      const nav = e.target.closest('[data-nav]');
+      if (nav) { WD.haNavigate(nav.dataset.nav); return; }
       const target = e.target.closest('[data-hy-e]');
       if (!target || !src(card, target.dataset.hyE)) return;
       card.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: target.dataset.hyE }, bubbles: true, composed: true }));
@@ -1976,199 +1973,198 @@ WD.flowHybridUI = (() => {
       }
     });
   }
-  function appearance(card) {
-    const c = card._c, p = card._pal || PAL;
-    const scale = (v) => {
-      const n = parseFloat(String(v).replace(',','.'));
-      return Number.isFinite(n) && n > 0 ? Math.min(4,Math.max(.5,n)) : 0;
-    };
-    const ts = scale(c.text_size), ls = scale(c.label_size) || ts, hs = scale(c.home_size);
-    return { cls: [c.text_size === 'gross' ? 'ts-l' : c.text_size === 'sehr_gross' ? 'ts-xl' : '',
-      c.animations === 'always' || c.animations === 'immer' ? 'anim-on' : card._animOff() ? 'anim-off' : '',
-      card._vis === false ? 'ec-paused' : ''].filter(Boolean).join(' '),
-      style: (ls ? '--ts:'+ls+';' : '') + (ts ? '--vs:'+ts+';' : '') + (hs ? '--hs:'+hs+';' : '') +
-        '--pv:'+p.pv+';--imp:'+p.imp+';--exp:'+p.exp+';--bat:'+p.bat+';--home:'+p.home+';' };
-  }
-  function render(card, view, nativeCSS) {
-    const c = card._c, p = card._pal || PAL, look = appearance(card);
-    const title = '<header><div class="title"><span class="live"></span>'+esc(c.title || T('flow.title'))+'<span class="clock"></span></div>'+
-      (c.nav_path ? '<button class="navbtn" type="button" data-hy-nav="'+esc(c.nav_path)+'">'+esc(c.nav_label || T('flow.next'))+'</button>' : '')+'</header>';
-    let body;
-    if (view.mode !== 'hybrid') {
-      body = '<div class="hy-error" role="status">'+esc(T('hy.mode.'+view.mode))+
-        (view.issues?.length && view.mode !== 'pending' ? '<div class="hy-note">'+esc(view.issues.join(', '))+'</div>' : '')+'</div>';
-    } else {
-      const tiles = view.tiles.map(t => {
-        const co = tileConf(c,t), cls = t.slot === 'pv-top' ? 'pv' : t.slot === 'pv-bottom' ? 'pv2' : t.key === 'battery' ? 'bat' : 'grid';
-        const soc = t.key === 'battery' && co.soc ? '<div class="socbox"><div class="soc"><div class="soc-fill"></div></div><div class="soc-row"><span>'+esc(T('flow.soc'))+'</span><b class="soc-txt">—</b></div></div>' : '';
-        return '<div class="node '+cls+'" data-k="'+esc(t.key)+'" data-slot="'+esc(t.slot)+'" style="--c:'+tileColor(p,t)+'">'+
-          '<div class="n-top"><span class="ico"><ha-icon icon="'+esc(co.icon || tileIcon(t))+'"></ha-icon></span><span class="lbl" title="'+esc(tileName(c,t))+'">'+esc(tileName(c,t))+'</span></div>'+
-          val+'<div class="tag"></div><div class="hy-point"></div>'+soc+'</div>';
-      }).join('');
-      const svg = '<svg class="links hy-links" aria-label="'+esc(T('hy.connections'))+'">'+
-        '<path class="hy-rail"/><line class="hy-boundary"/><text class="hy-rail-label hy-bus-text"></text><text class="hy-rail-label hy-wr-text"></text>'+
-        view.lines.map(l=>'<g class="link" data-l="'+esc(l.key)+'"><title></title><path class="track"/><path class="flow"/><path class="hy-arrow"/><text class="hy-line-label"></text></g>').join('')+'</svg>';
-      const hub = '<div class="hub-wrap"><div class="hub" data-k="home"><svg viewBox="0 0 120 120"><circle class="orbit" cx="60" cy="60" r="58.5"/><circle class="ring-bg" cx="60" cy="60" r="52"/></svg>'+
-        '<div class="core"><span class="hico"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon></span>'+val+
-        '<div class="hub-lbl">'+esc(c.home?.name || T('flow.home'))+'</div></div></div><span class="hy-ac-label">'+esc(T('hy.ac-bus'))+'</span></div>';
-      const consumers = list(c.consumers).filter(x=>x?.entity);
-      const groups = list(c.consumer_groups).filter(x=>x && (x.name || x.entity || list(x.items).length));
-      card._hyConsumers = consumers; card._hyGroups = groups;
-      const cMarkup = consumers.map((x,i)=>'<div class="cons" data-hy-c="'+i+'" style="--c:'+rgb(x.color,'167,139,250')+'"><span class="ico"><ha-icon icon="'+esc(x.icon || 'mdi:power-plug')+'"></ha-icon></span><div class="c-txt"><span class="lbl" title="'+esc(x.name || x.entity)+'">'+esc(x.name || x.entity)+'</span>'+val+'</div></div>').join('');
-      const gMarkup = groups.map((x,i)=>'<div class="grp" data-hy-g="'+i+'" style="--c:'+rgb(x.color,'167,139,250')+'"><div class="g-hd"><span class="ico"><ha-icon icon="'+esc(x.icon || 'mdi:door')+'"></ha-icon></span><span class="lbl">'+esc(x.name || T('flow.cons_total'))+'</span></div>'+val+
-        '<div class="its hy-group-rows">'+list(x.items).filter(y=>y?.entity).map((y,j)=>'<div class="sr" data-hy-i="'+j+'"><span>'+esc(y.name || y.entity)+'</span><b>—</b></div>').join('')+'</div></div>').join('');
-      body = '<div class="stage hy-stage">'+svg+'<div class="layout hy-layout">'+tiles+hub+'</div></div>'+
-        (cMarkup ? '<div class="consumers hy-consumers">'+cMarkup+'</div>' : '')+(gMarkup ? '<div class="groups hy-groups">'+gMarkup+'</div>' : '')+
-        '<details class="hy-measurements"><summary>'+esc(T('hy.measurements'))+'</summary><div class="hy-detail-body"></div><div class="hy-note">'+esc(T('hy.no-mix'))+'</div></details>';
+  const project = (config,states,width) => WD.flowHybridView.project(config,states,{width,nativeLayout:true});
+  // Die originale Kartenstruktur kennt pv und pv2 als visuelle Slots. Original-Sensorrollen
+  // bleiben in _hyConfig; kein Vertauschen von Messgrenzen in der Leistungsberechnung.
+  function nativeConfig(config) {
+    const v = project(config,{},0);
+    if(v.mode !== 'hybrid') return null;
+    const c = JSON.parse(JSON.stringify(config));
+    delete c.pv; delete c.pv2;
+    for(const t of v.tiles) {
+      if(t.slot === 'pv-top' || t.slot === 'pv-bottom'){
+        const k=t.slot==='pv-top'?'pv':'pv2';
+        c[k]={...config[t.key],entity:t.entity,name:tileName(config,t)};
+      }
     }
-    card.shadowRoot.innerHTML = '<style>'+nativeCSS+CSS+'</style><ha-card><div class="wrap hy '+look.cls+'" data-hybrid-mode="'+esc(view.mode)+'" style="'+look.style+'">'+title+body+'</div></ha-card>';
-    card._hyMode = view.mode; card._hyLang = WD.state.lang;
-    card._hyCSS = nativeCSS; card._hyDetails = null;
-    bind(card); card._observe(); card._clock(); card._forceFit = true;
+    c.grid_side='right';c.pv2_side='left';
+    // Unbelegte historische Rest-/Quellanteile werden nicht als Legacy-AC-Ergebnis angezeigt.
+    c.rest=false;c.hide_rest=true;c.show_rest=false;c.show_share=false;
+    // Warum?-Dialog benutzt noch AC-Herkunftsberechnungen; Messpunkte werden stattdessen im Hybrid-Detail gezeigt.
+    c.why=false;
+    return c;
   }
-  function detailMarkup(card, v) {
-    const row = (name, p, id, sources=[]) => {
-      const n = esc(name);
-      const btn = (e, text) => src(card,e) ? '<button type="button" data-hy-e="'+esc(e)+'">'+esc(text)+'</button>' : esc(text);
-      return '<div class="hy-detail-row"><span>'+ (id ? btn(id,name) : n) + (sources.length > 1 ? ' · '+sources.map(e=>btn(e,e)).join(' / ') : '')+
-        '</span><b>'+esc(label(card,p))+' · '+esc(status(p))+'</b></div>';
-    };
-    let out = '';
-    for (const t of v.tiles) for (const d of t.details) out += row(tileName(card._c,t)+' · '+pointName(d.point),d,d.entity,d.sources);
-    out += row(T('flow.home'),v.home,v.home.entity);
-    for (const l of v.lines) if (l.key.startsWith('inverter') && l.showValue) {
-      const id = l.key === 'inverterAc' ? card._c.inverter.entity : card._c.inverter.dc_entity;
-      out += row(lineName(l),l,id);
+  const keyOf=t=>t.slot==='pv-top'?'pv':t.slot==='pv-bottom'?'pv2':t.key==='battery'?'bat':t.key;
+  const nodeOf=(card,t)=>card._$('[data-k="'+keyOf(t)+'"]');
+  const svgNode=(name,attrs={})=>{const el=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;};
+  function render(card,v,nativeCSS){
+    const c=card._c;
+    if(v.mode!=='hybrid'){
+      card.shadowRoot.innerHTML='<style>'+nativeCSS+CSS+'</style><ha-card><div class="wrap hy" data-hybrid-mode="'+esc(v.mode)+'"><header><div class="title">'+esc(c.title||T('flow.title'))+'</div></header><div role="status">'+esc(T('hy.mode.'+v.mode))+'</div><div class="hy-note">'+esc((v.issues||[]).join(', '))+'</div></div></ha-card>';
+      card._hyMode=v.mode;card._hyLang=WD.state.lang;card._observe();return;
     }
+    // Einziger Kartenaufbau: der echte native Renderer inkl. .o3d, Verbraucher und Gruppen.
+    card._withPal(()=>card._build0());
+    const wrap=card._$('.wrap'), layout=card._$('.layout');
+    wrap.classList.add('hy');wrap.dataset.hybridMode='hybrid';
+    card._$('style').textContent+=CSS;
+    layout.classList.add('hy-layout');
+    // Die Legacy-Pfade werden vor dem ersten Paint ersetzt. Verbraucherpfade behalten
+    // den originären Layout- und Animationscode.
+    card._links=card._links.filter(x=>{
+      if(/^(c\d+|g\d+|bundle|gas|sth|water\d*)$/.test(x.k))return true;
+      x.g?.remove();return false;
+    });
+    const svg=card._$('svg.links');
+    svg.classList.add('hy-links');
+    svg.append(svgNode('path',{class:'hy-rail'}),svgNode('line',{class:'hy-boundary'}),svgNode('text',{class:'hy-rail-label hy-bus-text'}),svgNode('text',{class:'hy-rail-label hy-wr-text'}));
+    for(const l of v.lines){
+      const g=svgNode('g',{class:'link hy-line','data-l':l.key});
+      g.append(svgNode('title'),svgNode('path',{class:'track'}),svgNode('path',{class:'flow'}),svgNode('path',{class:'hy-arrow'}),svgNode('text',{class:'hy-line-label'}));svg.append(g);
+    }
+    for(const t of v.tiles){
+      const el=nodeOf(card,t);if(!el)continue;
+      el.dataset.slot=t.slot;el.dataset.hyRole=t.key;
+      el.querySelector('.val').insertAdjacentHTML('afterbegin','<span class="hy-approx" hidden>≈</span>');
+      el.querySelector('.tag').insertAdjacentHTML('afterend','<div class="hy-point"></div>');
+    }
+    const home=card._$('.hub');home.dataset.hyRole='home';home.querySelector('.core .val').insertAdjacentHTML('afterbegin','<span class="hy-approx" hidden>≈</span>');
+    // Ring und Original-Legende bleiben erhalten, unbekannte Anteile werden nicht erfunden.
+    const details=document.createElement('details');details.className='hy-measurements';
+    details.innerHTML='<summary>'+esc(T('hy.measurements'))+'</summary><div class="hy-detail-body"></div><div class="hy-note">'+esc(T('hy.no-mix'))+'</div>';
+    wrap.append(details);
+    card._hyMode=v.mode;card._hyLang=WD.state.lang;card._hyCSS=nativeCSS;card._hyDetails=null;
+    bind(card);card._observe();card._forceFit=true;
+  }
+  function detailMarkup(card,v){
+    const raw=card._hyConfig;
+    const row=(name,p,id,sources=[])=>{
+      const btn=(e,t)=>src(card,e)?'<button type="button" data-hy-e="'+esc(e)+'">'+esc(t)+'</button>':esc(t);
+      return '<div class="hy-detail-row"><span>'+(id?btn(id,name):esc(name))+(sources.length>1?' · '+sources.map(e=>btn(e,e)).join(' / '):'')+'</span><b>'+esc(label(card,p))+' · '+esc(status(p))+'</b></div>';
+    };
+    let out='';
+    for(const t of v.tiles)for(const d of t.details)out+=row(tileName(raw,t)+' · '+pointName(d.point),d,d.entity,d.sources);
+    out+=row(T('flow.home'),v.home,v.home.entity);
+    for(const l of v.lines)if(l.key.startsWith('inverter')&&l.showValue)out+=row(lineName(l),l,l.key==='inverterAc'?raw.inverter.entity:raw.inverter.dc_entity);
     return out;
   }
-  function update(card, nativeCSS, force = false) {
-    if (!card._hybrid || !card._c) return;
-    const width = card.getBoundingClientRect().width, h = card._hass || {states:{}};
-    const states = h.states || {};
-    const v = WD.flowHybridView.project(card._c, states, {width});
-    card._hyView = v;
-    if (force || card._hyMode !== v.mode || card._hyLang !== WD.state.lang || !card._$('.hy')) render(card,v,nativeCSS);
-    if (v.mode !== 'hybrid') { card._schedLayout(); return; }
-    const p = card._pal || PAL;
-    for (const t of v.tiles) {
-      const el = card._$('[data-k="'+t.key+'"]');
-      if (!el) continue;
-      value(card,el,t);
-      el.dataset.point = t.point || '';
-      el.dataset.direction = t.direction;
-      el.classList.toggle('on',t.valueW !== null && t.valueW !== 0);
+  function update(card,nativeCSS,force=false){
+    if(!card._hybrid||!card._hyConfig)return;
+    const c=card._c, raw=card._hyConfig,h=card._hass||{states:{}},states=h.states||{},width=card.getBoundingClientRect().width;
+    const v=project(raw,states,width);card._hyView=v;
+    if(force||card._hyMode!==v.mode||card._hyLang!==WD.state.lang||!card._$('.hy'))render(card,v,nativeCSS);
+    if(v.mode!=='hybrid')return;
+    const p=card._pal||PAL;let soc=null;
+    for(const t of v.tiles){
+      const el=nodeOf(card,t);if(!el)continue;
+      value(card,el,t);el.dataset.point=t.point||'';el.dataset.direction=t.direction;
+      el.classList.toggle('on',t.valueW!==null&&t.valueW!==0);
       el.style.setProperty('--c',tileColor(p,t));
-      const tag = t.direction === 'unknown' ? T('hy.unavailable') : T('tag.'+t.direction);
+      const tag=t.direction==='unknown'?T('hy.unavailable'):t.key==='battery'&&t.direction==='idle'?T('tag.standby'):T('tag.'+t.direction);
       card._set('.tag',tag,false,el);
-      card._set('.hy-point',t.point ? pointName(t.point) : T('hy.unavailable'),false,el);
-      const co = tileConf(card._c,t);
-      tap(card,el,t.key === 'battery' && co.tap === 'soc' ? co.soc : t.entity);
-      if (t.key === 'battery') {
-        const soc = numberOf(states[co.soc]), valid = good(soc) && soc >= 0 && soc <= 100;
-        const fill = el.querySelector('.soc-fill');
-        if (fill) fill.style.width = valid ? soc+'%' : '0%';
-        card._set('.soc-txt',valid ? Math.round(soc)+' %' : '—',false,el);
+      card._set('.hy-point',t.coupling==='dc'&&t.key!=='battery'?pointName(t.point):'',false,el);
+      const co=tileConf(raw,t);
+      tap(card,el,t.key==='battery'&&co.tap==='soc'?co.soc:t.entity);
+      if(t.key==='battery'){
+        const n=numberOf(states[co.soc]);soc=good(n)&&n>=0&&n<=100?n:null;
+        const fill=el.querySelector('.soc-fill');
+        if(fill){fill.style.width=(soc??0)+'%';fill.style.setProperty('--sc',tileColor(p,t));}
+        card._set('.soc-txt',soc===null?'—':Math.round(soc)+' %',false,el);
+        card._set('.soc-big .num',soc===null?'—':String(Math.round(soc)),false,el);
+        if(h.states&&t.valueW!==null)card._set('.sub',card._batForecast(t.valueW,soc,co,0),true,el);
+        else card._set('.sub','',false,el);
         tap(card,el.querySelector('.socbox'),co.soc);
       }
     }
-    const home = card._$('.hub');
-    value(card,home,v.home); tap(card,home,v.home.entity);
-    for (const l of v.lines) {
-      const g = card._$('g[data-l="'+l.key+'"]'); if (!g) continue;
-      g.dataset.valueW = l.valueW === null ? '' : String(l.valueW);
-      g.dataset.status = l.status; g.dataset.direction = l.direction;
-      g.dataset.forward = l.forward === null ? '' : String(l.forward);
-      g.classList.toggle('known',l.valueW !== null);
-      g.classList.toggle('unknown',l.valueW === null);
-      g.classList.toggle('on',l.animate);
-      g.classList.toggle('rev',l.forward === false);
-      g.style.setProperty('--c',lineColor(p,l));
-      const title = lineName(l)+(l.showValue ? ': '+label(card,l)+' · '+status(l) : '');
-      card._set('title',title,false,g);
-      card._set('.hy-line-label',l.showValue ? label(card,l) : '',false,g);
+    const home=card._$('.hub');value(card,home,v.home);tap(card,home,v.home.entity);
+    if(card._s3d){
+      const get=slot=>v.tiles.find(t=>t.slot===slot)?.valueW??null;
+      // Originale SVGs für Module, Netz, Speicher, Haus und Bäume. Ring ohne
+      // Herkunftsanteile: neutrale Grundellipse statt erfundener PV-/Akku-Prozente.
+      card._withPal(()=>card._draw3d({pv1:get('pv-top'),pv2:get('pv-bottom'),grid:get('grid-top'),home:v.home.valueW??0,bats:c.battery?[{b:c.battery,i:0,p:get('battery-bottom'),soc}]:[],src:{pv:0,bat:0,imp:0},util:{}}));
     }
-    (card._hyConsumers || []).forEach((x,i) => {
-      const el = card._$('[data-hy-c="'+i+'"]'), p = consumer(states,x);
-      value(card,el,p); el.classList.toggle('on',good(p.valueW) && p.valueW>0); tap(card,el,x.tap_entity || x.entity);
+    for(const l of v.lines){
+      const g=card._$('g.hy-line[data-l="'+l.key+'"]');if(!g)continue;
+      g.dataset.valueW=l.valueW===null?'':String(l.valueW);g.dataset.status=l.status;g.dataset.direction=l.direction;
+      g.classList.toggle('known',l.valueW!==null);g.classList.toggle('unknown',l.valueW===null);
+      g.classList.toggle('on',l.animate);g.classList.toggle('rev',l.forward===false);
+      g.style.setProperty('--c',lineColor(p,l));
+      g.style.setProperty('--d',(18/(22+120*Math.min(1,Math.sqrt(Math.abs(l.valueW||0)/8000)))).toFixed(2)+'s');
+      card._set('title',lineName(l)+(l.showValue?': '+label(card,l)+' · '+status(l):''),false,g);
+      card._set('.hy-line-label',l.showValue?label(card,l):'',false,g);
+    }
+    let sum=0,allKnown=true;
+    const add=r=>{if(r.valueW===null)allKnown=false;else sum+=r.valueW;};
+    (c.consumers||[]).forEach((x,i)=>{
+      const el=card._$('[data-k="c'+i+'"]'),r=consumer(states,x);if(!el)return;
+      value(card,el,r);el.classList.toggle('on',good(r.valueW)&&r.valueW>0);tap(card,el,x.tap_entity||x.entity);
+      card._link('c'+i,good(r.valueW)&&r.valueW>0,false,rgb(x.color,'167,139,250'),r.valueW);add(r);
     });
-    (card._hyGroups || []).forEach((x,i) => {
-      const el = card._$('[data-hy-g="'+i+'"]'), items = list(x.items).filter(y=>y?.entity), parts = items.map(y=>consumer(states,y));
-      const sum = parts.length && parts.every(p=>good(p.valueW)) ? parts.reduce((a,p)=>a+p.valueW,0) : null;
-      const own = powerOf(states,x.entity);
-      const p = reading(x.entity ? good(own) && own>=0 ? own : null : good(sum) ? sum : null,!x.entity && good(sum));
-      value(card,el,p); el.classList.toggle('on',good(p.valueW) && p.valueW>0); tap(card,el,x.entity);
-      items.forEach((y,j)=>{const row=el.querySelector('[data-hy-i="'+j+'"]'); card._set('b',label(card,parts[j]),false,row); tap(card,row,y.entity);});
+    (c.consumer_groups||[]).forEach((x,i)=>{
+      const el=card._$('[data-k="g'+i+'"]'),items=list(x.items),parts=items.map(y=>consumer(states,y));if(!el)return;
+      const own=powerOf(states,x.entity),s=parts.length&&parts.every(y=>good(y.valueW))?parts.reduce((a,y)=>a+y.valueW,0):null;
+      const r=reading(x.entity?good(own)&&own>=0?own:null:s,!x.entity&&good(s));
+      if(!el.querySelector('.hy-approx'))el.querySelector('.val').insertAdjacentHTML('afterbegin','<span class="hy-approx" hidden>≈</span>');
+      value(card,el,r);el.classList.toggle('on',good(r.valueW)&&r.valueW>0);tap(card,el,x.entity);
+      items.forEach((y,j)=>{const row=el.querySelector('[data-i="'+i+'-'+j+'"]');if(row){card._set('b',label(card,parts[j]),false,row);tap(card,row,y.entity);}});
+      card._link('g'+i,good(r.valueW)&&r.valueW>0,false,rgb(x.color,'167,139,250'),r.valueW);add(r);
     });
-    const details = detailMarkup(card,v);
-    if (card._hyDetails !== details) { card._set('.hy-detail-body',details,true); card._hyDetails = details; }
-    card._clock(); card._schedLayout();
+    if(card._sam){card._set('.sam-w',allKnown?'≈ '+card._fW(sum):'—');card._link('bundle',allKnown&&sum>0,false,p.home,sum);}
+    const details=detailMarkup(card,v);if(card._hyDetails!==details){card._set('.hy-detail-body',details,true);card._hyDetails=details;}
+    card._clock();card._schedLayout();
   }
-  function layout(card) {
-    const wrap = card._$('.hy'), width = card.getBoundingClientRect().width;
-    if (!wrap || !width) return;
-    const expected = WD.flowHybridView.project(card._c,card._hass?.states || {},{width}).mode;
-    if (expected !== card._hyMode) { update(card,card._hyCSS,true); return; }
-    wrap.classList.toggle('wide',width>=900); wrap.classList.toggle('narrow',width<760);
-    if (expected !== 'hybrid') return;
-    const stage = card._$('.hy-stage'), svg = card._$('.hy-links'), hub = card._$('.hub'), grid = card._$('.hy-layout');
-    if (!stage || !svg || !hub || !grid) return;
-    const k = card._fit(), sr=stage.getBoundingClientRect();
-    const box = el => { const r=el.getBoundingClientRect(); return { l:(r.left-sr.left)/k,r:(r.right-sr.left)/k,t:(r.top-sr.top)/k,b:(r.bottom-sr.top)/k,x:(r.left+r.width/2-sr.left)/k,y:(r.top+r.height/2-sr.top)/k }; };
-    const H=box(hub), G=box(grid), cx=H.x, base=G.b, bus=base+134, conv=base+69, narrow=width<760;
-    svg.setAttribute('viewBox','0 0 '+(sr.width/k)+' '+(sr.height/k));
-    const nodes=Object.fromEntries(card._hyView.tiles.map(t=>[t.key,box(card._$('[data-k="'+t.key+'"]'))]));
-    const dc=card._hyView.tiles.find(t=>t.coupling==='dc' && t.slot==='pv-bottom');
-    const dcX=dc?nodes[dc.key].x:cx, batX=nodes.battery?.x ?? cx;
-    const rail=svg.querySelector('.hy-rail'), mark=svg.querySelector('.hy-boundary');
-    rail.setAttribute('d','M'+Math.min(cx,dcX,batX)+','+bus+' H'+Math.max(cx,dcX,batX));
-    mark.setAttribute('x1',cx-8);mark.setAttribute('x2',cx+8);mark.setAttribute('y1',conv);mark.setAttribute('y2',conv);
-    const pos=(el,x,y,t)=>{ el.setAttribute('x',x);el.setAttribute('y',y);if(t!==undefined && el.textContent!==t)el.textContent=t; };
-    pos(svg.querySelector('.hy-bus-text'),cx,bus+19,T('hy.dc-bus'));
-    pos(svg.querySelector('.hy-wr-text'),cx-50,conv,T('hy.converter'));
+  function layout(card){
+    if(card._hyMode!=='hybrid'||!card._hyView)return;
+    // Native Skalierung, SVG-Koordinaten und Verbraucherpfade zuerst.
+    card._layoutNative();
+    const st=card._$('.stage'),svg=card._$('svg.links'),h=card._$(card._s3d?'.hub .o3d':'.hub'),grid=card._$('.layout');
+    if(!st||!svg||!h||!grid)return;
+    const k=card._scale||1,sr=st.getBoundingClientRect();
+    const box=el=>{const r=el.getBoundingClientRect();return {l:(r.left-sr.left)/k,r:(r.right-sr.left)/k,t:(r.top-sr.top)/k,b:(r.bottom-sr.top)/k,x:(r.left+r.width/2-sr.left)/k,y:(r.top+r.height/2-sr.top)/k,w:r.width/k};};
+    const H=box(h),G=box(grid),cx=H.x,rs=card._s3d?H.w/WD.D3.ring.w:0;
+    const cy=card._s3d?H.b-WD.D3.ring.bottom*rs:H.y,R=card._s3d?WD.D3.ring.rx*rs:H.w*.465,Ry=card._s3d?WD.D3.ring.ry*rs:R;
+    const v=card._hyView,narrow=card._mode==='narrow',bus=G.b+24,xc=cx-(narrow?17:Math.min(45,R*.32));
+    const nodes=Object.fromEntries(v.tiles.map(t=>[t.key,box(nodeOf(card,t))]));
+    const dc=v.tiles.find(t=>t.coupling==='dc'&&t.key!=='battery'),bat=nodes.battery,dx=dc?nodes[dc.key].x:xc,bx=bat?bat.x:xc;
+    const jointY=cy+Ry*Math.sqrt(Math.max(0,1-((xc-cx)/Math.max(R,1))**2)),conv=(jointY+bus)/2;
+    const rail=svg.querySelector('.hy-rail'),mark=svg.querySelector('.hy-boundary');
+    rail.setAttribute('d','M'+Math.min(dx,xc,bx)+','+bus+' H'+Math.max(dx,xc,bx));
+    mark.setAttribute('x1',xc-5);mark.setAttribute('x2',xc+5);mark.setAttribute('y1',conv);mark.setAttribute('y2',conv);
+    const pos=(el,x,y,t)=>{el.setAttribute('x',x);el.setAttribute('y',y);if(t!==undefined)el.textContent=t;};
+    // Beschriftung oberhalb der Schiene, neben dem WR statt unter dem Verbraucher-Badge.
+    pos(svg.querySelector('.hy-bus-text'),(cx+bx)/2,bus-9,T('hy.dc-bus'));
+    pos(svg.querySelector('.hy-wr-text'),xc-(narrow?11:20),conv,T('hy.converter'));
     const draw=(l,d,lx,ly)=>{
-      const g=svg.querySelector('g[data-l="'+l.key+'"]'), path=g.querySelector('.track'), flow=g.querySelector('.flow'), arrow=g.querySelector('.hy-arrow');
+      const g=svg.querySelector('g.hy-line[data-l="'+l.key+'"]'),path=g.querySelector('.track'),flow=g.querySelector('.flow'),arrow=g.querySelector('.hy-arrow');
       path.setAttribute('d',d);flow.setAttribute('d',d);pos(g.querySelector('.hy-line-label'),lx,ly);
-      arrow.setAttribute('d','');
-      if (l.active && l.forward!==null && d) {
-        const len=path.getTotalLength();
-        if (len>15) {
-          const dist=len*(l.forward ? .72 : .28), a=path.getPointAtLength(Math.max(0,dist-1)), b=path.getPointAtLength(Math.min(len,dist+1)), q=path.getPointAtLength(dist);
-          const angle=Math.atan2(b.y-a.y,b.x-a.x)+(l.forward?0:Math.PI), ux=Math.cos(angle),uy=Math.sin(angle);
-          arrow.setAttribute('d','M'+(q.x+5*ux)+','+(q.y+5*uy)+' L'+(q.x-4*ux-4*uy)+','+(q.y-4*uy+4*ux)+' L'+(q.x-4*ux+4*uy)+','+(q.y-4*uy-4*ux)+' Z');
-        }
+      arrow.setAttribute('d','');if(l.active&&l.forward!==null&&d){
+        const len=path.getTotalLength();if(len>12){const dist=len*(l.forward ? .72 : .28),a=path.getPointAtLength(Math.max(0,dist-1)),b=path.getPointAtLength(Math.min(len,dist+1)),q=path.getPointAtLength(dist),angle=Math.atan2(b.y-a.y,b.x-a.x)+(l.forward?0:Math.PI),ux=Math.cos(angle),uy=Math.sin(angle),z=narrow?3:4;arrow.setAttribute('d','M'+(q.x+z*ux)+','+(q.y+z*uy)+' L'+(q.x-z*ux-z*uy)+','+(q.y-z*uy+z*ux)+' L'+(q.x-z*ux+z*uy)+','+(q.y-z*uy-z*ux)+' Z');}
       }
     };
-    for(const l of card._hyView.lines) {
-      if(l.key==='inverterAc') {
-        // AC-Transfer endet an der AC-Verteilung, nicht an einer behaupteten Hauslast.
-        draw(l,'M'+cx+','+(conv-4)+' V'+(H.b+25),cx+39,base+35);
-      } else if(l.key==='inverterDc') {
-        draw(l,'M'+cx+','+bus+' V'+(conv+4),cx+39,base+88);
-      } else if(l.key==='mppt' && dc) {
-        const n=nodes[dc.key]; draw(l,'M'+n.x+','+n.b+' V'+bus+' H'+cx,n.x,base+112);
-      } else if(l.key==='battery' && nodes.battery) {
-        const n=nodes.battery; draw(l,'M'+cx+','+bus+' H'+n.x+' V'+n.b,n.x,base+106);
-      } else {
-        const n=nodes[l.from];
-        if(!n) continue;
-        const left=n.x<cx;
-        if(narrow) {
-          const target=cx+(left?-1:1)*(H.r-H.l)*.25, top=n.t, arc=H.b-(H.b-H.t)*.07;
-          // Zweite AC-PV liegt in der unteren Reihe; in der Mitte nach oben führen.
-          if(l.key.startsWith('ac-') && card._hyView.tiles.find(t=>t.key===l.from)?.slot==='pv-bottom') {
-            const x=cx-10;
-            draw(l,'M'+n.r+','+n.y+' H'+x+' V'+(arc+10)+' L'+target+','+arc,n.x,top-12);
-          } else draw(l,'M'+n.x+','+top+' C'+n.x+','+(top-28)+' '+target+','+(arc+28)+' '+target+','+arc,n.x,top-22);
-        } else {
-          const x=left?n.r:n.l, dx=left?1:-1, angle=Math.atan2(n.y-H.y,x-cx), R=(H.r-H.l)*.465;
-          const tx=cx+Math.cos(angle)*R,ty=H.y+Math.sin(angle)*R;
-          draw(l,'M'+x+','+n.y+' C'+(x+dx*25)+','+n.y+' '+(tx-dx*25)+','+ty+' '+tx+','+ty,(x+tx)/2,(n.y+ty)/2-12);
-        }
+    const acLabels=[];
+    for(const l of v.lines){
+      if(l.key==='inverterAc')draw(l,'M'+xc+','+(conv-3)+' V'+jointY,xc+(narrow?23:34),(conv+jointY)/2);
+      else if(l.key==='inverterDc')draw(l,'M'+xc+','+bus+' V'+(conv+3),xc+(narrow?23:34),(conv+bus)/2);
+      else if(l.key==='mppt'&&dc){const n=nodes[dc.key];draw(l,'M'+n.x+','+n.b+' V'+bus+' H'+xc,n.x,n.b+13);}
+      else if(l.key==='battery'&&bat){draw(l,'M'+xc+','+bus+' H'+bat.x+' V'+bat.b,bat.x,bat.b+13);}
+      else {const n=nodes[l.from];if(!n)continue;const left=n.x<cx,x=left?n.r:n.l,dir=left?1:-1,ang=Math.atan2(n.y-cy,x-cx),tx=cx+Math.cos(ang)*R,ty=cy+Math.sin(ang)*Ry,d=Math.min(25,Math.abs(tx-x)*.45);draw(l,'M'+x+','+n.y+' C'+(x+dir*d)+','+n.y+' '+(tx-dir*d)+','+ty+' '+tx+','+ty,(x+tx)/2,(n.y+ty)/2-(narrow?8:12));
+        if(narrow)acLabels.push({el:svg.querySelector('g.hy-line[data-l="'+l.key+'"] .hy-line-label'),n,dir,x});}
+    }
+    // Schmale Ansicht: Werte seitlich am Beginn ihrer Leitung, vor der Hauslegende.
+    // Die SVG-Textbreite wird gemessen; lange Werte werden auf zwei Höhen verteilt.
+    if(narrow){
+      const hw=box(card._$('.hub-wrap'));
+      const occupied=[];
+      for(const {el,n,dir,x} of acLabels){
+        if(!el.textContent.trim())continue;
+        const half=el.getComputedTextLength()/2, lx=x+dir*(half+4);
+        let ly=Math.max(G.t+8,Math.min(n.y-13,hw.t-10));
+        if(occupied.some(a=>Math.abs(a.y-ly)<14&&Math.abs(a.x-lx)<a.half+half+4))ly-=14;
+        pos(el,lx,ly);occupied.push({x:lx,y:ly,half});
       }
     }
   }
-  return { update, layout };
+  return {nativeConfig,update,layout};
 })();
 
 
@@ -2766,21 +2762,20 @@ class EnergyCockpitFlowCard extends HTMLElement {
       this._scale = null; this._forceFit = true; this._hyMode = null;
     }
     this._hybrid = hybrid;
+    this._hyConfig = hybrid ? JSON.parse(JSON.stringify(config)) : null;
     if (hybrid) {
-      this._c = JSON.parse(JSON.stringify(config));
-      this._s3d = false;
-      this._dec = WD.decOf(this._c);
-      const pf = WD.palFor(this._c.colors);
-      this._pal = pf.pal; this._palSet = pf.set;
-      const ui = parseFloat(String(this._c.update_interval ?? '').replace(',', '.'));
-      this._upMs = !isNaN(ui) && ui > 0 ? Math.min(60, Math.max(1, ui)) * 1000 : null;
-      if (this._hass) setLocale(this._hass, this._c);
-      this._build();
-      if (this._hass) this._applyHass(this._hass);
-      return;
+      const native = WD.flowHybridUI.nativeConfig(this._hyConfig);
+      if (!native) {
+        this._c = this._hyConfig;
+        this._s3d = false;
+        this._dec = WD.decOf(this._c);
+        this._build();
+        return;
+      }
+      config = native;
     }
     const gridSet = (g) => !!(g && (g.entity || g.power_import || g.power_export));
-    if (!config || ((!config.pv || !config.pv.entity) && !gridSet(config.grid))) {
+    if (!config || (!hybrid && ((!config.pv || !config.pv.entity) && !gridSet(config.grid)))) {
       // Noch nicht eingerichtet: Hinweisfläche statt Fehlermeldung, der Assistent im Editor hilft weiter
       this._c = null;
       this.shadowRoot.innerHTML = '<style>' + WD.themeCss() + 'ha-card{padding:22px;border-radius:24px;background:var(--panel);color:var(--txt);font-family:system-ui,sans-serif}b{color:#60a5fa}</style><ha-card><b>Energy-Cockpit Energiefluss</b><div style="margin-top:8px;opacity:.8">Noch nicht eingerichtet. Karte bearbeiten (Stift): Der <b>Assistent</b> hilft dir, die Sensoren auszuwählen.</div></ha-card>';
@@ -3773,6 +3768,9 @@ class EnergyCockpitFlowCard extends HTMLElement {
   }
   _layout() {
     if (this._hybrid) return WD.flowHybridUI.layout(this);
+    return this._layoutNative();
+  }
+  _layoutNative() {
     // 3D: Die Linien enden am Ring um das Haus, nicht an der ganzen Hub-Fläche mit der Zahl
     const wrap = this._$('.wrap'), st = this._$('.stage'), hub = this._$(this._s3d ? '.hub .o3d' : '.hub');
     if (!st || !hub) return;
@@ -4242,7 +4240,7 @@ class EnergyCockpitFlowCard extends HTMLElement {
     };
     if (c.pv) solar('pv', c.pv, Math.max(0, v.pv1 || 0));
     if (c.pv2 && c.pv2.entity) solar('pv2', c.pv2, Math.max(0, v.pv2 || 0));
-    if (c.grid) { const g = v.grid || 0; put('grid', [q(g), large].join(), () => D3.meter(g, 'grid', large, this._fW(g), c.grid.name || T('flow.grid'))); }
+    if (c.grid) { const g = v.grid || 0, show = large && !(this._hybrid && v.grid === null); put('grid', [q(this._hybrid ? v.grid : g), show].join(), () => D3.meter(g, 'grid', show, this._fW(g), c.grid.name || T('flow.grid'))); }
     v.bats.filter((x) => !x.lead).forEach((x) => {
       const k = this._bk(x.i), p = x.p || 0, grp = [x].concat(x.shared || []);
       const socs = grp.map((o) => (o.soc === null ? null : Math.round(o.soc)));
