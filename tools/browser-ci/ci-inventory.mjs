@@ -8,7 +8,11 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 export function inventory(source,m){
   const git=(...args)=>execFileSync('git',['-C',source,...args],{encoding:'utf8'});
   const sourceSha=git('rev-parse','HEAD').trim();
-  if((process.env.GITHUB_SHA&&sourceSha!==process.env.GITHUB_SHA)||git('status','--porcelain').trim())throw Error('Source mismatch or dirty checkout');
+  // Nur im isolierten A/B-Workflow werden zwei vorher festgelegte Produktstände geprüft.
+  const ab=process.env.EC_AB_EXPECTED_SHA;
+  if(ab&&(process.env.GITHUB_ACTIONS!=='true'||!['4db2116d104c9e719bfab6a6a0dd9997ff4ec7b9','14e54ceb239cd3cd04a2f3d1da3e7b5966b9a1d9'].includes(ab)))throw Error('Invalid A/B source');
+  const expectedSha=ab||process.env.GITHUB_SHA;
+  if((expectedSha&&sourceSha!==expectedSha)||git('status','--porcelain').trim())throw Error('Source mismatch or dirty checkout');
   const tree=new Map(git('ls-tree','-r','-z','HEAD','--','test','tools/browser-tests.mjs').split('\0').filter(Boolean).map(line=>{
     const i=line.indexOf('\t'),[mode,type,blob]=line.slice(0,i).split(' ');
     return [line.slice(i+1),{mode,type,blob}];
