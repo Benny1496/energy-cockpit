@@ -13,6 +13,7 @@ const cases=[
  {id:'desktop',w:1592,h:1100,shot:true,opts:{},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
  {id:'phone',w:393,h:1000,shot:true,opts:{},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
  {id:'phone-320',w:320,h:1000,opts:{},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'phone-high',w:320,h:1000,opts:{values:{pv:12345,dc:9000,mppt:8740,grid:-2345,bat:6000,ac:2500,wrDc:2740}},want:{pv:12345,dc:9000,grid:-2345,bat:6000,home:12500,mppt:8740,ac:2500,wrDc:2740}},
  {id:'flat',w:1100,h:1000,opts:{flat:true},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
  {id:'output-only',w:393,h:1000,opts:{outputOnly:true},want:{pv:1800,dc:2400,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
  {id:'input-only',w:393,h:1000,opts:{inputOnly:true},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:null,ac:900,wrDc:1000}},
@@ -45,8 +46,14 @@ try{
     const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot,q=s=>r.querySelector(s),box=el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,r:b.right,b:b.bottom,cx:b.x+b.width/2,cy:b.y+b.height/2};};
     const byRole=k=>q('[data-hy-role="'+k+'"]'),num=el=>el.dataset.valueW===''?null:Number(el.dataset.valueW),g=k=>q('g.hy-line[data-l="'+k+'"]');
     const slots=['pv-top','pv-bottom','grid-top','battery-bottom'].map(s=>box(q('[data-slot="'+s+'"]'))),home=box(q('.hub-wrap')),stage=box(q('.stage'));
-    const labels=[...r.querySelectorAll('.hy-line-label')].filter(x=>x.textContent.trim()).map(x=>({text:x.textContent,box:box(x)}));
-    return {font:document.fonts.check('16px Inter'),native:!!q('.layout.gr.gr-bat.has-pv2'),objects:r.querySelectorAll('.o3d svg').length,tree:!!q('[data-o="home"] svg radialGradient#homegr'),tiles:r.querySelectorAll('.layout>.node').length,slots,home,stage,labels,amounts:{pv:num(byRole('pv')),dc:num(byRole('pv2')),grid:num(byRole('grid')),bat:num(byRole('battery')),home:num(byRole('home')),mppt:num(g('mppt')),ac:num(g('inverterAc')),wrDc:num(g('inverterDc'))},homeApprox:!byRole('home').querySelector('.hy-approx').hidden,ringUnknown:e._hyView.sourceMix===null,point:byRole('pv2').dataset.point,mpptText:g('mppt').querySelector('.hy-line-label').textContent,acDir:g('inverterAc').dataset.direction,dcDir:g('inverterDc').dataset.direction,missingGrid:byRole('grid').querySelector('.num').textContent,missingDc:byRole('pv2').querySelector('.num').textContent,linePaths:[...r.querySelectorAll('g.hy-line .track')].every(x=>!!x.getAttribute('d')),overflow:[...r.querySelectorAll('.layout>.node')].some(n=>[...n.querySelectorAll('.num,.unit,.tag')].some(x=>{const b=x.getBoundingClientRect(),p=n.getBoundingClientRect();return b.width&&b.right>p.right+1;}))};
+    const visible=x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0;
+    const labels=[...r.querySelectorAll('.hy-line-label,.hy-rail-label')].filter(x=>x.textContent.trim()&&visible(x)).map(x=>({key:x.closest('[data-l]')?.dataset.l||x.getAttribute('class'),text:x.textContent,box:box(x)}));
+    const overlap=(a,b)=>Math.min(a.r,b.r)-Math.max(a.x,b.x)>1&&Math.min(a.b,b.b)-Math.max(a.y,b.y)>1;
+    const obstacles=[...slots,...[...r.querySelectorAll('.hub-wrap .mix span,.hub .core .val,.hub .core .hico,.hub .hub-lbl,.hub .o3d,.sam')].filter(visible).map(box)];
+    const labelCollisions=labels.flatMap((a,i)=>[...labels.slice(i+1).filter(b=>overlap(a.box,b.box)).map(b=>[a.key,b.key]),...obstacles.map((b,j)=>overlap(a.box,b)?[a.key,'layout-'+j]:null).filter(Boolean)]);
+    const groupOverflow=[...r.querySelectorAll('.grp .it b')].filter(visible).filter(x=>{const b=box(x),p=box(x.closest('.grp'));return b.r>p.r+1||b.x<p.x-1;}).map(x=>({value:x.textContent,group:x.closest('.grp').dataset.k,box:box(x),parent:box(x.closest('.grp'))}));
+    const washer=q('.grp[data-k="g3"] [data-i="3-0"] b')?.textContent;
+    return {font:document.fonts.check('16px Inter'),native:!!q('.layout.gr.gr-bat.has-pv2'),objects:r.querySelectorAll('.o3d svg').length,tree:!!q('[data-o="home"] svg radialGradient#homegr'),tiles:r.querySelectorAll('.layout>.node').length,slots,home,stage,labels,labelCollisions,groupOverflow,washer,amounts:{pv:num(byRole('pv')),dc:num(byRole('pv2')),grid:num(byRole('grid')),bat:num(byRole('battery')),home:num(byRole('home')),mppt:num(g('mppt')),ac:num(g('inverterAc')),wrDc:num(g('inverterDc'))},homeApprox:!byRole('home').querySelector('.hy-approx').hidden,ringUnknown:e._hyView.sourceMix===null,point:byRole('pv2').dataset.point,mpptText:g('mppt').querySelector('.hy-line-label').textContent,acDir:g('inverterAc').dataset.direction,dcDir:g('inverterDc').dataset.direction,missingGrid:byRole('grid').querySelector('.num').textContent,missingDc:byRole('pv2').querySelector('.num').textContent,linePaths:[...r.querySelectorAll('g.hy-line .track')].every(x=>!!x.getAttribute('d')),overflow:[...r.querySelectorAll('.layout>.node')].some(n=>[...n.querySelectorAll('.num,.unit,.tag')].some(x=>{const b=x.getBoundingClientRect(),p=n.getBoundingClientRect();return b.width&&b.right>p.right+1;}))};
    });
    row.geometry=v;
    check('Inter',v.font);check('natives Raster',v.native);check('vier Kacheln',v.tiles,4);check('Original-3D-Objekte',v.objects,c.opts.flat?0:5);if(!c.opts.flat)check('Original-Haus/Baum-Definition',v.tree);
@@ -59,6 +66,9 @@ try{
    check('AC/DC untereinander',Math.abs(pv.x-dc.x)<=1&&dc.y>pv.b);
    check('Netz/Akku untereinander',Math.abs(grid.x-bat.x)<=1&&bat.y>grid.b);
    check('keine Zahlen ausserhalb der Kacheln',!v.overflow);
+   check('Gerätewerte innerhalb ihrer Verbraucherkachel',v.groupOverflow,[]);
+   check('Waschmaschinenwert in Hauswirtschaft',v.washer,'43 W');
+   if(c.w<600)check('keine Kollisionen der Leitungsbeschriftungen',v.labelCollisions,[]);
    check('korrekte Messwerte',v.amounts,c.want);
    check('Haus nur berechnet markiert',v.homeApprox,c.want.home!==null);
    check('kein unbelegter Herkunftsring',v.ringUnknown);

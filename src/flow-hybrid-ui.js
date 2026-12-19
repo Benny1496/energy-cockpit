@@ -25,6 +25,8 @@ WD.flowHybridUI = (() => {
 .wrap.hy .hy-note{font-size:.76rem;line-height:1.4;color:rgb(var(--mut));margin-top:8px}
 .wrap.hy .hy-point{font-size:.68rem;color:rgb(var(--mut));line-height:1.3}
 .wrap.hy .hy-point:empty{display:none}
+/* Auch bei gesetzten groups_columns muss die Gerätespalte in ihre eigene Kachel passen. */
+.wrap.hy .groups.gc-fixed .its{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
 .wrap.hy.narrow .layout.gr.gr-bat.has-pv2{grid-template-areas:"pv hub grid" "pv2 hub bat";grid-template-rows:1fr 1fr;grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1fr);gap:14px 8px;margin-bottom:40px}
 .wrap.hy.narrow .layout>.node{padding:9px 7px;border-radius:17px}
 .wrap.hy.narrow .layout .num{font-size:calc(1.20rem*var(--vs,1))}
@@ -278,7 +280,8 @@ WD.flowHybridUI = (() => {
     rail.setAttribute('d','M'+Math.min(dx,xc,bx)+','+bus+' H'+Math.max(dx,xc,bx));
     mark.setAttribute('x1',xc-5);mark.setAttribute('x2',xc+5);mark.setAttribute('y1',conv);mark.setAttribute('y2',conv);
     const pos=(el,x,y,t)=>{el.setAttribute('x',x);el.setAttribute('y',y);if(t!==undefined)el.textContent=t;};
-    pos(svg.querySelector('.hy-bus-text'),cx,bus+12,T('hy.dc-bus'));
+    // Beschriftung oberhalb der Schiene, neben dem WR statt unter dem Verbraucher-Badge.
+    pos(svg.querySelector('.hy-bus-text'),(cx+bx)/2,bus-9,T('hy.dc-bus'));
     pos(svg.querySelector('.hy-wr-text'),xc-(narrow?11:20),conv,T('hy.converter'));
     const draw=(l,d,lx,ly)=>{
       const g=svg.querySelector('g.hy-line[data-l="'+l.key+'"]'),path=g.querySelector('.track'),flow=g.querySelector('.flow'),arrow=g.querySelector('.hy-arrow');
@@ -287,12 +290,27 @@ WD.flowHybridUI = (() => {
         const len=path.getTotalLength();if(len>12){const dist=len*(l.forward ? .72 : .28),a=path.getPointAtLength(Math.max(0,dist-1)),b=path.getPointAtLength(Math.min(len,dist+1)),q=path.getPointAtLength(dist),angle=Math.atan2(b.y-a.y,b.x-a.x)+(l.forward?0:Math.PI),ux=Math.cos(angle),uy=Math.sin(angle),z=narrow?3:4;arrow.setAttribute('d','M'+(q.x+z*ux)+','+(q.y+z*uy)+' L'+(q.x-z*ux-z*uy)+','+(q.y-z*uy+z*ux)+' L'+(q.x-z*ux+z*uy)+','+(q.y-z*uy-z*ux)+' Z');}
       }
     };
+    const acLabels=[];
     for(const l of v.lines){
       if(l.key==='inverterAc')draw(l,'M'+xc+','+(conv-3)+' V'+jointY,xc+(narrow?23:34),(conv+jointY)/2);
       else if(l.key==='inverterDc')draw(l,'M'+xc+','+bus+' V'+(conv+3),xc+(narrow?23:34),(conv+bus)/2);
       else if(l.key==='mppt'&&dc){const n=nodes[dc.key];draw(l,'M'+n.x+','+n.b+' V'+bus+' H'+xc,n.x,n.b+13);}
       else if(l.key==='battery'&&bat){draw(l,'M'+xc+','+bus+' H'+bat.x+' V'+bat.b,bat.x,bat.b+13);}
-      else {const n=nodes[l.from];if(!n)continue;const left=n.x<cx,x=left?n.r:n.l,dir=left?1:-1,ang=Math.atan2(n.y-cy,x-cx),tx=cx+Math.cos(ang)*R,ty=cy+Math.sin(ang)*Ry,d=Math.min(25,Math.abs(tx-x)*.45);draw(l,'M'+x+','+n.y+' C'+(x+dir*d)+','+n.y+' '+(tx-dir*d)+','+ty+' '+tx+','+ty,(x+tx)/2,(n.y+ty)/2-(narrow?8:12));}
+      else {const n=nodes[l.from];if(!n)continue;const left=n.x<cx,x=left?n.r:n.l,dir=left?1:-1,ang=Math.atan2(n.y-cy,x-cx),tx=cx+Math.cos(ang)*R,ty=cy+Math.sin(ang)*Ry,d=Math.min(25,Math.abs(tx-x)*.45);draw(l,'M'+x+','+n.y+' C'+(x+dir*d)+','+n.y+' '+(tx-dir*d)+','+ty+' '+tx+','+ty,(x+tx)/2,(n.y+ty)/2-(narrow?8:12));
+        if(narrow)acLabels.push({el:svg.querySelector('g.hy-line[data-l="'+l.key+'"] .hy-line-label'),n,dir,x});}
+    }
+    // Schmale Ansicht: Werte seitlich am Beginn ihrer Leitung, vor der Hauslegende.
+    // Die SVG-Textbreite wird gemessen; lange Werte werden auf zwei Höhen verteilt.
+    if(narrow){
+      const hw=box(card._$('.hub-wrap'));
+      const occupied=[];
+      for(const {el,n,dir,x} of acLabels){
+        if(!el.textContent.trim())continue;
+        const half=el.getComputedTextLength()/2, lx=x+dir*(half+4);
+        let ly=Math.max(G.t+8,Math.min(n.y-13,hw.t-10));
+        if(occupied.some(a=>Math.abs(a.y-ly)<14&&Math.abs(a.x-lx)<a.half+half+4))ly-=14;
+        pos(el,lx,ly);occupied.push({x:lx,y:ly,half});
+      }
     }
   }
   return {nativeConfig,update,layout};

@@ -1,12 +1,12 @@
-name: EC-ACDC-006-C-R1 native layout pilot
+name: EC-ACDC-006-C-R2 native layout polish
 on:
   push:
-    branches: ['ec/acdc-006-c-native-r1']
+    branches: ['ec/acdc-006-c-native-r2']
 permissions:
   contents: read
 jobs:
   visual:
-    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-c-native-r1'
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-c-native-r2'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -28,6 +28,7 @@ jobs:
           npm run build > "$E/build.log" 2>&1
           npm run check > "$E/syntax.log" 2>&1
           npm test > "$E/node-tests.log" 2>&1
+          cp dist/energy-cockpit.js "$E/generated-energy-cockpit.js"
       - name: Install pinned browser
         working-directory: tools/browser-ci
         shell: bash
