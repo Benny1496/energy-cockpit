@@ -196,6 +196,13 @@ try {
         if(row.assertions&&row.assertions.ok+row.assertions.failed!==row.expectedAssertions)row.status='INVALID_RESULT';
         if(row.pageErrors.length)row.status='PAGE_ERROR';
         else if(row.requestErrors.length)row.status='RESOURCE_ERROR';
+        if(row.status==='PASS'&&['flow-hybrid','flow-hybrid-phone'].includes(c.id)){
+          try {
+            const card=page.locator('energy-cockpit-flow-card');
+            if(await card.count()!==1 || !await card.isVisible())throw Error('Hybridkarte nicht eindeutig sichtbar');
+            await card.screenshot({path:resolve(output,c.id+'-card.png'),timeout:5000});
+          } catch(e) { row.screenshotError=String(e); row.status='HARNESS_ERROR'; }
+        }
         if(row.status!=='PASS'||c.resultFormat==='smoke-i2'){
           try{await page.screenshot({path:resolve(output,c.id+'.png'),timeout:5000});}catch(e){row.screenshotError=String(e);if(c.resultFormat==='smoke-i2'&&row.status==='PASS')row.status='HARNESS_ERROR';}
         }

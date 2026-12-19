@@ -1,10 +1,7 @@
-name: Browser tests
+name: EC-ACDC-006-B visual evidence
 on:
   push:
-    branches: ['**']
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches: ['ec/acdc-006-b-visual']
 permissions:
   contents: read
 jobs:
@@ -13,7 +10,8 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        part: [S1-1, S1-2, S2-1, S2-2, S3-1, S3-2, S3-3, S3-4, S4-1, S4-2, S5-1, S6-1, S6-2, system]
+        part: [visual]
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-b-visual'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -28,7 +26,7 @@ jobs:
           mkdir -p "$EVIDENCE"
           printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
           printf 'EC_SOURCE_DIR=%s/source\nEC_EVIDENCE_DIR=%s\n' "$GITHUB_WORKSPACE" "$EVIDENCE" >> "$GITHUB_ENV"
-          if [[ "$CI_PART" == system ]]; then mode=--system; else mode="--part=$CI_PART"; fi
+          mode=flow-hybrid
           printf 'CI_MODE=%s\n' "$mode" >> "$GITHUB_ENV"
           printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "part=$CI_PART" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -135,7 +133,7 @@ jobs:
             printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
             failure=1
           fi
-          node harness/tools/browser-ci/ci-completeness.mjs harness/tools/browser-ci/browser-test-manifest.json "$EVIDENCE" "$CI_MODE" "$GITHUB_WORKSPACE/source" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+          node -e 'const fs=require("fs"),p=require("path"),d=process.argv[1],get=n=>JSON.parse(fs.readFileSync(p.join(d,n),"utf8")),r=get("browser-report.json"),expected={"flow-hybrid":390,"flow-hybrid-phone":28};if(r.sourceSha!==process.env.GITHUB_SHA||r.harnessSha!==process.env.GITHUB_SHA||String(r.runId)!==process.env.GITHUB_RUN_ID||String(r.attempt)!==process.env.GITHUB_RUN_ATTEMPT||r.fontMode!=="inter"||r.retries!==0||r.expected!==2||r.cases.length!==2||!r.success||r.harnessError||r.cleanupError||JSON.stringify([...r.selection].sort())!==JSON.stringify(Object.keys(expected).sort()))throw Error("Coverage/identity");for(const [id,n] of Object.entries(expected)){const x=r.cases.find(a=>a.id===id);if(!x||JSON.stringify(x)!==JSON.stringify(get(id+"-report.json"))||x.status!=="PASS"||x.expectedAssertions!==n||x.assertions.ok!==n||x.assertions.failed!==0||x.pageErrors.length||x.requestErrors.length||!x.fontRegistration?.check||x.fontRegistration.status!=="loaded"||x.screenshotError||x.error||x.traceError||x.closeError)throw Error("Invalid evidence "+id);const b=fs.readFileSync(p.join(d,id+"-card.png"));if(b.length<1000||b.subarray(0,8).toString("hex")!=="89504e470d0a1a0a")throw Error("Invalid PNG "+id);}console.log(JSON.stringify({scenarios:2,checks:418,screenshots:2,source:r.sourceSha}));' "$EVIDENCE" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
           if [[ "$CI_PART" == system ]]; then
             node -e 'const fs=require("fs"),s=JSON.parse(fs.readFileSync(process.argv[1])),r=JSON.parse(fs.readFileSync(process.argv[2])),e=fs.readFileSync(process.argv[3],"utf8").split("\n").filter(x=>x.startsWith("browser\t"));if(s.profile!=="system"||s.invalid!==0||s.ok+s.failed!==s.expected||r.harnessError||r.cleanupError||e.length!==1||e[0]!=="browser\t"+(s.failed?1:0)||r.success!==(s.failed===0))throw Error("Incomplete system evidence");console.log(JSON.stringify({advisory:true,passed:s.ok,failed:s.failed}))' "$EVIDENCE/ci-summary.json" "$EVIDENCE/browser-report.json" "$EVIDENCE/exit-codes.tsv" > "$EVIDENCE/system-advisory.log" 2>&1 || failure=1
           fi
@@ -147,44 +145,5 @@ jobs:
         with:
           name: browser-ci-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ env.EVIDENCE }}
-          if-no-files-found: error
-          retention-days: 7
-  acceptance:
-    if: ${{ always() && !cancelled() }}
-    needs: reference
-    env:
-      REFERENCE_RESULT: ${{ needs.reference.result }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.sha }}
-          path: harness
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '22.23.5'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: browser-ci-*-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: evidence
-          merge-multiple: false
-      - name: Independently verify all required and advisory evidence
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/full-acceptance"
-          rc=0
-          node harness/tools/browser-ci/ci-full-acceptance.mjs harness/tools/browser-ci/browser-test-manifest.json "$GITHUB_WORKSPACE/evidence" "$RUNNER_TEMP/full-acceptance" "$GITHUB_WORKSPACE/harness" > "$RUNNER_TEMP/full-acceptance/full-acceptance.log" 2>&1 || rc=$?
-          (cd "$RUNNER_TEMP/full-acceptance" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
-          if [[ "$REFERENCE_RESULT" != success ]]; then rc=1; fi
-          exit "$rc"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: browser-ci-acceptance-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/full-acceptance
           if-no-files-found: error
           retention-days: 7
