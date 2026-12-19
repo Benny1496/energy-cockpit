@@ -19,7 +19,9 @@ const cases=[
  {id:'input-only',w:393,h:1000,opts:{inputOnly:true},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:null,ac:900,wrDc:1000}},
  {id:'missing',w:393,h:1000,opts:{missing:['dc','mppt','grid']},want:{pv:1800,dc:null,grid:null,bat:1400,home:null,mppt:null,ac:900,wrDc:1000}},
  {id:'direct-charge',w:393,h:1000,opts:{values:{pv:0,dc:1000,mppt:950,grid:600,bat:950,ac:0,wrDc:0}},want:{pv:0,dc:1000,grid:600,bat:950,home:600,mppt:950,ac:0,wrDc:0}},
- {id:'reverse',w:393,h:1000,opts:{values:{pv:3000,dc:1200,mppt:1140,grid:-500,bat:2040,ac:-1000,wrDc:-900}},want:{pv:3000,dc:1200,grid:-500,bat:2040,home:1500,mppt:1140,ac:1000,wrDc:900}}
+ {id:'reverse',w:393,h:1000,opts:{values:{pv:3000,dc:1200,mppt:1140,grid:-500,bat:2040,ac:-1000,wrDc:-900}},want:{pv:3000,dc:1200,grid:-500,bat:2040,home:1500,mppt:1140,ac:1000,wrDc:900}},
+ {id:'calculated',w:1100,h:1000,opts:{calculated:['pv2','ac','dc']},want:{pv:1800,dc:2400,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'measured-home-zero',w:1100,h:1000,opts:{homeEntity:true,homeValue:0},want:{pv:1800,dc:2500,grid:0,bat:1400,home:0,mppt:2400,ac:900,wrDc:1000}}
 ];
 try{
  for(const c of cases){
@@ -56,7 +58,7 @@ try{
     return {font:document.fonts.check('16px Inter'),native:!!q('.layout.gr.gr-bat.has-pv2'),objects:r.querySelectorAll('.o3d svg').length,tree:!!q('[data-o="home"] svg radialGradient#homegr'),tiles:r.querySelectorAll('.layout>.node').length,slots,home,stage,labels,labelCollisions,groupOverflow,washer,amounts:{pv:num(byRole('pv')),dc:num(byRole('pv2')),grid:num(byRole('grid')),bat:num(byRole('battery')),home:num(byRole('home')),mppt:num(g('mppt')),ac:num(g('inverterAc')),wrDc:num(g('inverterDc'))},homeApprox:!byRole('home').querySelector('.hy-approx').hidden,ringUnknown:e._hyView.sourceMix===null,point:byRole('pv2').dataset.point,mpptText:g('mppt').querySelector('.hy-line-label').textContent,acDir:g('inverterAc').dataset.direction,dcDir:g('inverterDc').dataset.direction,missingGrid:byRole('grid').querySelector('.num').textContent,missingDc:byRole('pv2').querySelector('.num').textContent,linePaths:[...r.querySelectorAll('g.hy-line .track')].every(x=>!!x.getAttribute('d')),overflow:[...r.querySelectorAll('.layout>.node')].some(n=>[...n.querySelectorAll('.num,.unit,.tag')].some(x=>{const b=x.getBoundingClientRect(),p=n.getBoundingClientRect();return b.width&&b.right>p.right+1;}))};
    });
    row.geometry=v;
-   check('Inter',v.font);check('natives Raster',v.native);check('vier Kacheln',v.tiles,4);check('Original-3D-Objekte',v.objects,c.opts.flat?0:5);if(!c.opts.flat)check('Original-Haus/Baum-Definition',v.tree);
+   check('Inter',v.font);check('natives Raster',v.native);check('vier Kacheln',v.tiles,4);check('normale Ansicht ohne 3D-Objekte',v.objects,0);check('keine 3D-Hausdefinition in normaler Ansicht',v.tree,false);
    const [pv,dc,grid,bat]=v.slots;
    check('gleich hohe Kacheln',Math.max(...v.slots.map(b=>b.h))-Math.min(...v.slots.map(b=>b.h))<=1);
    check('gleich breite Kacheln',Math.max(...v.slots.map(b=>b.w))-Math.min(...v.slots.map(b=>b.w))<=1);
@@ -70,7 +72,7 @@ try{
    check('Waschmaschinenwert in Hauswirtschaft',v.washer,'43 W');
    if(c.w<600)check('keine Kollisionen der Leitungsbeschriftungen',v.labelCollisions,[]);
    check('korrekte Messwerte',v.amounts,c.want);
-   check('Haus nur berechnet markiert',v.homeApprox,c.want.home!==null);
+   check('Haus nur berechnet markiert',v.homeApprox,c.want.home!==null&&!c.opts.homeEntity);
    check('kein unbelegter Herkunftsring',v.ringUnknown);
    check('reale Anschluss-Pfade',v.linePaths);
    if(c.opts.outputOnly)check('MPPT Messpunkt',v.point,'mppt-output');
@@ -79,7 +81,45 @@ try{
    // Leitungsbeträge sind laut Rechenmodell nicht negativ; die Vorzeichen werden separat durch die Richtung geprüft.
    if(c.id==='reverse'){check('WR AC Richtung',v.acDir,'ac-to-inverter');check('WR DC Richtung',v.dcDir,'inverter-to-dc');}
    if(c.id==='direct-charge')check('keine direkte DC-Ladung als AC-Hausverbrauch',v.amounts.home,600);
+   if(c.id==='calculated'){
+    check('gemessener MPPT-Ausgang hat Vorrang',v.point,'mppt-output');
+    check('berechnete WR-AC-Anschlussleistung mit ≈',await page.evaluate(()=>document.querySelector('energy-cockpit-flow-card').shadowRoot.querySelector('g[data-l="inverterAc"] .hy-line-label').textContent.startsWith('≈')));
+    check('gemessene DC-Kachel ohne ≈',await page.evaluate(()=>document.querySelector('energy-cockpit-flow-card').shadowRoot.querySelector('[data-hy-role="pv2"] .hy-approx').hidden));
+   }
    if(c.shot)await page.locator('energy-cockpit-flow-card').screenshot({path:resolve(out,'hybrid-'+c.id+'.png'),timeout:10000});
+   if(c.id==='desktop'){
+    const gate=async(opts,mode)=>{
+     await page.evaluate(opts=>window.mountNativeHybrid(opts)&&true,opts);
+     await page.waitForFunction(mode=>document.querySelector('energy-cockpit-flow-card')?.shadowRoot.querySelector('.hy')?.dataset.hybridMode===mode,mode,{timeout:8000});
+     return page.evaluate(()=>{const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;return !!r.querySelector('[role="status"]')&&!r.querySelector('.hy-layout,.hub,.hy-line');});
+    };
+    check('3D Hybrid-Gate ohne AC-Ersatzbilanz',await gate({style:'3d'},'unsupported'));
+    check('Kurzansicht Hybrid-Gate ohne AC-Ersatzbilanz',await gate({compact:true},'unsupported'));
+    check('Info-Kurzansicht ohne AC-Ersatzbilanz',await gate({compact:'info'},'unsupported'));
+    check('grid: inverter ohne AC-Ersatzbilanz',await gate({gridMode:'inverter'},'unsupported'));
+    check('Ungültiger Block ohne AC-Ersatzbilanz',await gate({invalid:true},'invalid'));
+    const auto=async(width,mode)=>{
+     await page.evaluate(w=>document.getElementById('host').style.width=w+'px',width);
+     await page.waitForFunction(({width,mode})=>{const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot;return Math.abs(e.getBoundingClientRect().width-width)<=1&&r.querySelector('.hy')?.dataset.hybridMode===mode&&(mode!=='hybrid'||r.querySelector('[data-hy-role="home"]')?.dataset.valueW==='2700'&&r.querySelector('g[data-l="inverterAc"] .track')?.getAttribute('d'));},{width,mode},{timeout:8000});
+     return page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot;return {mode:r.querySelector('.hy').dataset.hybridMode,layout:!!r.querySelector('.hy-layout'),home:r.querySelector('[data-hy-role="home"]')?.dataset.valueW||null};});
+    };
+    await page.evaluate(()=>{document.getElementById('host').style.width='599px';window.mountNativeHybrid({compact:'auto'});});
+    check('compact:auto 599px Hinweis',await auto(599,'unsupported'),{mode:'unsupported',layout:false,home:null});
+    check('compact:auto 600px normale Ansicht ohne Sensorupdate',await auto(600,'hybrid'),{mode:'hybrid',layout:true,home:'2700'});
+    check('compact:auto Rückwechsel 599px ohne Sensorupdate',await auto(599,'unsupported'),{mode:'unsupported',layout:false,home:null});
+    check('compact:auto erneute Rückkehr 600px',await auto(600,'hybrid'),{mode:'hybrid',layout:true,home:'2700'});
+    await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card'),cfg=structuredClone(e._hyConfig);window.__ecHybridReturnConfig=structuredClone(cfg);delete cfg.inverter;delete cfg.pv.coupling;delete cfg.pv2.coupling;cfg.compact=false;e.setConfig(cfg);});
+    check('Hybrid -> Standard auf derselben Karte',await page.evaluate(()=>{const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;return !r.querySelector('.hy')&&!!r.querySelector('[data-k="pv"]');}));
+    await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card');e.setConfig(window.__ecHybridReturnConfig);delete window.__ecHybridReturnConfig;});
+    await page.waitForFunction(()=>document.querySelector('energy-cockpit-flow-card').shadowRoot.querySelector('[data-hy-role="home"]')?.dataset.valueW==='2700',null,{timeout:8000});
+    check('Standard -> Hybrid auf derselben Karte',true);
+    await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card'),h=e._hass,s={...h.states};for(const [k,v] of Object.entries({pv:3000,dc:1200,mppt:1140,grid:-500,bat:2040,ac:-1000,wrdc:-900}))s['sensor.'+k]={...s['sensor.'+k],state:String(v)};e.hass={...h,states:s};});
+    await page.waitForFunction(()=>{const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;return r.querySelector('[data-hy-role="home"]')?.dataset.valueW==='1500'&&r.querySelector('g[data-l="inverterAc"]')?.dataset.direction==='ac-to-inverter';},null,{timeout:8000});
+    check('Live-Wechsel Hauswert und WR-Richtung',true);
+    await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card');e.setConfig({...e._hyConfig,language:'en'});e.hass={...e._hass,language:'en',locale:{...e._hass.locale,language:'en'}};});
+    await page.waitForFunction(()=>{const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;return r.querySelector('.hy-bus-text')?.textContent==='DC bus';},null,{timeout:10000});
+    check('Sprachwechsel echte hybride DC-Schienen-Beschriftung',true);
+   }
    check('keine Browser-/Ressourcenfehler',row.errors,[]);
   }catch(e){row.errors.push(e.stack||String(e));check('Ausführung vollständig',false);try{await page.screenshot({path:resolve(out,'failed-'+c.id+'.png'),timeout:3000});}catch{}}
   finally{await context.close();}

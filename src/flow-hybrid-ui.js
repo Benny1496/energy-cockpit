@@ -1,5 +1,5 @@
-/* AC/DC-Hybrid: native Kartenstruktur und Original-3D-Renderer.
- * Layout-/Integrationspilot, Messwerte ausschliesslich aus flowHybridView. */
+/* AC/DC-Hybrid: normale native Kartenstruktur (#145).
+ * Messwerte ausschliesslich aus flowHybridView. */
 WD.flowHybridUI = (() => {
   const { esc, T, PAL, rgb } = WD;
   const CSS = `
@@ -35,7 +35,6 @@ WD.flowHybridUI = (() => {
 .wrap.hy.narrow .layout .tag{font-size:calc(.54rem*var(--ts,1));letter-spacing:.02em;padding:2px 5px;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 .wrap.hy.narrow .layout .n-top{font-size:calc(.58rem*var(--ts,1));letter-spacing:.04em}
 .wrap.hy.narrow .layout .val{margin-top:7px;gap:1px}
-.wrap.hy.narrow.s3d .node.d3tall>.o3d svg{height:60px;margin-bottom:4px}
 .wrap.hy.narrow .layout .sub,.wrap.hy.narrow .layout .soc-row{font-size:.64rem;line-height:1.3}
 .wrap.hy.narrow .layout .hy-point{font-size:.59rem}
 .wrap.hy.narrow .hub .core .hico{width:24px;height:24px;border-radius:8px;margin-bottom:2px}
@@ -122,11 +121,13 @@ WD.flowHybridUI = (() => {
       }
     });
   }
-  const project = (config,states,width) => WD.flowHybridView.project(config,states,{width,nativeLayout:true});
+  const project = (config,states,width) => WD.flowHybridView.project(config,states,{width});
+  const autoWidth = (config,width) => config?.compact === 'auto' ? (!Number.isFinite(width)||width<=0 ? 'pending' : width<600 ? 'compact' : 'normal') : null;
   // Die originale Kartenstruktur kennt pv und pv2 als visuelle Slots. Original-Sensorrollen
   // bleiben in _hyConfig; kein Vertauschen von Messgrenzen in der Leistungsberechnung.
   function nativeConfig(config) {
-    const v = project(config,{},0);
+    // Nur Slots vorbereiten; die Aktivierung von compact:auto erfolgt erst mit echter Kartenbreite.
+    const v = project(config,{},600);
     if(v.mode !== 'hybrid') return null;
     const c = JSON.parse(JSON.stringify(config));
     delete c.pv; delete c.pv2;
@@ -137,6 +138,8 @@ WD.flowHybridUI = (() => {
       }
     }
     c.grid_side='right';c.pv2_side='left';
+    // Keine alte Kurzansicht innerhalb des Hybridrenderers. Das Breiten-Gate nutzt _hyConfig.
+    c.compact=false;
     // Unbelegte historische Rest-/Quellanteile werden nicht als Legacy-AC-Ergebnis angezeigt.
     c.rest=false;c.hide_rest=true;c.show_rest=false;c.show_share=false;
     // Warum?-Dialog benutzt noch AC-Herkunftsberechnungen; Messpunkte werden stattdessen im Hybrid-Detail gezeigt.
@@ -149,10 +152,11 @@ WD.flowHybridUI = (() => {
   function render(card,v,nativeCSS){
     const c=card._c;
     if(v.mode!=='hybrid'){
+      card._links=[];
       card.shadowRoot.innerHTML='<style>'+nativeCSS+CSS+'</style><ha-card><div class="wrap hy" data-hybrid-mode="'+esc(v.mode)+'"><header><div class="title">'+esc(c.title||T('flow.title'))+'</div></header><div role="status">'+esc(T('hy.mode.'+v.mode))+'</div><div class="hy-note">'+esc((v.issues||[]).join(', '))+'</div></div></ha-card>';
       card._hyMode=v.mode;card._hyLang=WD.state.lang;card._observe();return;
     }
-    // Einziger Kartenaufbau: der echte native Renderer inkl. .o3d, Verbraucher und Gruppen.
+    // Einziger Kartenaufbau: der normale native Renderer inkl. Verbraucher und Gruppen.
     card._withPal(()=>card._build0());
     const wrap=card._$('.wrap'), layout=card._$('.layout');
     wrap.classList.add('hy');wrap.dataset.hybridMode='hybrid';
@@ -200,7 +204,7 @@ WD.flowHybridUI = (() => {
   function update(card,nativeCSS,force=false){
     if(!card._hybrid||!card._hyConfig)return;
     const c=card._c, raw=card._hyConfig,h=card._hass||{states:{}},states=h.states||{},width=card.getBoundingClientRect().width;
-    const v=project(raw,states,width);card._hyView=v;
+    const v=project(raw,states,width);card._hyView=v;card._hyAutoWidth=autoWidth(raw,width);
     if(force||card._hyMode!==v.mode||card._hyLang!==WD.state.lang||!card._$('.hy'))render(card,v,nativeCSS);
     if(v.mode!=='hybrid')return;
     const p=card._pal||PAL;let soc=null;
@@ -226,12 +230,6 @@ WD.flowHybridUI = (() => {
       }
     }
     const home=card._$('.hub');value(card,home,v.home);tap(card,home,v.home.entity);
-    if(card._s3d){
-      const get=slot=>v.tiles.find(t=>t.slot===slot)?.valueW??null;
-      // Originale SVGs für Module, Netz, Speicher, Haus und Bäume. Ring ohne
-      // Herkunftsanteile: neutrale Grundellipse statt erfundener PV-/Akku-Prozente.
-      card._withPal(()=>card._draw3d({pv1:get('pv-top'),pv2:get('pv-bottom'),grid:get('grid-top'),home:v.home.valueW??0,bats:c.battery?[{b:c.battery,i:0,p:get('battery-bottom'),soc}]:[],src:{pv:0,bat:0,imp:0},util:{}}));
-    }
     for(const l of v.lines){
       const g=card._$('g.hy-line[data-l="'+l.key+'"]');if(!g)continue;
       g.dataset.valueW=l.valueW===null?'':String(l.valueW);g.dataset.status=l.status;g.dataset.direction=l.direction;
@@ -263,15 +261,18 @@ WD.flowHybridUI = (() => {
     card._clock();card._schedLayout();
   }
   function layout(card){
+    // ResizeObserver muss auch vom Hinweis zurück in die normale Ansicht wechseln können.
+    const gate=autoWidth(card._hyConfig,card.getBoundingClientRect().width);
+    if(gate!==card._hyAutoWidth){card._update();return;}
     if(card._hyMode!=='hybrid'||!card._hyView)return;
     // Native Skalierung, SVG-Koordinaten und Verbraucherpfade zuerst.
     card._layoutNative();
-    const st=card._$('.stage'),svg=card._$('svg.links'),h=card._$(card._s3d?'.hub .o3d':'.hub'),grid=card._$('.layout');
+    const st=card._$('.stage'),svg=card._$('svg.links'),h=card._$('.hub'),grid=card._$('.layout');
     if(!st||!svg||!h||!grid)return;
     const k=card._scale||1,sr=st.getBoundingClientRect();
     const box=el=>{const r=el.getBoundingClientRect();return {l:(r.left-sr.left)/k,r:(r.right-sr.left)/k,t:(r.top-sr.top)/k,b:(r.bottom-sr.top)/k,x:(r.left+r.width/2-sr.left)/k,y:(r.top+r.height/2-sr.top)/k,w:r.width/k};};
-    const H=box(h),G=box(grid),cx=H.x,rs=card._s3d?H.w/WD.D3.ring.w:0;
-    const cy=card._s3d?H.b-WD.D3.ring.bottom*rs:H.y,R=card._s3d?WD.D3.ring.rx*rs:H.w*.465,Ry=card._s3d?WD.D3.ring.ry*rs:R;
+    const H=box(h),G=box(grid),cx=H.x;
+    const cy=H.y,R=H.w*.465,Ry=R;
     const v=card._hyView,narrow=card._mode==='narrow',bus=G.b+24,xc=cx-(narrow?17:Math.min(45,R*.32));
     const nodes=Object.fromEntries(v.tiles.map(t=>[t.key,box(nodeOf(card,t))]));
     const dc=v.tiles.find(t=>t.coupling==='dc'&&t.key!=='battery'),bat=nodes.battery,dx=dc?nodes[dc.key].x:xc,bx=bat?bat.x:xc;
