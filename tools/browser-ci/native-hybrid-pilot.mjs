@@ -1,0 +1,84 @@
+import { chromium } from 'playwright-core';
+import { createServer } from 'node:http';
+import { readFile,mkdir,writeFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { registerReferenceFont } from './font-diagnostics.mjs';
+const root=resolve(process.argv[2]||'.'),out=resolve(process.argv[3]),report={sourceSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,cases:[],checks:0,failed:0};
+await mkdir(out,{recursive:true});
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{try {const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://a').pathname));if(!path.startsWith(root+sep))throw Error('invalid path');const data=await readFile(path);res.writeHead(200,{'content-type':types[extname(path)]||'application/octet-stream'});res.end(data);}catch(e){res.writeHead(404);res.end('not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true});
+const cases=[
+ {id:'desktop',w:1592,h:1100,shot:true,opts:{},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'phone',w:393,h:1000,shot:true,opts:{},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'phone-320',w:320,h:1000,opts:{},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'flat',w:1100,h:1000,opts:{flat:true},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'output-only',w:393,h:1000,opts:{outputOnly:true},want:{pv:1800,dc:2400,grid:0,bat:1400,home:2700,mppt:2400,ac:900,wrDc:1000}},
+ {id:'input-only',w:393,h:1000,opts:{inputOnly:true},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:null,ac:900,wrDc:1000}},
+ {id:'missing',w:393,h:1000,opts:{missing:['dc','mppt','grid']},want:{pv:1800,dc:null,grid:null,bat:1400,home:null,mppt:null,ac:900,wrDc:1000}},
+ {id:'direct-charge',w:393,h:1000,opts:{values:{pv:0,dc:1000,mppt:950,grid:600,bat:950,ac:0,wrDc:0}},want:{pv:0,dc:1000,grid:600,bat:950,home:600,mppt:950,ac:0,wrDc:0}},
+ {id:'reverse',w:393,h:1000,opts:{values:{pv:3000,dc:1200,mppt:1140,grid:-500,bat:2040,ac:-1000,wrDc:-900}},want:{pv:3000,dc:1200,grid:-500,bat:2040,home:1500,mppt:1140,ac:-1000,wrDc:-900}}
+];
+try{
+ for(const c of cases){
+  const row={id:c.id,width:c.w,checks:[],errors:[]};report.cases.push(row);
+  const context=await browser.newContext({locale:'de-DE',timezoneId:'Europe/Berlin',viewport:{width:c.w,height:c.h},deviceScaleFactor:1,hasTouch:c.w<600,isMobile:c.w<600,serviceWorkers:'block'});
+  await registerReferenceFont(context,'inter',process.env.EC_INTER_FONT);
+  await context.route('**/*',async route=>{
+   const url=route.request().url();
+   if(url.startsWith(origin+'/')||url.startsWith('data:')||url.startsWith('blob:'))return route.continue();
+   const icon=/^https:\/\/cdn\.jsdelivr\.net\/npm\/@mdi\/svg@7\.4\.47\/svg\/([a-z0-9-]+)\.svg$/.exec(url);
+   if(icon){try{return await route.fulfill({status:200,contentType:'image/svg+xml',headers:{'access-control-allow-origin':'*'},body:await readFile(new URL('./node_modules/@mdi/svg/svg/'+icon[1]+'.svg',import.meta.url))});}catch(e){row.errors.push(String(e));return route.abort();}}
+   row.errors.push('external: '+url);return route.abort();
+  });
+  const page=await context.newPage();page.on('pageerror',e=>row.errors.push(e.stack||String(e)));page.on('response',r=>{if(r.status()>=400)row.errors.push(r.status()+' '+r.url());});
+  const check=(name,got,want=true)=>{const ok=JSON.stringify(got)===JSON.stringify(want);row.checks.push({name,got,want,ok});report.checks++;if(!ok)report.failed++;console.log((ok?'OK   ':'FAIL ')+c.id+' '+name+' '+JSON.stringify(got)+' / '+JSON.stringify(want));};
+  try{
+   await page.clock.setFixedTime(new Date('2026-01-15T14:00:00Z'));
+   await page.goto(origin+'/test/flow-hybrid-native.html',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.__ecInterLoad?.status==='loaded',{},{timeout:10000});
+   await page.evaluate(opts=>window.mountNativeHybrid(opts)&&true,c.opts);
+   await page.waitForFunction(()=>{const r=document.querySelector('energy-cockpit-flow-card')?.shadowRoot;return r?.querySelector('.hy[data-hybrid-mode="hybrid"]')&&r.querySelector('g.hy-line .track')?.getAttribute('d')&&r.querySelector('[data-hy-role="home"]')?.dataset.valueW!==undefined;},{},{timeout:12000});
+   await page.waitForTimeout(600);
+   const v=await page.evaluate(()=>{
+    const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot,q=s=>r.querySelector(s),box=el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,r:b.right,b:b.bottom,cx:b.x+b.width/2,cy:b.y+b.height/2};};
+    const byRole=k=>q('[data-hy-role="'+k+'"]'),num=el=>el.dataset.valueW===''?null:Number(el.dataset.valueW),g=k=>q('g.hy-line[data-l="'+k+'"]');
+    const slots=['pv-top','pv-bottom','grid-top','battery-bottom'].map(s=>box(q('[data-slot="'+s+'"]'))),home=box(q('.hub-wrap')),stage=box(q('.stage'));
+    const labels=[...r.querySelectorAll('.hy-line-label')].filter(x=>x.textContent.trim()).map(x=>({text:x.textContent,box:box(x)}));
+    return {font:document.fonts.check('16px Inter'),native:!!q('.layout.gr.gr-bat.has-pv2'),objects:r.querySelectorAll('.o3d svg').length,tree:!!q('[data-o="home"] svg radialGradient#homegr'),tiles:r.querySelectorAll('.layout>.node').length,slots,home,stage,labels,amounts:{pv:num(byRole('pv')),dc:num(byRole('pv2')),grid:num(byRole('grid')),bat:num(byRole('battery')),home:num(byRole('home')),mppt:num(g('mppt')),ac:num(g('inverterAc')),wrDc:num(g('inverterDc'))},homeApprox:!byRole('home').querySelector('.hy-approx').hidden,ringUnknown:e._hyView.sourceMix===null,point:byRole('pv2').dataset.point,mpptText:g('mppt').querySelector('.hy-line-label').textContent,acDir:g('inverterAc').dataset.direction,dcDir:g('inverterDc').dataset.direction,missingGrid:byRole('grid').querySelector('.num').textContent,missingDc:byRole('pv2').querySelector('.num').textContent,linePaths:[...r.querySelectorAll('g.hy-line .track')].every(x=>!!x.getAttribute('d')),overflow:[...r.querySelectorAll('.layout>.node')].some(n=>[...n.querySelectorAll('.num,.unit,.tag')].some(x=>{const b=x.getBoundingClientRect(),p=n.getBoundingClientRect();return b.width&&b.right>p.right+1;}))};
+   });
+   row.geometry=v;
+   check('Inter',v.font);check('natives Raster',v.native);check('vier Kacheln',v.tiles,4);check('Original-3D-Objekte',v.objects,c.opts.flat?0:5);if(!c.opts.flat)check('Original-Haus/Baum-Definition',v.tree);
+   const [pv,dc,grid,bat]=v.slots;
+   check('gleich hohe Kacheln',Math.max(...v.slots.map(b=>b.h))-Math.min(...v.slots.map(b=>b.h))<=1);
+   check('gleich breite Kacheln',Math.max(...v.slots.map(b=>b.w))-Math.min(...v.slots.map(b=>b.w))<=1);
+   check('obere Kacheln ausgerichtet',Math.abs(pv.y-grid.y)<=1);
+   check('untere Kacheln ausgerichtet',Math.abs(dc.y-bat.y)<=1);
+   check('Haus mittig zwischen den Kacheln',pv.r<=v.home.x&&v.home.r<=grid.x&&dc.r<=v.home.x&&v.home.r<=bat.x&&v.home.cy>pv.cy&&v.home.cy<dc.cy);
+   check('AC/DC untereinander',Math.abs(pv.x-dc.x)<=1&&dc.y>pv.b);
+   check('Netz/Akku untereinander',Math.abs(grid.x-bat.x)<=1&&bat.y>grid.b);
+   check('keine Zahlen ausserhalb der Kacheln',!v.overflow);
+   check('korrekte Messwerte',v.amounts,c.want);
+   check('Haus nur berechnet markiert',v.homeApprox,c.want.home!==null);
+   check('kein unbelegter Herkunftsring',v.ringUnknown);
+   check('reale Anschluss-Pfade',v.linePaths);
+   if(c.opts.outputOnly)check('MPPT Messpunkt',v.point,'mppt-output');
+   if(c.opts.inputOnly)check('kein erfundener MPPT Ausgang',v.mpptText,'');
+   if(c.id==='missing'){check('fehlendes Netz statt Null',v.missingGrid,'—');check('fehlende DC-PV statt Null',v.missingDc,'—');}
+   if(c.id==='reverse'){check('WR AC Richtung',v.acDir,'ac-to-inverter');check('WR DC Richtung',v.dcDir,'inverter-to-dc');}
+   if(c.id==='direct-charge')check('keine direkte DC-Ladung als AC-Hausverbrauch',v.amounts.home,600);
+   if(c.shot)await page.locator('energy-cockpit-flow-card').screenshot({path:resolve(out,'hybrid-'+c.id+'.png'),timeout:10000});
+   check('keine Browser-/Ressourcenfehler',row.errors,[]);
+  }catch(e){row.errors.push(e.stack||String(e));check('Ausführung vollständig',false);try{await page.screenshot({path:resolve(out,'failed-'+c.id+'.png'),timeout:3000});}catch{}}
+  finally{await context.close();}
+ }
+ // Ein unveränderter nativer AC-Fall als zusätzliche Kontrolle der Gate-Isolation.
+ const context=await browser.newContext({locale:'de-DE',viewport:{width:1100,height:1000}});
+ const page=await context.newPage();
+ try{await page.goto(origin+'/test/flow-hybrid-native.html');await page.evaluate(()=>window.mountNativeHybrid({legacy:true})&&true);await page.waitForTimeout(600);
+ const ok=await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot;return !r.querySelector('.hy')&&r.querySelectorAll('.o3d svg').length===5&&!!r.querySelector('.layout.gr.gr-bat.has-pv2');});
+ report.cases.push({id:'legacy-gate',checks:[{name:'native AC Ansicht unverändert aktiv',ok}]});report.checks++;if(!ok)report.failed++;
+ }finally{await context.close();}
+}finally{await browser.close();await new Promise(r=>server.close(r));await writeFile(resolve(out,'native-hybrid-report.json'),JSON.stringify(report,null,2));}
+console.log(JSON.stringify({checks:report.checks,failed:report.failed,cases:report.cases.length}));if(report.failed)process.exitCode=1;

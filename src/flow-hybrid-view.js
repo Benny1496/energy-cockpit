@@ -28,10 +28,14 @@ WD.flowHybridView = (() => {
   });
   function project(config, states, options = {}) {
     // Der Aufrufer liefert die echte Kartenbreite, nicht die Bildschirmbreite.
-    const normalized = WD.flowHybrid.normalize(config,
-      config?.compact === 'auto' && Number.isFinite(options.width) && options.width > 0 && options.width < 600 ? 'compact' : 'normal');
+    // Der native Renderer unterstützt dieselben Messgrenzen auch in seiner 3D-/Schmal-Anordnung.
+    // Nur Darstellungsoptionen neutralisieren; Topologie und Sensorvertrag unverändert prüfen.
+    const normalized = options.nativeLayout
+      ? WD.flowHybrid.normalize(config && { ...config, style: 'flach', compact: false }, 'normal')
+      : WD.flowHybrid.normalize(config,
+        config?.compact === 'auto' && Number.isFinite(options.width) && options.width > 0 && options.width < 600 ? 'compact' : 'normal');
     if (normalized.mode !== 'hybrid') return { mode: normalized.mode, issues: normalized.issues || [] };
-    if (config.compact === 'auto' && !(Number.isFinite(options.width) && options.width > 0)) {
+    if (!options.nativeLayout && config.compact === 'auto' && !(Number.isFinite(options.width) && options.width > 0)) {
       return { mode: 'pending', issues: ['view'] };
     }
     const { model: m } = WD.flowHybrid.calculate(normalized, states, options.policy);

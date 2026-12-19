@@ -591,21 +591,20 @@ class EnergyCockpitFlowCard extends HTMLElement {
       this._scale = null; this._forceFit = true; this._hyMode = null;
     }
     this._hybrid = hybrid;
+    this._hyConfig = hybrid ? JSON.parse(JSON.stringify(config)) : null;
     if (hybrid) {
-      this._c = JSON.parse(JSON.stringify(config));
-      this._s3d = false;
-      this._dec = WD.decOf(this._c);
-      const pf = WD.palFor(this._c.colors);
-      this._pal = pf.pal; this._palSet = pf.set;
-      const ui = parseFloat(String(this._c.update_interval ?? '').replace(',', '.'));
-      this._upMs = !isNaN(ui) && ui > 0 ? Math.min(60, Math.max(1, ui)) * 1000 : null;
-      if (this._hass) setLocale(this._hass, this._c);
-      this._build();
-      if (this._hass) this._applyHass(this._hass);
-      return;
+      const native = WD.flowHybridUI.nativeConfig(this._hyConfig);
+      if (!native) {
+        this._c = this._hyConfig;
+        this._s3d = false;
+        this._dec = WD.decOf(this._c);
+        this._build();
+        return;
+      }
+      config = native;
     }
     const gridSet = (g) => !!(g && (g.entity || g.power_import || g.power_export));
-    if (!config || ((!config.pv || !config.pv.entity) && !gridSet(config.grid))) {
+    if (!config || (!hybrid && ((!config.pv || !config.pv.entity) && !gridSet(config.grid)))) {
       // Noch nicht eingerichtet: Hinweisfläche statt Fehlermeldung, der Assistent im Editor hilft weiter
       this._c = null;
       this.shadowRoot.innerHTML = '<style>' + WD.themeCss() + 'ha-card{padding:22px;border-radius:24px;background:var(--panel);color:var(--txt);font-family:system-ui,sans-serif}b{color:#60a5fa}</style><ha-card><b>Energy-Cockpit Energiefluss</b><div style="margin-top:8px;opacity:.8">Noch nicht eingerichtet. Karte bearbeiten (Stift): Der <b>Assistent</b> hilft dir, die Sensoren auszuwählen.</div></ha-card>';
@@ -1598,6 +1597,9 @@ class EnergyCockpitFlowCard extends HTMLElement {
   }
   _layout() {
     if (this._hybrid) return WD.flowHybridUI.layout(this);
+    return this._layoutNative();
+  }
+  _layoutNative() {
     // 3D: Die Linien enden am Ring um das Haus, nicht an der ganzen Hub-Fläche mit der Zahl
     const wrap = this._$('.wrap'), st = this._$('.stage'), hub = this._$(this._s3d ? '.hub .o3d' : '.hub');
     if (!st || !hub) return;
@@ -2067,7 +2069,7 @@ class EnergyCockpitFlowCard extends HTMLElement {
     };
     if (c.pv) solar('pv', c.pv, Math.max(0, v.pv1 || 0));
     if (c.pv2 && c.pv2.entity) solar('pv2', c.pv2, Math.max(0, v.pv2 || 0));
-    if (c.grid) { const g = v.grid || 0; put('grid', [q(g), large].join(), () => D3.meter(g, 'grid', large, this._fW(g), c.grid.name || T('flow.grid'))); }
+    if (c.grid) { const g = v.grid || 0, show = large && !(this._hybrid && v.grid === null); put('grid', [q(this._hybrid ? v.grid : g), show].join(), () => D3.meter(g, 'grid', show, this._fW(g), c.grid.name || T('flow.grid'))); }
     v.bats.filter((x) => !x.lead).forEach((x) => {
       const k = this._bk(x.i), p = x.p || 0, grp = [x].concat(x.shared || []);
       const socs = grp.map((o) => (o.soc === null ? null : Math.round(o.soc)));
