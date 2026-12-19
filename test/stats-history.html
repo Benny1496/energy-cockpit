@@ -28,6 +28,19 @@ const txt=(e,s)=>{const x=e.shadowRoot.querySelector(s);return !x||getComputedSt
 const tab=async(e,p)=>{e.shadowRoot.querySelector('.tab[data-p="'+p+'"]').click();await wait(100);};
 const num=(e,k)=>txt(e,'[data-t="'+k+'"]');
 const all=async(e)=>{const o=[];for(const p of ['month','year','all']){await tab(e,p);o.push(['.money','.amo','.bud','.cc','footer','.detail'].map((s)=>txt(e,s)).join('|'));}await tab(e,'month');return o.join('\n');};
+/* Isolierter Nachtest: bei unverändertem exakten Vergleich nur Abweichungen protokollieren. */
+let baselineAt='';
+const sameSnapshot=(n,actual,expected,e)=>{
+  const equal=actual===expected;
+  if(equal){ok(n,true);return;}
+  const a=actual.split('\n'),b=expected.split('\n'),diff=[];
+  for(let i=0;i<Math.max(a.length,b.length);i++){
+    if(a[i]===b[i])continue;
+    const av=(a[i]||'').split('|'),bv=(b[i]||'').split('|');
+    for(let j=0;j<Math.max(av.length,bv.length);j++)if(av[j]!==bv[j])diff.push({period:['month','year','all'][i],section:['.money','.amo','.bud','.cc','footer','.detail'][j]||j,expected:(bv[j]||'').slice(0,700),actual:(av[j]||'').slice(0,700)});
+  }
+  ok(n,false,JSON.stringify({baselineAt,at:new Date().toISOString(),loading:e._loading,loaded:e._loaded,noHist:e._noHist,noYear:e._noYear,noPast:e._noPast,ccLoading:e._ccLoading,requests:calls.length,diff}).slice(0,11000));
+};
 async function run(){
   try{localStorage.clear();}catch(x){}
   slow=6000;let h=hass(),e=mount(h);await wait(1500);
@@ -44,7 +57,7 @@ async function run(){
   await done(e);
   ok('danach: Monat unverändert',num(e,'cost')===month,num(e,'cost'));
   ok('danach: Diagramm ohne Hinweis, Budget sichtbar',!e.shadowRoot.querySelector('.chart').classList.contains('wait')&&txt(e,'.bud')!=='');
-  const full=await all(e);
+  const full=await all(e);baselineAt=new Date().toISOString();
   ok('danach: nirgends mehr "lädt"',!/lädt|Wird geladen/.test(full));
   ok('Browser-Speicher gefüllt',Object.keys(localStorage).filter((k)=>k.startsWith('ecs:')).length>=2,Object.keys(localStorage).length);
   ok('Schlüssel tragen die Kartenversion',Object.keys(localStorage).every((k)=>!k.startsWith('ecs:')||/^ecs:\d+\.\d+\.\d+(-[a-z0-9.]+)?:/.test(k)),Object.keys(localStorage)[0]);
@@ -54,15 +67,15 @@ async function run(){
   ok('Neustart: keine einzige alte Abfrage',!calls.some((c)=>c.old),calls.filter((c)=>c.old).map((c)=>c.p+' '+c.from).join(', '));
   ok('Neustart: fertig, obwohl alte Abfragen langsam wären',!!e._loaded&&!e._loading);
   const again=await all(e);
-  ok('Neustart: alle Werte wie nach dem vollen Laden',again===full,again===full?'':again.slice(0,200));
+  sameSnapshot('Neustart: alle Werte wie nach dem vollen Laden',again,full,e);
 
   /* gemerkter Stand von gestern: sofort verwenden, im Hintergrund erneuern */
   Object.keys(localStorage).forEach((k)=>{if(!k.startsWith('ecs:'))return;const v=JSON.parse(localStorage.getItem(k));v.at-=864e5;localStorage.setItem(k,JSON.stringify(v));});
   calls=[];e=mount(hass());await wait(1500);
-  ok('Stand von gestern: Jahr sofort da',(await all(e))===full);
+  sameSnapshot('Stand von gestern: Jahr sofort da',await all(e),full,e);
   ok('Stand von gestern: wird im Hintergrund erneuert',calls.some((c)=>c.old)&&e._loading,calls.filter((c)=>c.old).length);
   await done(e);
-  ok('nach dem Erneuern gleich',(await all(e))===full);
+  sameSnapshot('nach dem Erneuern gleich',await all(e),full,e);
 
   /* Stand aus dem Vormonat taugt nicht */
   Object.keys(localStorage).forEach((k)=>{if(!k.endsWith(':hist'))return;const v=JSON.parse(localStorage.getItem(k));v.b=1;localStorage.setItem(k,JSON.stringify(v));});
@@ -96,7 +109,7 @@ async function run(){
     ok('am Ende: Jahr wie in Etappe 2',num(e,'cost')===jahr,num(e,'cost')+' / '+jahr);
     ok('am Ende: Stundenwerte nach den Vorjahren abgefragt',calls.findIndex((c)=>c.hours)>calls.findIndex((c)=>c.before)&&calls.some((c)=>c.hours));
     await tab(e,'month');
-    ok('am Ende: alle Werte wie beim ersten vollen Laden',(await all(e))===full);
+    sameSnapshot('am Ende: alle Werte wie beim ersten vollen Laden',await all(e),full,e);
     slow=0;slowBefore=0;
   }
 
@@ -110,7 +123,7 @@ async function run(){
   /* ohne Browser-Speicher (gesperrt) darf nichts brechen */
   const g=Storage.prototype.getItem,s=Storage.prototype.setItem;Storage.prototype.getItem=()=>{throw new Error('gesperrt');};Storage.prototype.setItem=()=>{throw new Error('voll');};
   slow=0;e=mount(hass());await done(e);
-  ok('gesperrter Browser-Speicher: alles lädt normal',(await all(e))===full);
+  sameSnapshot('gesperrter Browser-Speicher: alles lädt normal',await all(e),full,e);
   Storage.prototype.getItem=g;Storage.prototype.setItem=s;
   document.getElementById('res').textContent=(fail?'FEHLER '+fail:'ALLE OK')+'\n'+lines.join('\n');
 }
