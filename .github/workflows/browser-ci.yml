@@ -1,12 +1,12 @@
-name: EC-ACDC-006-C native layout pilot
+name: EC-ACDC-006-C-R1 native layout pilot
 on:
   push:
-    branches: ['ec/acdc-006-c-native']
+    branches: ['ec/acdc-006-c-native-r1']
 permissions:
   contents: read
 jobs:
   visual:
-    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-c-native'
+    if: github.repository == 'Benny1496/energy-cockpit' && github.ref == 'refs/heads/ec/acdc-006-c-native-r1'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

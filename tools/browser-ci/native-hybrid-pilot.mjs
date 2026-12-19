@@ -18,7 +18,7 @@ const cases=[
  {id:'input-only',w:393,h:1000,opts:{inputOnly:true},want:{pv:1800,dc:2500,grid:0,bat:1400,home:2700,mppt:null,ac:900,wrDc:1000}},
  {id:'missing',w:393,h:1000,opts:{missing:['dc','mppt','grid']},want:{pv:1800,dc:null,grid:null,bat:1400,home:null,mppt:null,ac:900,wrDc:1000}},
  {id:'direct-charge',w:393,h:1000,opts:{values:{pv:0,dc:1000,mppt:950,grid:600,bat:950,ac:0,wrDc:0}},want:{pv:0,dc:1000,grid:600,bat:950,home:600,mppt:950,ac:0,wrDc:0}},
- {id:'reverse',w:393,h:1000,opts:{values:{pv:3000,dc:1200,mppt:1140,grid:-500,bat:2040,ac:-1000,wrDc:-900}},want:{pv:3000,dc:1200,grid:-500,bat:2040,home:1500,mppt:1140,ac:-1000,wrDc:-900}}
+ {id:'reverse',w:393,h:1000,opts:{values:{pv:3000,dc:1200,mppt:1140,grid:-500,bat:2040,ac:-1000,wrDc:-900}},want:{pv:3000,dc:1200,grid:-500,bat:2040,home:1500,mppt:1140,ac:1000,wrDc:900}}
 ];
 try{
  for(const c of cases){
@@ -66,6 +66,7 @@ try{
    if(c.opts.outputOnly)check('MPPT Messpunkt',v.point,'mppt-output');
    if(c.opts.inputOnly)check('kein erfundener MPPT Ausgang',v.mpptText,'');
    if(c.id==='missing'){check('fehlendes Netz statt Null',v.missingGrid,'—');check('fehlende DC-PV statt Null',v.missingDc,'—');}
+   // Leitungsbeträge sind laut Rechenmodell nicht negativ; die Vorzeichen werden separat durch die Richtung geprüft.
    if(c.id==='reverse'){check('WR AC Richtung',v.acDir,'ac-to-inverter');check('WR DC Richtung',v.dcDir,'inverter-to-dc');}
    if(c.id==='direct-charge')check('keine direkte DC-Ladung als AC-Hausverbrauch',v.amounts.home,600);
    if(c.shot)await page.locator('energy-cockpit-flow-card').screenshot({path:resolve(out,'hybrid-'+c.id+'.png'),timeout:10000});

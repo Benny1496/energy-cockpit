@@ -25,7 +25,7 @@ WD.flowHybridUI = (() => {
 .wrap.hy .hy-note{font-size:.76rem;line-height:1.4;color:rgb(var(--mut));margin-top:8px}
 .wrap.hy .hy-point{font-size:.68rem;color:rgb(var(--mut));line-height:1.3}
 .wrap.hy .hy-point:empty{display:none}
-.wrap.hy.narrow .layout{grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1fr);gap:14px 8px;margin-bottom:40px}
+.wrap.hy.narrow .layout.gr.gr-bat.has-pv2{grid-template-areas:"pv hub grid" "pv2 hub bat";grid-template-rows:1fr 1fr;grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1fr);gap:14px 8px;margin-bottom:40px}
 .wrap.hy.narrow .layout>.node{padding:9px 7px;border-radius:17px}
 .wrap.hy.narrow .layout .num{font-size:calc(1.20rem*var(--vs,1))}
 .wrap.hy.narrow .layout .core .num{font-size:calc(1.15rem*var(--vs,1)*var(--hs,1))}
