@@ -1,0 +1,136 @@
+import { chromium, webkit } from 'playwright-core';
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { registerReferenceFont } from './font-diagnostics.mjs';
+
+// Echte SVG-Bewegung prüfen, nicht nur Klassen oder statische Screenshots.
+const root=resolve(process.argv[2]||'.'),out=resolve(process.argv[3]),engine=process.argv[4]||'chromium';
+if(!['chromium','webkit'].includes(engine))throw Error('Unbekannter Browser: '+engine);
+await mkdir(out,{recursive:true});
+const report={engine,sourceSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,cases:[],checks:0,failed:0};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+ try{const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://a').pathname));if(!path.startsWith(root+sep))throw Error('path');const data=await readFile(path);res.writeHead(200,{'content-type':types[extname(path)]||'application/octet-stream'});res.end(data);}
+ catch(e){res.writeHead(404);res.end('not found');}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await ({chromium,webkit}[engine]).launch({headless:true});
+const keys=['ac-pv','mppt','grid','battery','inverterAc','inverterDc'];
+const initial={pv:520,dc:440,mppt:410,grid:120,bat:-260,ac:310,wrDc:330};
+const initWant={'ac-pv':'520',mppt:'410',grid:'120',battery:'260',inverterAc:'310',inverterDc:'330'};
+const initDirs={'ac-pv':'normal',mppt:'normal',grid:'normal',battery:'reverse',inverterAc:'normal',inverterDc:'normal'};
+const reverse={pv:720,mppt:510,grid:-110,bat:260,ac:-160,wrDc:-170};
+const reverseWant={'ac-pv':'720',mppt:'510',grid:'110',battery:'260',inverterAc:'160',inverterDc:'170'};
+const reverseDirs={'ac-pv':'normal',mppt:'normal',grid:'reverse',battery:'normal',inverterAc:'reverse',inverterDc:'reverse'};
+const approx=['ac-pv','mppt','inverterAc'];
+function check(row,name,got,want=true){
+ const ok=JSON.stringify(got)===JSON.stringify(want);
+ row.checks.push({name,got,want,ok});report.checks++;if(!ok)report.failed++;
+ console.log((ok?'OK   ':'FAIL ')+row.id+' '+name+' '+JSON.stringify(got)+' / '+JSON.stringify(want));
+}
+async function waitLines(page,want){
+ await page.waitForFunction(w=>{
+  const r=document.querySelector('energy-cockpit-flow-card')?.shadowRoot;
+  return !!r?.querySelector('.hy[data-hybrid-mode="hybrid"]')&&Object.entries(w).every(([k,n])=>{
+   const g=r.querySelector('g.hy-line[data-l="'+k+'"]');return g?.dataset.valueW===n&&!!g.querySelector('.flow')?.getAttribute('d');
+  });
+ },want,{timeout:15000});
+ // Native Opazitäts-Transition (.6s) auslaufen lassen, auch beim Wechsel nach 0 W.
+ await page.waitForTimeout(800);
+}
+async function sample(page){
+ return page.evaluate(async keys=>{
+  const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;
+  const entries=Object.fromEntries(keys.map(k=>{
+   const g=r.querySelector('g.hy-line[data-l="'+k+'"]'),f=g.querySelector('.flow'),s=getComputedStyle(f);
+   return [k,{g, f, o:{status:g.dataset.status,direction:g.dataset.direction,on:g.classList.contains('on'),label:g.querySelector('.hy-line-label').textContent.trim(),duration:parseFloat(s.animationDuration),cssDirection:s.animationDirection,playState:s.animationPlayState,length:f.getTotalLength(),opacity:Number(s.opacity),offsets:[]}}];
+  }));
+  for(let i=0;i<10;i++){
+   for(const {f,o} of Object.values(entries))o.offsets.push(parseFloat(getComputedStyle(f).strokeDashoffset));
+   await new Promise(r=>setTimeout(r,29));
+  }
+  const lines=Object.fromEntries(Object.entries(entries).map(([k,{o}])=>[k,{...o,moves:o.offsets.every(Number.isFinite)&&Math.max(...o.offsets)-Math.min(...o.offsets)>0.5}]));
+  const rail=r.querySelector('.hy-rail'),rs=getComputedStyle(rail);
+  return {lines,rail:{d:!!rail.getAttribute('d'),dash:rs.strokeDasharray,animation:rs.animationName},
+   tree:!!r.querySelector('[data-o="home"] svg radialGradient#homegr'),
+   neutral:document.querySelector('energy-cockpit-flow-card')._hyView.sourceMix===null};
+ },keys);
+}
+function moving(row,name,data,dirs,calculated=approx){
+ row.samples.push({name,data});
+ for(const k of keys){
+  const l=data.lines[k];
+  check(row,name+' '+k+' sichtbare Bewegung',l.on&&l.opacity>.95&&l.length>0&&l.duration>0&&l.playState==='running'&&l.moves);
+  check(row,name+' '+k+' CSS-Richtung',l.cssDirection,dirs[k]);
+  check(row,name+' '+k+' berechneten Wert markieren',l.label.startsWith('≈'),calculated.includes(k));
+ }
+ check(row,name+' keine animierte Topologieschiene',data.rail.d&&data.rail.dash!=='none'&&data.rail.animation==='none');
+ check(row,name+' keine Herkunftsaufteilung',data.neutral);
+}
+function stopped(row,name,data,visible){
+ row.samples.push({name,data});
+ for(const k of keys){
+  const l=data.lines[k];
+  check(row,name+' '+k+' '+(visible?'bewegungslos sichtbar':'kein sichtbarer Fluss'),visible ? l.on&&l.opacity>.95&&!l.moves : !l.on&&l.opacity<.02);
+ }
+}
+try{
+ for(const style of ['flach','3d'])for(const width of [1100,393]){
+  const row={id:style+'-'+width,checks:[],errors:[],samples:[]};report.cases.push(row);
+  const context=await browser.newContext({locale:'de-DE',timezoneId:'Europe/Berlin',viewport:{width,height:1000},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600,reducedMotion:'no-preference',serviceWorkers:'block'});
+  await registerReferenceFont(context,'inter',process.env.EC_INTER_FONT);
+  await context.route('**/*',async route=>{
+   const u=route.request().url();
+   if(u.startsWith(origin+'/')||u.startsWith('data:')||u.startsWith('blob:'))return route.continue();
+   const icon=/^https:\/\/cdn\.jsdelivr\.net\/npm\/@mdi\/svg@7\.4\.47\/svg\/([a-z0-9-]+)\.svg$/.exec(u);
+   if(icon){try{return await route.fulfill({status:200,contentType:'image/svg+xml',headers:{'access-control-allow-origin':'*'},body:await readFile(new URL('./node_modules/@mdi/svg/svg/'+icon[1]+'.svg',import.meta.url))});}catch(e){row.errors.push(String(e));return route.abort();}}
+   row.errors.push('external: '+u);return route.abort();
+  });
+  const page=await context.newPage();page.on('pageerror',e=>row.errors.push(e.stack||String(e)));page.on('response',r=>{if(r.status()>=400)row.errors.push(r.status()+' '+r.url());});
+  const opts={style,animations:'auto',calculated:['pv','mppt','ac'],values:initial};
+  const mount=async o=>{await page.evaluate(opts=>{window.mountNativeHybrid(opts);},o);};
+  try{
+   await page.goto(origin+'/tools/browser-ci/fixtures/flow-hybrid-native.html',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>window.__ecInterLoad?.status==='loaded',{},{timeout:15000});
+   await mount(opts);await waitLines(page,initWant);
+   const a=await sample(page);moving(row,'aktive Anschlüsse',a,initDirs);
+   check(row,'Original-3D-Haus unverändert',a.tree,style==='3d');
+   await page.locator('energy-cockpit-flow-card').screenshot({path:resolve(out,row.id+'.png'),timeout:10000});
+   // Änderung auf derselben Karte: kein neuer Aufbau nötig.
+   await page.evaluate(v=>window.updateNativeHybridValues(v),reverse);await waitLines(page,reverseWant);
+   moving(row,'Live-Richtungswechsel',await sample(page),reverseDirs);
+   await page.evaluate(()=>window.updateNativeHybridValues({pv:0,mppt:'unavailable',grid:0,bat:0,ac:'unknown',wrDc:0}));
+   await waitLines(page,{'ac-pv':'0',mppt:'',grid:'0',battery:'0',inverterAc:'',inverterDc:'0'});
+   const b=await sample(page);stopped(row,'Null und fehlende Werte',b,false);
+   check(row,'MPPT fehlend statt Null',b.lines.mppt.label,'—');
+   check(row,'PV echte Null mit ≈',b.lines['ac-pv'].label,'≈ 0 W');
+   check(row,'Akku echte Null ohne ≈',b.lines.battery.label,'0 W');
+   await page.evaluate(v=>window.updateNativeHybridValues(v),initial);await waitLines(page,initWant);
+   moving(row,'Wiederkehr gültiger Werte',await sample(page),initDirs);
+   await mount({...opts,inputOnly:true});await waitLines(page,{...initWant,mppt:''});
+   const noMppt=await sample(page);row.samples.push({name:'nur PV-Eingang',data:noMppt});
+   check(row,'PV-Eingang erzeugt keinen erfundenen MPPT-Fluss',!noMppt.lines.mppt.on&&noMppt.lines.mppt.opacity<.02&&noMppt.lines.mppt.label==='');
+   await mount({...opts,animations:false});await waitLines(page,initWant);
+   stopped(row,'Animation aus',await sample(page),true);
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await mount(opts);await waitLines(page,initWant);
+   stopped(row,'reduzierte Bewegung / auto',await sample(page),true);
+   await mount({...opts,animations:'always'});await waitLines(page,initWant);
+   moving(row,'reduzierte Bewegung / always',await sample(page),initDirs);
+   // Normaler Sichtbarkeitsmechanismus, nicht manuell gesetzte CSS-Klasse.
+   await page.evaluate(()=>{document.getElementById('host').style.marginTop='2500px';window.scrollTo(0,0);});
+   await page.waitForFunction(()=>document.querySelector('energy-cockpit-flow-card')?.shadowRoot.querySelector('.wrap.ec-paused'),null,{timeout:10000});
+   const paused=await sample(page);row.samples.push({name:'außerhalb Viewport',data:paused});
+   for(const k of keys)check(row,'außerhalb Viewport '+k+' pausiert',paused.lines[k].playState==='paused'&&!paused.lines[k].moves);
+   await page.evaluate(()=>{document.getElementById('host').style.marginTop='0';window.scrollTo(0,0);});
+   await page.waitForFunction(()=>!document.querySelector('energy-cockpit-flow-card')?.shadowRoot.querySelector('.wrap.ec-paused'),null,{timeout:10000});
+   await waitLines(page,initWant);moving(row,'erneut sichtbar',await sample(page),initDirs);
+   check(row,'keine Browser-/Ressourcenfehler',row.errors,[]);
+  }catch(e){row.errors.push(e.stack||String(e));check(row,'Ausführung vollständig',false);try{await page.screenshot({path:resolve(out,'failed-'+row.id+'.png'),timeout:3000});}catch{}}
+  finally{await context.close();}
+ }
+}finally{await browser.close();await new Promise(r=>server.close(r));await writeFile(resolve(out,'animation-report.json'),JSON.stringify(report,null,2));}
+console.log(JSON.stringify({engine,checks:report.checks,failed:report.failed,cases:report.cases.length}));
+if(report.failed||report.cases.length!==4||report.checks!==520)process.exitCode=1;
