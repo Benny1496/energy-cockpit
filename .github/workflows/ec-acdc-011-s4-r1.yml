@@ -1,0 +1,140 @@
+name: EC-ACDC-011 S4-2 comparison R1
+on:
+  push:
+    branches: ['ec/acdc-011-hotfix-s4-r1']
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: upstream-main
+            sha: a0e399a9927f21bb39c593041a3e50cd53634745
+          - variant: animation-hotfix
+            sha: 41a0ff46dfe6d86751f70f3464e1ea4ba9fc1bad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_SHA: ${{ matrix.sha }}
+      CI_PART: S4-2
+    steps:
+      - name: Initialize evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          EVIDENCE="$RUNNER_TEMP/ec-playwright-evidence"
+          mkdir -p "$EVIDENCE"
+          printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
+          printf 'EC_SOURCE_DIR=%s/source\nEC_EVIDENCE_DIR=%s\n' "$GITHUB_WORKSPACE" "$EVIDENCE" >> "$GITHUB_ENV"
+          mode="--part=$CI_PART"
+          printf 'CI_MODE=%s\n' "$mode" >> "$GITHUB_ENV"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "part=$CI_PART" "ref=$GITHUB_REF" > "$EVIDENCE/manifest.txt"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify pinned source and run existing checks
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test ! -n "$(git status --porcelain)"
+          git ls-files -z -- 'test/*.html' tools/browser-tests.mjs | xargs -0 sha256sum > "$EVIDENCE/original-sha256.txt"
+          test -s "$EVIDENCE/original-sha256.txt"
+          sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
+          printf '%s\n' "node=$(node --version)" "npm=$(npm --version)" >> "$EVIDENCE/manifest.txt"
+          failure=0
+          step() {
+            local name="$1"; shift
+            local rc=0
+            "$@" > "$EVIDENCE/$name.log" 2>&1 || rc=$?
+            printf '%s\t%s\n' "$name" "$rc" >> "$EVIDENCE/exit-codes.tsv"
+            if [[ "$rc" != 0 ]]; then failure=1; fi
+          }
+          step build npm run build
+          step syntax npm run check
+          test -z "$(git status --porcelain)" || failure=1
+          exit "$failure"
+      - name: Install pinned browser dependency
+        shell: bash
+        working-directory: harness/tools/browser-ci
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
+          node node_modules/playwright-core/cli.js install --with-deps chromium > "$EVIDENCE/chromium-install.log" 2>&1
+      - name: Record shared font and runner environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            uname -a
+            cat /etc/os-release
+            fc-match Inter
+            fc-match system-ui
+            fc-match sans-serif
+            fc-list | sort
+          } > "$EVIDENCE/runner-fonts.txt"
+      - name: Record locked reference font
+        shell: bash
+        working-directory: harness/tools/browser-ci
+        run: |
+          set -euo pipefail
+          node -e 'const fs=require("fs"),m=require("./browser-test-manifest.json"),p=require("./node_modules/@fontsource-variable/inter/package.json"),l=require("./package-lock.json").packages["node_modules/@fontsource-variable/inter"];if(p.version!==l.version||m.fontPolicy.package!=="@fontsource-variable/inter@"+p.version||l.integrity!==m.fontPolicy.integrity)throw Error("Font package mismatch");console.log(JSON.stringify({version:p.version,integrity:l.integrity}))' > "$EVIDENCE/font-package-integrity.txt"
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          cp node_modules/@fontsource-variable/inter/LICENSE "$EVIDENCE/font-license.txt"
+          cp node_modules/@fontsource-variable/inter/package.json "$EVIDENCE/font-package-metadata.json"
+          sha256sum "$font" > "$EVIDENCE/font-sha256.txt"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Run unchanged S4-2 reference tests (Inter required)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rc=0
+          node harness/tools/browser-tests.mjs "$CI_MODE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
+          printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
+          # Show actionable maintenance hints in the GitHub job log, not only the artifact.
+          cat "$EVIDENCE/browser.log"
+          if [[ -f "$EVIDENCE/stats-history-report.json" ]]; then node -e 'const r=require(process.argv[1]); console.log(JSON.stringify({id:r.id,assertions:r.assertions,status:r.status,resultText:r.resultText,console:r.console,pageErrors:r.pageErrors,requestErrors:r.requestErrors},null,2))' "$EVIDENCE/stats-history-report.json"; fi
+          exit "$rc"
+      - name: Verify source integrity and hash evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          failure=0
+          if [[ -d source/.git ]]; then
+            git -C source status --porcelain > "$EVIDENCE/source-status.txt"
+            git -C source diff --binary HEAD > "$EVIDENCE/source-diff.patch"
+            [[ "$(git -C source rev-parse HEAD)" == "$SOURCE_SHA" ]] || failure=1
+            [[ ! -s "$EVIDENCE/source-status.txt" && ! -s "$EVIDENCE/source-diff.patch" ]] || failure=1
+            (cd source && git ls-files -z -- dist/energy-cockpit.js dist/i18n/ | xargs -0 -r sha256sum) > "$EVIDENCE/dist-sha256.txt"
+            (cd source && sha256sum -c "$EVIDENCE/original-sha256.txt") > "$EVIDENCE/original-postflight.log" 2>&1 || failure=1
+          else
+            printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
+            failure=1
+          fi
+          node harness/tools/browser-ci/ci-completeness.mjs harness/tools/browser-ci/browser-test-manifest.json "$EVIDENCE" "$CI_MODE" "$GITHUB_WORKSPACE/source" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+          cat "$EVIDENCE/ci-summary.json" || failure=1
+          printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
+          (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          exit "$failure"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stats-comparison-${{ matrix.variant }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 7
