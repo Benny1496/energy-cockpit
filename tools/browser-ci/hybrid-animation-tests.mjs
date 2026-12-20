@@ -42,27 +42,69 @@ async function waitLines(page,want){
 }
 async function sample(page){
  return page.evaluate(async keys=>{
-  const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;
+  const card=document.querySelector('energy-cockpit-flow-card'),r=card.shadowRoot;
   const entries=Object.fromEntries(keys.map(k=>{
    const g=r.querySelector('g.hy-line[data-l="'+k+'"]'),f=g.querySelector('.flow'),s=getComputedStyle(f);
-   return [k,{g, f, o:{status:g.dataset.status,direction:g.dataset.direction,on:g.classList.contains('on'),label:g.querySelector('.hy-line-label').textContent.trim(),duration:parseFloat(s.animationDuration),cssDirection:s.animationDirection,playState:s.animationPlayState,length:f.getTotalLength(),opacity:Number(s.opacity),offsets:[]}}];
+   return [k,{g, f, o:{status:g.dataset.status,direction:g.dataset.direction,on:g.classList.contains('on'),label:g.querySelector('.hy-line-label').textContent.trim(),duration:parseFloat(s.animationDuration),cssDirection:s.animationDirection,playState:s.animationPlayState,length:f.getTotalLength(),opacity:Number(s.opacity),animationName:s.animationName,offsets:[],opacities:[],playStates:[],durations:[]}}];
   }));
-  for(let i=0;i<10;i++){
-   for(const {f,o} of Object.values(entries))o.offsets.push(parseFloat(getComputedStyle(f).strokeDashoffset));
-   await new Promise(r=>setTimeout(r,29));
+  // Am echten Rendering-Takt messen. Timer-Fallback nur, wenn der Browser
+  // einen Frame drosselt (z. B. außerhalb des Viewports); nie die CSS-Zeit setzen.
+  const frame=()=>new Promise(resolve=>{
+   let raf,timer;
+   const done=()=>{cancelAnimationFrame(raf);clearTimeout(timer);resolve();};
+   raf=requestAnimationFrame(done);timer=setTimeout(done,100);
+  });
+  const began=performance.now();
+  for(let i=0;i<16;i++){
+   await frame();
+   for(const {f,o} of Object.values(entries)){
+    const cs=getComputedStyle(f);
+    o.offsets.push(parseFloat(cs.strokeDashoffset));
+    o.opacities.push(Number(cs.opacity));
+    o.playStates.push(cs.animationPlayState);
+    o.durations.push(parseFloat(cs.animationDuration));
+   }
   }
   const lines=Object.fromEntries(Object.entries(entries).map(([k,{o}])=>[k,{...o,moves:o.offsets.every(Number.isFinite)&&Math.max(...o.offsets)-Math.min(...o.offsets)>0.5}]));
   const rail=r.querySelector('.hy-rail'),rs=getComputedStyle(rail);
   return {lines,rail:{d:!!rail.getAttribute('d'),dash:rs.strokeDasharray,animation:rs.animationName},
    tree:!!r.querySelector('[data-o="home"] svg radialGradient#homegr'),
-   neutral:document.querySelector('energy-cockpit-flow-card')._hyView.sourceMix===null};
+   neutral:card._hyView.sourceMix===null,
+   diagnostics:{visibility:document.visibilityState,wrap:r.querySelector('.wrap').className,view:card._vis,elapsedMs:Math.round(performance.now()-began),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches}};
  },keys);
+}
+function visibleMotion(l){
+ return l.on&&l.opacity>.95&&l.length>0&&l.duration>0&&l.playState==='running'&&l.moves&&
+  l.opacities.every(x=>Number.isFinite(x)&&x>.95)&&l.playStates.every(x=>x==='running')&&l.durations.every(x=>x>0);
+}
+function diagnostic(data){
+ return {context:data.diagnostics,lines:Object.fromEntries(keys.map(k=>{
+  const l=data.lines[k];return [k,{on:l.on,opacity:l.opacity,rangeOpacity:[Math.min(...l.opacities),Math.max(...l.opacities)],animation:l.animationName,playState:l.playState,states:[...new Set(l.playStates)],duration:l.duration,length:l.length,offsets:l.offsets,moves:l.moves}];
+ }))};
+}
+// WebKit kann beim Einblenden oder Wiederanlauf erst nach dem nächsten
+// Compositor-Frame den endgültigen CSS-Zustand liefern. Nicht nur einen
+// festen Zeitpunkt prüfen: innerhalb von höchstens vier Sekunden müssen
+// ALLE Anschlüsse in ZWEI aufeinanderfolgenden Messfenstern sichtbar laufen.
+async function runningSample(page,row,name){
+ const began=Date.now();let consecutive=0,last=null;const windows=[];
+ do{
+  last=await sample(page);windows.push(last);
+  const all=keys.every(k=>visibleMotion(last.lines[k]));
+  consecutive=all?consecutive+1:0;
+  if(!all||windows.length===1)console.log('DIAG '+row.id+' '+name+' window='+windows.length+' '+JSON.stringify(diagnostic(last)));
+  if(consecutive===2)break;
+ }while(Date.now()-began<4000);
+ const stable=consecutive===2&&Date.now()-began<=4000;
+ row.samples.push({name:name+' Anlaufdiagnose',elapsedMs:Date.now()-began,stable,windows});
+ console.log('ANLAUF '+row.id+' '+name+' '+JSON.stringify({stable,windows:windows.length,elapsedMs:Date.now()-began}));
+ return {...last,stable};
 }
 function moving(row,name,data,dirs,calculated=approx){
  row.samples.push({name,data});
  for(const k of keys){
   const l=data.lines[k];
-  check(row,name+' '+k+' sichtbare Bewegung',l.on&&l.opacity>.95&&l.length>0&&l.duration>0&&l.playState==='running'&&l.moves);
+  check(row,name+' '+k+' sichtbare Bewegung',data.stable&&visibleMotion(l));
   check(row,name+' '+k+' CSS-Richtung',l.cssDirection,dirs[k]);
   check(row,name+' '+k+' berechneten Wert markieren',l.label.startsWith('≈'),calculated.includes(k));
  }
@@ -95,12 +137,12 @@ try{
    await page.goto(origin+'/tools/browser-ci/fixtures/flow-hybrid-native.html',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.__ecInterLoad?.status==='loaded',{},{timeout:15000});
    await mount(opts);await waitLines(page,initWant);
-   const a=await sample(page);moving(row,'aktive Anschlüsse',a,initDirs);
+   const a=await runningSample(page,row,'aktive Anschlüsse');moving(row,'aktive Anschlüsse',a,initDirs);
    check(row,'Original-3D-Haus unverändert',a.tree,style==='3d');
    await page.locator('energy-cockpit-flow-card').screenshot({path:resolve(out,row.id+'.png'),timeout:10000});
    // Änderung auf derselben Karte: kein neuer Aufbau nötig.
    await page.evaluate(v=>window.updateNativeHybridValues(v),reverse);await waitLines(page,reverseWant);
-   moving(row,'Live-Richtungswechsel',await sample(page),reverseDirs);
+   moving(row,'Live-Richtungswechsel',await runningSample(page,row,'Live-Richtungswechsel'),reverseDirs);
    await page.evaluate(()=>window.updateNativeHybridValues({pv:0,mppt:'unavailable',grid:0,bat:0,ac:'unknown',wrDc:0}));
    await waitLines(page,{'ac-pv':'0',mppt:'',grid:'0',battery:'0',inverterAc:'',inverterDc:'0'});
    const b=await sample(page);stopped(row,'Null und fehlende Werte',b,false);
@@ -108,7 +150,7 @@ try{
    check(row,'PV echte Null mit ≈',b.lines['ac-pv'].label,'≈ 0 W');
    check(row,'Akku echte Null ohne ≈',b.lines.battery.label,'0 W');
    await page.evaluate(v=>window.updateNativeHybridValues(v),initial);await waitLines(page,initWant);
-   moving(row,'Wiederkehr gültiger Werte',await sample(page),initDirs);
+   moving(row,'Wiederkehr gültiger Werte',await runningSample(page,row,'Wiederkehr gültiger Werte'),initDirs);
    await mount({...opts,inputOnly:true});await waitLines(page,{...initWant,mppt:''});
    const noMppt=await sample(page);row.samples.push({name:'nur PV-Eingang',data:noMppt});
    check(row,'PV-Eingang erzeugt keinen erfundenen MPPT-Fluss',!noMppt.lines.mppt.on&&noMppt.lines.mppt.opacity<.02&&noMppt.lines.mppt.label==='');
@@ -118,7 +160,7 @@ try{
    await mount(opts);await waitLines(page,initWant);
    stopped(row,'reduzierte Bewegung / auto',await sample(page),true);
    await mount({...opts,animations:'always'});await waitLines(page,initWant);
-   moving(row,'reduzierte Bewegung / always',await sample(page),initDirs);
+   moving(row,'reduzierte Bewegung / always',await runningSample(page,row,'reduzierte Bewegung / always'),initDirs);
    // Normaler Sichtbarkeitsmechanismus, nicht manuell gesetzte CSS-Klasse.
    await page.evaluate(()=>{document.getElementById('host').style.marginTop='2500px';window.scrollTo(0,0);});
    await page.waitForFunction(()=>document.querySelector('energy-cockpit-flow-card')?.shadowRoot.querySelector('.wrap.ec-paused'),null,{timeout:10000});
@@ -126,7 +168,7 @@ try{
    for(const k of keys)check(row,'außerhalb Viewport '+k+' pausiert',paused.lines[k].playState==='paused'&&!paused.lines[k].moves);
    await page.evaluate(()=>{document.getElementById('host').style.marginTop='0';window.scrollTo(0,0);});
    await page.waitForFunction(()=>!document.querySelector('energy-cockpit-flow-card')?.shadowRoot.querySelector('.wrap.ec-paused'),null,{timeout:10000});
-   await waitLines(page,initWant);moving(row,'erneut sichtbar',await sample(page),initDirs);
+   await waitLines(page,initWant);moving(row,'erneut sichtbar',await runningSample(page,row,'erneut sichtbar'),initDirs);
    check(row,'keine Browser-/Ressourcenfehler',row.errors,[]);
   }catch(e){row.errors.push(e.stack||String(e));check(row,'Ausführung vollständig',false);try{await page.screenshot({path:resolve(out,'failed-'+row.id+'.png'),timeout:3000});}catch{}}
   finally{await context.close();}

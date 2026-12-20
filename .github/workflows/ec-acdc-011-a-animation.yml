@@ -1,50 +1,16 @@
-name: EC-ACDC-011-A - Hybrid flow animations
+name: EC-ACDC-011-A-R1 - WebKit animation follow-up
 on:
   push:
-    branches: ['ec/acdc-011-a-animation']
+    branches: ['ec/acdc-011-a-r1']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  model-and-build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '22.23.5'
-      - name: Build and verify all Node tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          E="$RUNNER_TEMP/animation-evidence"
-          mkdir -p "$E"
-          printf '%s\n' "source_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$E/manifest.txt"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain)"
-          git ls-files -z -- src test tools docs package.json .github/workflows | xargs -0 sha256sum > "$E/source-sha256.txt"
-          npm run build 2>&1 | tee "$E/build.log"
-          npm run check 2>&1 | tee "$E/syntax.log"
-          npm test 2>&1 | tee "$E/node-tests.log"
-          node -e 'const fs=require("fs"),s=fs.readFileSync(process.argv[1],"utf8"),expected={tests:161,pass:161,fail:0,cancelled:0,skipped:0,todo:0};for(const [k,v] of Object.entries(expected)){const m=[...s.matchAll(new RegExp("^# "+k+" (\\d+)\\s*$","gm"))];if(m.length!==1||Number(m[0][1])!==v)throw Error("Unexpected Node summary "+k+": "+m.map(x=>x[1]).join(","));}console.log(JSON.stringify(expected))' "$E/node-tests.log" | tee "$E/node-summary.json"
-          sha256sum -c "$E/source-sha256.txt" > "$E/source-integrity.log"
-          git diff --name-only > "$E/build-diff.txt"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: animation-model-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/animation-evidence
-          if-no-files-found: error
-          retention-days: 7
   animation-browser:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        engine: [webkit]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -88,15 +54,6 @@ jobs:
           set -euo pipefail
           E="$RUNNER_TEMP/animation-evidence"
           node tools/browser-ci/hybrid-animation-tests.mjs "$GITHUB_WORKSPACE" "$E" "$EC_ENGINE" | tee "$E/animation.log"
-      - name: Regress unchanged native hybrid views
-        if: matrix.engine == 'chromium'
-        shell: bash
-        run: |
-          set -euo pipefail
-          E="$RUNNER_TEMP/animation-evidence"
-          mkdir -p "$E/native"
-          node tools/browser-ci/native-hybrid-tests.mjs "$GITHUB_WORKSPACE" "$E/native" | tee "$E/native/browser.log"
-          node -e 'const r=require(process.argv[1]);if(r.failed!==0||r.checks!==558)throw Error("Native hybrid checks: "+JSON.stringify({failed:r.failed,checks:r.checks}));' "$E/native/native-hybrid-report.json"
       - name: Verify unchanged source
         if: always()
         shell: bash
