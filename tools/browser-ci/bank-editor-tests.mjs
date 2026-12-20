@@ -52,7 +52,7 @@ try {
  check('Standardansicht ohne Paketbedienung',await panel.isHidden());
  check('Bestehende Einzelspeicher im Standardmodus',await main.evaluate(f=>f.schema.some(s=>s.name==='batteries')));
  const base=await cfg();
- const hybrid={...base,inverter:{entity:'sensor.wr',calculated:['ac']}};
+ const hybrid={...base,pv2:{entity:'sensor.dc',coupling:'dc'},inverter:{entity:'sensor.wr',dc_entity:'sensor.wrdc',mppt_entity:'sensor.mppt',calculated:['ac']}};
  await value(main,hybrid);await open();
  check('Hybrid blendet inkompatible leere Speicherliste aus',await main.evaluate(f=>!f.schema.some(s=>s.name==='batteries')));
  check('Kein leerer Moduleintrag',await cfg(),hybrid);
@@ -97,7 +97,7 @@ try {
  check('Paketdaten bleiben bei Änderungen im Hauptformular', (await cfg()).battery.modules,[one,two,three]);
  check('Neuer Shunt-Sensor', (await cfg()).battery.soc,'sensor.total2');
  const projected=await page.evaluate(()=>{
-  const states={};for(const [k,v] of Object.entries({pv:1800,grid:0,wr:900,shunt:1400,total2:61,p0:-120,s0:60,s1:70,s2:80,in:300,out:0})){
+  const states={};for(const [k,v] of Object.entries({pv:1800,dc:2500,mppt:2400,wrdc:1000,grid:0,wr:900,shunt:1400,total2:61,p0:-120,s0:60,s1:70,s2:80,in:300,out:0})){
     states['sensor.'+k]={state:String(v),attributes:{unit_of_measurement:/^(s[0-2]|total2)$/.test(k)?'%':'W'}};
   }
   const v=window.WD.flowHybridView.project(window.config,states,{width:innerWidth});

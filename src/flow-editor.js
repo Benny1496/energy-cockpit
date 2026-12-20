@@ -101,7 +101,7 @@
     { name:'capacity_kwh', selector:{ number:{ min:0, step:'any', mode:'box' } } },
     ent('temp', ['sensor']), ent('daily_charge', ['sensor']), ent('daily_discharge', ['sensor']),
     ent('alarm', ['sensor','binary_sensor']),
-    sec('extra', 'Zusatzwerte (bis zu 6)', slots(6, n => 'Zusatzwert ' + n, extraFields, m.extra || [])),
+    sec('extra', 'Zusatzwerte (bis zu 6)', slots(6, n => `Zusatzwert ${n}`, extraFields, m.extra || [])),
   ];
   const packageRows = modules => Object.keys(modules || {}).filter(k => /^(0|[1-9]\d*)$/.test(k) && filled(modules[k])).sort((a,b) => a-b);
   const packageData = (m) => {
