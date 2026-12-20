@@ -5,6 +5,7 @@ import { readFile,mkdir,writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { registerReferenceFont } from './font-diagnostics.mjs';
 const root=resolve(process.argv[2]),out=resolve(process.argv[3]),group=process.argv[4];
+const three=process.argv[5]==='3d';
 if(!['desktop','phone'].includes(group))throw Error('invalid group');
 await mkdir(out,{recursive:true});
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -42,7 +43,7 @@ const cases=group==='desktop'?[
 ];
 // Fallback-4: [60,70,80,60] => 67.5, Fallback-5: [60,70,80,60,70] => 68.
 // Fall 6: nur SoC, kein Leistungswert und kein Leistungsfeld.
-const report={sourceSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,group,cases:[],checks:0,failed:0};
+const report={style:three?'3d':'flach',sourceSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,group,cases:[],checks:0,failed:0};
 try{
  for(const c of cases){
   const rr={id:c.id,checks:[],errors:[]};report.cases.push(rr);
@@ -61,6 +62,10 @@ try{
    await page.goto(origin+'/tools/browser-ci/fixtures/flow-hybrid-native.html',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(()=>window.__ecInterLoad?.status==='loaded',{},{timeout:10000});
    const opts={...cfg(c.n,c.mode),aux:c.aux,configFirst:!!c.configFirst,deferHass:!!c.configFirst};
+   if(three){
+    opts.style='3d';
+    if(c.configFirst)opts.bank.modules.splice(1,0,{});
+   }
    await page.evaluate(o=>!!window.mountNativeHybrid(o),opts);
    if(c.configFirst){check('setConfig before hass retains module count',await page.evaluate(()=>document.querySelector('energy-cockpit-flow-card').shadowRoot.querySelectorAll('.hy-module').length),c.n);await page.evaluate(()=>window.applyNativeHybridHass());}
    await page.waitForFunction(()=>{const e=document.querySelector('energy-cockpit-flow-card');return e?._hass&&e.shadowRoot.querySelector('g.hy-line .track')?.getAttribute('d')&&e._hyView?.home?.valueW===2700;},{},{timeout:12000});
@@ -82,17 +87,59 @@ try{
     const event=await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot;let id=null;e.addEventListener('hass-more-info',ev=>{id=ev.detail.entityId;},{once:true});r.querySelector('.hy-module .hy-module-soc').click();return id;});
     check('individual SOC opens real sensor',event,c.mode==='missing'?null:'sensor.mod0_soc');
    }
+   if(three){
+    const graphics=await page.evaluate(()=>{
+     const e=document.querySelector('energy-cockpit-flow-card'),r=e.shadowRoot;
+     const nodes=[...r.querySelectorAll('.hy-module')],bank=r.querySelector('[data-hy-role="battery"]');
+     const svgs=nodes.map(n=>n.querySelector('.o3d svg'));
+     const ids=svgs.flatMap(svg=>[...svg.querySelectorAll('[id]')].map(n=>n.id));
+     const fits=(inner,outer)=>{
+      const a=inner.getBoundingClientRect(),b=outer.getBoundingClientRect();
+      return a.width>0&&a.height>0&&a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+     };
+     const text=s=>s?.querySelector('text')?.textContent;
+     return {
+      tree:r.querySelectorAll('[data-o="home"] svg circle[fill="url(#homegr)"]').length,
+      bank:text(bank.querySelector('.o3d svg')),indices:nodes.map(n=>Number(n.dataset.moduleIndex)),
+      labels:svgs.map(text),names:svgs.map(s=>s.getAttribute('aria-label')),
+      pictures:svgs.every((s,i)=>fits(s,nodes[i])&&s.getBoundingClientRect().right<=nodes[i].querySelector('.n-top').getBoundingClientRect().left+1),
+      ids:ids.length===new Set(ids).size&&svgs.every((s,i)=>[...s.querySelectorAll('[id]')].every(x=>x.id.startsWith('hyMod'+nodes[i].dataset.moduleIndex+'-'))),
+      directions:svgs.map(s=>s.querySelector('.d3-band.rev')?'out':s.querySelector('.d3-band')?'in':'idle'),
+      motionOff:svgs.every(s=>[...s.querySelectorAll('.d3-band,.d3-lamp')].every(x=>getComputedStyle(x).animationName==='none')),
+      stackCount:r.querySelectorAll('.hy-modules .o3d svg').length,
+      clear:!nodes.length||nodes[0].getBoundingClientRect().top>=r.querySelector('.stage').getBoundingClientRect().bottom-1
+     };
+    });
+    check('Originalhaus mit Bäumen',graphics.tree,7);
+    check('3D-Gesamtwert inklusive Näherungszeichen',graphics.bank,v.bankSocText);
+    check('eine Grafik pro Paket',graphics.stackCount,c.n);
+    check('Paketgrafiken passen neben den Text',graphics.pictures);
+    check('getrennte SVG-Verläufe und Masken',graphics.ids);
+    check('Modulpositionen einschließlich Lücken',graphics.indices,expected.map((_,i)=>i+(c.configFirst&&i?1:0)));
+    check('Modulnamen',graphics.names,expected.map((_,i)=>'Akku '+(i+1)));
+    check('Ladestand je Paket, fehlend ist kein Nullwert',graphics.labels,expected.map(m=>m.soc===''?'—':m.soc+' %'));
+    check('Laden und Entladen unabhängig vom Shunt',graphics.directions,expected.map(m=>m.power===null?'idle':m.power<0?'out':'in'));
+    check('Animationseinstellung respektiert',graphics.motionOff);
+    check('keine Überlagerung mit der Bühne',graphics.clear);
+   }
+   if(c.shot)await page.screenshot({path:resolve(out,c.id+'.png'),fullPage:true});
    if(c.n&&c.mode==='aggregate'){
     await page.evaluate(()=>{const e=document.querySelector('energy-cockpit-flow-card');e.hass={...e._hass,states:{...e._hass.states,'sensor.mod0_soc':{state:'88',attributes:{unit_of_measurement:'%',device_class:'battery'}}}};});
     await page.waitForFunction(()=>document.querySelector('energy-cockpit-flow-card').shadowRoot.querySelector('.hy-module-soc').dataset.valuePct==='88',{},{timeout:12000});
     check('live module update retains measured bank SOC',await page.evaluate(()=>document.querySelector('energy-cockpit-flow-card')._hyView.batteryBank.soc.valuePct),61);
+    if(three){
+     const latest=await page.evaluate(()=>{
+      const r=document.querySelector('energy-cockpit-flow-card').shadowRoot;
+      return ['.hy-module','.hy-module[data-module-index="1"]','[data-hy-bank]'].map(sel=>r.querySelector(sel+' .o3d svg text').textContent);
+     });
+     check('Aktualisierung nur am betroffenen 3D-Paket',latest,['88 %','70 %','61 %']);
+    }
    }
-   if(c.shot)await page.screenshot({path:resolve(out,c.id+'.png'),fullPage:true});
-  }catch(e){rr.errors.push(String(e.stack||e));}
+  }catch(e){rr.errors.push(String(e.stack||e));try{await page.screenshot({path:resolve(out,c.id+'-error.png'),fullPage:true});}catch{}}
   finally{await ctx.close();}
   if(rr.errors.length){report.failed+=rr.errors.length;console.error(rr.id,rr.errors);}
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));}
 await writeFile(resolve(out,'bank-view-report.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify({group,cases:report.cases.length,checks:report.checks,failed:report.failed}));
-if(report.cases.length!==cases.length||report.failed||report.cases.some((r,i)=>{const c=cases[i];return r.checks.length!==14+(c.configFirst?1:0)+(c.n&&c.mode!=='soc-only'?2:0)+(c.n&&c.mode==='aggregate'?1:0);}))process.exitCode=1;
+if(report.cases.length!==cases.length||report.failed||report.cases.some((r,i)=>{const c=cases[i];return r.checks.length!==14+(three?11+(c.n&&c.mode==='aggregate'?1:0):0)+(c.configFirst?1:0)+(c.n&&c.mode!=='soc-only'?2:0)+(c.n&&c.mode==='aggregate'?1:0);}))process.exitCode=1;

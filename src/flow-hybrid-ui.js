@@ -37,6 +37,12 @@ WD.flowHybridUI = (() => {
 .wrap.hy .hy-module .soc-row b,.wrap.hy .hy-module .hy-capacity{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .wrap.hy .hy-module .val .num{font-size:calc(1.16rem*var(--vs,1))}
 .wrap.hy .hy-module .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.wrap.hy.s3d .hy-modules{grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr))}
+.wrap.hy.s3d .hy-module.node{grid-template-columns:minmax(0,min(31%,104px)) minmax(0,1fr);column-gap:12px;align-content:start;padding:14px}
+.wrap.hy.s3d .hy-module>.o3d{grid-column:1;grid-row:1 / span 4;align-self:center}
+.wrap.hy.s3d .hy-module>.o3d svg{height:112px;width:100%}
+.wrap.hy.s3d .hy-module>.hy-module-row,.wrap.hy.s3d .hy-module>.xt{grid-column:1 / -1}
+.wrap.hy.s3d .hy-module .hy-capacity{font-size:.8rem;color:rgb(var(--mut));margin-top:4px}
 .wrap.hy .hy-module [data-hy-e]{cursor:pointer}
 .wrap.hy .hy-module [data-hy-e]:focus-visible{outline:2px solid rgb(var(--bat));outline-offset:2px}
 .wrap.hy .hy-capacity{font-size:.72rem;color:rgb(var(--mut));margin-top:5px}
@@ -172,14 +178,16 @@ WD.flowHybridUI = (() => {
   const modulePowerId=(m)=>m.power||(m.powerReading.valueW!==null&&(m.powerReading.valueW<0?!m.invert:m.invert)?m.discharge:m.charge)||m.discharge;
   const moduleHasPower=m=>!!(m.power||m.charge||m.discharge);
   const row=(key,name)=>'<div class="soc-row hy-module-row" data-field="'+key+'"><span>'+esc(name)+'</span><b>—</b></div>';
+  const moduleName=m=>m.name||T('flow.battery')+' '+(m.index+1);
   function moduleMarkup(card, m){
     const conf=m.presentation||{};
-    const name=m.name||T('flow.battery')+' '+(m.index+1);
+    const name=moduleName(m);
+    const picture=card._s3d?'<div class="o3d"></div>':'';
     const power=moduleHasPower(m)?'<div class="hy-module-power">'+val+'<div class="tag"></div></div>':'';
     const soc=m.soc?'<div class="socbox hy-module-soc"><div class="soc"><div class="soc-fill"></div></div>'+row('soc',T('flow.soc'))+'</div>':'';
     const cap=m.capacity===null?'':'<div class="hy-capacity" data-field="capacity">'+esc(card._fk(m.capacity))+' kWh</div>';
     const aux=m.auxiliary||{};
-    return '<div class="node hy-module" data-module-index="'+m.index+'" style="--c:'+PAL.bat+'"><div class="n-top"><span class="ico"><ha-icon icon="'+esc(conf.icon||'mdi:home-battery-outline')+'"></ha-icon></span><span class="lbl">'+esc(name)+'</span></div>'+power+soc+cap+
+    return '<div class="node hy-module" data-module-index="'+m.index+'" style="--c:'+PAL.bat+'">'+picture+'<div class="n-top"><span class="ico"><ha-icon icon="'+esc(conf.icon||'mdi:home-battery-outline')+'"></ha-icon></span><span class="lbl">'+esc(name)+'</span></div>'+power+soc+cap+
       (aux.temp?row('temp',T('flow.temp')):'')+(aux.daily_charge?row('daily_charge',T('stat.batc')):'')+(aux.daily_discharge?row('daily_discharge',T('stat.batd')):'')+
       card._xtHtml({extra:m.extra,alarm:m.alarm})+'</div>';
   }
@@ -197,6 +205,17 @@ WD.flowHybridUI = (() => {
         tap(card,power,modulePowerId(m));
       }
       const soc=el.querySelector('.hy-module-soc'),s=m.socReading;
+      if(card._s3d&&ready){
+        // Eigener SVG-Namensraum je Modul. Keine zusätzlichen Knoten oder Leitungen in der Energiebilanz.
+        const pic=el.querySelector('.o3d');
+        const pct=s.valuePct===null?null:Math.round(s.valuePct);
+        const key=[pct,r.valueW].join('/');
+        if(pic.dataset.drawn!==key){
+          card._withPal(()=>WD.D3.draw(pic,WD.D3.stack([pct],r.valueW??0,'hyMod'+m.index+'-',!!m.soc,moduleName(m))));
+          pic.dataset.drawn=key;
+        }
+        tap(card,pic,m.soc||modulePowerId(m));
+      }
       if(soc){
         const fill=soc.querySelector('.soc-fill');
         fill.style.width=(s.valuePct??0)+'%';fill.style.setProperty('--sc',color);
@@ -355,6 +374,12 @@ WD.flowHybridUI = (() => {
       // Originale SVGs für Module, Netz, Speicher, Haus und Bäume. Ring ohne
       // Herkunftsanteile: neutrale Grundellipse statt erfundener PV-/Akku-Prozente.
       card._withPal(()=>card._draw3d({pv1:get('pv-top'),pv2:get('pv-bottom'),grid:get('grid-top'),home:v.home.valueW??0,bats:c.battery?[{b:c.battery,i:0,p:get('battery-bottom'),soc}]:[],src:{pv:0,bat:0,imp:0},util}));
+      // Auch die Zahl auf dem 3D-Gesamtspeicher muss einen berechneten Ladestand kennzeichnen.
+      if(v.batteryBank){
+        const bank=card._$('[data-hy-bank]');
+        const text=bank?.querySelector('.o3d svg text'),socText=bank?.querySelector('.soc-txt')?.textContent;
+        if(text&&socText&&text.textContent!==socText)text.textContent=socText;
+      }
     }
     for(const l of v.lines){
       const g=card._$('g.hy-line[data-l="'+l.key+'"]');if(!g)continue;

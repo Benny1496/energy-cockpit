@@ -34,7 +34,6 @@ WD.flowHybrid = (() => {
     const bank = normalizeBatteryBank(config.battery);
     if (bank.mode === 'invalid') return {mode:'invalid',issues:bank.issues};
     // Die vorhandene Einzelakku-3D-Ansicht bleibt unverändert. Module folgen im nächsten Schritt.
-    if (bank.mode === 'bank' && config.style === '3d') return {mode:'unsupported',issues:['battery.modules','view']};
     if (bank.mode === 'bank' && calculated.includes('battery')) bank.bank.powerCalculated = true;
     const issues = [], sensors = {}, pvRoles = [];
     // Je Rolle entweder ein Netto-Leistungssensor oder (Netz/Speicher) zwei Richtungssensoren.

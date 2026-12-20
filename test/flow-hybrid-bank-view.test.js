@@ -48,8 +48,13 @@ test('empty module list does not change standard hybrid projection',()=>{
  const {c,s}=sample();delete c.battery.modules;const before=project(c,s);
  c.battery.modules=[{},null,{name:'empty'}];assert.deepEqual(project(c,s),before);
 });
-test('3D extension gated only with modules, legacy no module 3D remains',()=>{
- const {c,s}=sample();c.style='3d';assert.equal(project(c,s).mode,'unsupported');
+test('3D behält die vier Hauptkacheln und einen einzigen Shunt-Anschluss',()=>{
+ const {c,s}=sample(),flat=project(c,s);c.style='3d';
+ const v=project(c,s);
+ assert.equal(v.mode,'hybrid');assert.equal(v.tiles.length,4);
+ assert.deepEqual(v.lines,flat.lines);assert.deepEqual(v.batteryBank,flat.batteryBank);
+ assert.equal(v.lines.filter(l=>l.key==='battery').length,1);
+ assert.equal(tile(v).valueW,600);assert.equal(v.home.valueW,1150);
  delete c.battery.modules;assert.equal(project(c,s).mode,'hybrid');
 });
 test('no inverter does not opt into hybrid even if modules configured',()=>{
@@ -69,4 +74,21 @@ test('all configured entity dependencies included',()=>{
 test('calculated aggregate power maintains original inverter calculated contract',()=>{
  const {c,s}=sample();c.inverter.calculated=['battery'];
  const v=project(c,s);assert.equal(tile(v).approximate,true);assert.equal(v.batteryBank.soc.status,'measured');
+});
+
+test('3D erhält die Indexlücke und verhindert Teilwerte im Gesamtanschluss',()=>{
+ const {c,s}=sample();c.style='3d';
+ const [first,second]=c.battery.modules;c.battery={modules:{0:first,2:second}};
+ const v=project(c,s);
+ assert.deepEqual(Array.from(v.batteryBank.modules,m=>m.index),[0,2]);
+ assert.equal(tile(v).valueW,300);assert.equal(v.batteryBank.soc.valuePct,60);
+ delete s['sensor.s1'];delete s['sensor.p2'];
+ const missing=project(c,s);
+ assert.equal(missing.batteryBank.soc.valuePct,null);assert.equal(line(missing).valueW,null);
+ assert.equal(missing.batteryBank.modules[1].socReading.valuePct,80);
+});
+test('3D gibt weder Kurzansicht noch Netz am Wechselrichter frei',()=>{
+ const {c,s}=sample();c.style='3d';c.compact=true;
+ assert.equal(project(c,s).mode,'unsupported');
+ c.compact=false;c.inverter.grid='inverter';assert.equal(project(c,s).mode,'unsupported');
 });
