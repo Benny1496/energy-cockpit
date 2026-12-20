@@ -1,0 +1,102 @@
+name: EC-ACDC-010-E Batteriemodule Gesamtabnahme
+on:
+  push:
+    branches: ['ec/acdc-010-e-acceptance']
+permissions:
+  contents: read
+jobs:
+  node-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: All registered Node tests and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm test | tee "$RUNNER_TEMP/model.log"
+          grep -Fx '# tests 197' "$RUNNER_TEMP/model.log"
+          grep -Fx '# pass 197' "$RUNNER_TEMP/model.log"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/model.log"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/model.log"
+          npm run build
+          npm run check
+          git diff --exit-code -- src test tools docs package.json
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [desktop, phone, regression]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify source, build and install pinned browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          git ls-files -z -- src test tools docs package.json .github/workflows | xargs -0 sha256sum > "$RUNNER_TEMP/inputs.sha256"
+          npm run build
+          npm run check
+          cd tools/browser-ci
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Verify 2D, 3D, editor or hybrid regression
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/bank-view"
+          mkdir -p "$E"
+          printf '%s\n' "source_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "part=$PART" > "$E/manifest.txt"
+          if [[ "$PART" == regression ]]; then
+            mkdir -p "$E/native"
+            node tools/browser-ci/native-hybrid-tests.mjs "$GITHUB_WORKSPACE" "$E/native" | tee "$E/native/browser.log"
+            node -e 'const r=require(process.argv[1]),m=require("./tools/browser-ci/native-hybrid-manifest.json"),e=process.env;if(r.failed!==0||r.checks!==558||r.checks!==m.checks||r.sourceSha!==e.GITHUB_SHA||r.runId!==e.GITHUB_RUN_ID||r.attempt!==e.GITHUB_RUN_ATTEMPT||r.cases.some(c=>c.errors?.length||c.checks.some(x=>x.ok!==true)))throw Error("Invalid native regression evidence")' "$E/native/native-hybrid-report.json"
+            for review in lifecycle layout auxiliary; do
+              D="$E/review-$review"
+              mkdir -p "$D"
+              node tools/browser-ci/hybrid-review-tests.mjs "$GITHUB_WORKSPACE" "$D" "$review" | tee "$D/browser.log"
+              node -e 'const r=require(process.argv[1]),p=process.argv[2],e=process.env,expected={lifecycle:[100,10],layout:[104,8],auxiliary:[41,5]}[p];if(r.part!==p||r.sourceSha!==e.GITHUB_SHA||r.runId!==e.GITHUB_RUN_ID||r.attempt!==e.GITHUB_RUN_ATTEMPT||r.failed!==0||r.checks!==expected[0]||r.cases.length!==expected[1]||r.cases.some(c=>c.errors.length||c.checks.some(x=>x.ok!==true)))throw Error("Invalid hybrid review evidence")' "$D/hybrid-review-report.json" "$review"
+            done
+          else
+            for style in flach 3d; do
+              D="$E/$style"
+              mkdir -p "$D"
+              node tools/browser-ci/bank-view-tests.mjs "$GITHUB_WORKSPACE" "$D" "$PART" "$style" | tee "$D/browser.log"
+              node -e 'const r=require(process.argv[1]),e=process.env,s=process.argv[2];if(r.sourceSha!==e.GITHUB_SHA||r.runId!==e.GITHUB_RUN_ID||r.attempt!==e.GITHUB_RUN_ATTEMPT||r.style!==s||r.group!==e.PART||r.cases.length!==5||r.checks!==(s==="3d"?138:81)||r.failed!==0||r.cases.some(c=>c.errors.length||c.checks.some(x=>x.ok!==true)))throw Error("Invalid bank evidence")' "$D/bank-view-report.json" "$style"
+            done
+            mkdir -p "$E/editor"
+            node tools/browser-ci/bank-editor-tests.mjs "$E/editor" "$PART" | tee "$E/editor/browser.log"
+            node -e 'const r=require(process.argv[1]),e=process.env;if(r.source!==e.GITHUB_SHA||r.run!==e.GITHUB_RUN_ID||r.attempt!==e.GITHUB_RUN_ATTEMPT||r.profile!==e.PART||r.passed.length!==40||r.errors.length)throw Error("Invalid editor evidence")' "$E/editor/editor-report.json"
+          fi
+          cp "$RUNNER_TEMP/inputs.sha256" "$E/source-sha256.txt"
+          sha256sum -c "$E/source-sha256.txt" > "$E/integrity.log"
+          git ls-files -z -- dist/energy-cockpit.js dist/i18n | xargs -0 sha256sum > "$E/build-sha256.txt"
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code -- src test tools
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bank-final-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bank-view
+          if-no-files-found: error
+          retention-days: 7

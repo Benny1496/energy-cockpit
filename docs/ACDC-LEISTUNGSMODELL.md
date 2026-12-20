@@ -30,7 +30,7 @@ inverter:
 - Beide Messpunkte bleiben separat erhalten. Für die Erzeugungsanzeige wird der gültige gemessene Eingang bevorzugt, bei fehlendem oder nur berechnetem Eingang ein gültiger gemessener MPPT-Ausgang. Falls beide berechnet sind, hat der gültige Eingang Vorrang. Ein gültiger gemessener Nullwert ist kein Ausfall. Die Summe verwendet genau einen DC-Messpunkt, markiert dessen Grenze und wird nicht als vollständig ausgegeben, wenn eine konfigurierte PV-Anlage keinen Wert liefert. Die Summe bildet nur eine Live-Leistungsreferenz an benannten Messgrenzen, keinen historischen Energieertrag.
 - `calculated` in `inverter`: optionale Liste der Rollen `ac`, `dc`, `mppt`, `pv`, `pv2`, `grid`, `battery`, `home`. Nicht aufgeführte gültige Einzel-Sensorwerte gelten nach Flos Vorschlag als gemessen (keine Garantie physischer Unabhängigkeit oder Kalibrierung). Summen, Differenzen und daraus errechnete Werte werden als berechnet zurückgegeben. In der Anzeige mit ≈ markieren.
 - Einheit W, kW oder MW (ohne Einheit W gemäß bestehender Dokumentation). Ungültige, nichtendliche, nicht konfigurierte oder nicht verfügbare Werte sind `null`, kein künstliches 0 W. Solar und Hausleistung müssen nichtnegativ sein. Vorhandene `invert`-Optionen für PV, Batterie und Netz; für WR abweichende Vorzeichen optional `inverter.invert`, `inverter.dc_invert` und `inverter.mppt_invert`. Für gesplittete Richtungswerte beiderseits gültige nichtnegative Eingaben verwenden, Netto-Sensor hat Vorrang. Fehlende Richtung nicht als Null annehmen. Doppelte Entitäten in mehreren Rollen sind ungültig.
-- Für Beta 1 begrenzte Topologie: gemeinsame DC-Schiene und ein saldierter Batteriesensor bzw. zwei Richtungssensoren. Mehrere unabhängige Batterien/mehrere DC-PV-Anlagen, zusätzliche Netzanschlüsse oder die alten Schaltungshilfen `pv_to_battery: direkt`, `pv2.to_battery`, `pv2.add_to_home`, `behind_meter` werden nicht mit diesem Modell vermischt. Eine bereits aggregierte System-Batterieleistung reicht. Ein nicht unterstützter Hybridmodus zeigt einen Hinweis und läuft nicht über den AC-Altpfad.
+- Für Beta 1 begrenzte Topologie: gemeinsame DC-Schiene und ein saldierter Batteriesensor bzw. zwei Richtungssensoren. Mehrere unabhängige Batterieanschlüsse/mehrere DC-PV-Anlagen, zusätzliche Netzanschlüsse oder die alten Schaltungshilfen `pv_to_battery: direkt`, `pv2.to_battery`, `pv2.add_to_home`, `behind_meter` werden nicht mit diesem Modell vermischt. Eine bereits aggregierte System-Batterieleistung reicht. Parallel angeschlossene Akkupakete können optional als Teil dieses einen Anschlusses konfiguriert werden. Ein nicht unterstützter Hybridmodus zeigt einen Hinweis und läuft nicht über den AC-Altpfad.
 - Nicht konfigurierte AC-PV-Rollen bedeuten für den Bilanzvertrag keine eingetragene AC-Erzeugungsquelle (0 nur als interner leerer Summand, Status `absent`). Konfigurierte, aber ausgefallene AC-Werte bleiben unbekannt. Fehlende Netz-, Akku- und WR-Messwerte werden nicht auf Null gesetzt.
 
 ## Vorzeichen und Berechnung
@@ -56,35 +56,14 @@ Alle Größen in W, nach optionaler Invertierung:
 
 PR 1: reine neue Quelllogik, Normalisierung und Tests; keine aktive YAML-/Editor-Option. PR 2: Einbindung in gewöhnliche Live-Ansicht, Konfigurations-UI unter Alle Felder, Hinweis bei nicht unterstützter Ansicht (effektive Kurzansicht), Linien, Kennzeichnung und Übersetzungen, Bundle sowie Anwenderdokumentation/Changelog. PR 3: 3D mit denselben Messpunkten, ursprünglichen SVG-Grafiken und neutralem Herkunftsring. Kurzansicht, `grid: inverter`, kWh/Statistik #144 bleiben getrennt. Keine Änderungen an EMS oder Home Assistant.
 
-## Entwicklungsentwurf: optionale Batteriemodule (EC-ACDC-010-A, noch nicht in der Ansicht aktiv)
+## Mehrere Akkupakete an einer gemeinsamen DC-Schiene
 
-Der Bank-Entwurf trennt bewusst den gesamten DC-Anschluss von den einzelnen parallel angeschlossenen Modulen. Er ist vorerst ein isolierter, getesteter Modellvertrag; keine neue sichtbare Kartenoption oder Änderung am Standardpfad. Konfigurationsvorschlag (Sensoren sind Beispiele):
+Der optionale Block `battery.modules` beschreibt parallel angeschlossene Akkupakete hinter demselben Batterieanschluss. Konfiguration und Beispiel siehe [Akkupakete in der Hybridansicht](KONFIGURATION.md#akkupakete-in-der-hybridansicht).
 
-```yaml
-battery:
-  power: sensor.bank_power
-  soc: sensor.bank_soc
-  modules:
-    - name: Akku 1
-      power: sensor.module_1_power
-      soc: sensor.module_1_soc
-      capacity_kwh: 14.3
-      temp: sensor.module_1_temperature
-      extra:
-        - {entity: sensor.module_1_voltage, name: Spannung}
-    - name: Akku 2
-      soc: sensor.module_2_soc
-      capacity_kwh: 14.3
-```
-
-- Keine feste Modulanzahl, auch numerische Formularobjekte; leere Slots erzeugen keine Module. Felder optional; nur Name oder Kapazität allein erzeugen noch keine Modulzeile. Bestehende Zusatzwert- und Alarmkonfiguration bleibt als Metadaten erhalten; Sensoren der Zusatzwerte und Alarme werden erst bei der UI-Einbindung dargestellt.
-- Ausschließlich ein gemeinsamer DC-Anschluss; bestehende unabhängige Speicher unter `batteries` sind ein anderes Topologiemodell. Kein Eingriff in die AC-Bilanz.
-- Gültige Gesamtmesswerte haben auch bei 0 Vorrang. Fehlen sie, wird aus vollständig gültigen, getrennten Einzelmesswerten die saldierte Gesamtleistung beziehungsweise der mit vollständigen positiven Kapazitäten gewichtete SoC geschätzt. Keine unvollständige Summe, kein Mittelwert ohne bekannte Gewichte. Ein Sensor darf nicht zweimal zur Leistung beitragen; gemeinsame Leistungsentität gehört in den Gesamtblock. Doppelte SoC-Entitäten sind keine unabhängigen Modulmessungen für den abgeleiteten Gesamtwert.
-- Wie bisher: Laden positiv, Entladen negativ; Split-Sensoren benötigen beide Richtungen. Zeitliche Inkohärenz verhindert eine vollständige Fallback-Summe. Unverifizierte Zeiten bleiben gekennzeichnet.
-- Die Modellfunktionen erhalten eigene Tests; erst 010-B verbindet sie mit der Live-Ansicht und prüft Modulzeilen, fehlende Entitäten, Sensorverlauf, Gesamtwert und Layout. Kein neuer Nutzer-Konfigurationsvertrag vor Abstimmung mit Flo.
-
-### Entwicklungsstufe 010-B (nur Fork-Teststand)
-
-Die normale 2D-Hybridansicht ruft das Bankmodell auf, genau ein saldierter Akkuanschluss geht in die DC-Bilanz ein. Die vier Hauptkacheln und die gemeinsame DC-Leitung bleiben erhalten. Die einzelnen Module stehen in einem responsiven Raster außerhalb der Leitungsbühne; keine separat erfundenen Energieflüsse. Nur konfigurierte Felder werden erzeugt (Leistung, SoC, Kapazität, Temperatur, Tageswerte, extra/Alarm). Ausgefallene konfigurierte Sensoren zeigen —. Gültige Gesamtmesswerte haben Vorrang, vollständige Ersatzwerte werden als berechnet gekennzeichnet. Bei keinem Leistungs- bzw. SoC-Sensor wird das jeweilige Feld nicht angezeigt. Aggregate ohne Einzelmesspunkt erhalten keine erfundene Sensorverknüpfung. Die übrigen Messwerte und der AC-Hausverbrauch bleiben unverändert.
-
-Umsetzung von Modul-3D, Kurzansicht und Änderungen am Editor sind nicht Teil dieses Teststandes. Bestehende 3D-Anlagen ohne Modulkonfiguration bleiben unterstützt. Die temporären Fork-Workflow-Dateien und Branchfilter dienen nur der gezielten Testreihe, nicht einer späteren PR-Veröffentlichung.
+- Genau eine saldierte Gesamtleistung geht in die DC-Bilanz ein. Die einzelnen Modulwerte werden zusätzlich dargestellt und fließen weder erneut in die DC-Bilanz noch in die AC-Hausbilanz ein.
+- Gültige Gesamtmesswerte haben auch bei 0 Vorrang. Fehlen sie, wird aus vollständig gültigen, getrennten Einzelmesswerten die saldierte Gesamtleistung bzw. der mit vollständigen positiven Kapazitäten gewichtete SoC geschätzt. Keine unvollständige Summe, kein Mittelwert ohne bekannte Gewichte. Berechnete Werte werden mit ≈ gekennzeichnet.
+- Die Leistungsentitäten der Module müssen voneinander und von anderen elektrischen Rollen verschieden sein. Eine gemeinsame Leistungsentität gehört in den Gesamtblock. Doppelte SoC-Entitäten sind keine unabhängigen Modulmessungen für den abgeleiteten Gesamtwert.
+- Laden positiv, Entladen negativ. Bei getrennten Sensoren werden beide Richtungen benötigt. Zeitliche Inkohärenz verhindert eine vollständige Ersatzsumme. Unverifizierte Zeiten bleiben gekennzeichnet.
+- Numerische Formularobjekte und Listen werden unterstützt, die hier verwendeten ursprünglichen Indizes bleiben auch bei Lücken stabil. Leere Slots erzeugen keine Kacheln.
+- In normaler und 3D-Ansicht stehen die Modulkacheln unterhalb der Leitungsbühne. Die ursprüngliche Gesamtspeicherkachel mit einem DC-Anschluss verbleibt in der Bühne. Ein Modul zeigt nur konfigurierte Felder; ausgefallene Sensoren zeigen —. In 3D hat jedes Paket eine eigene Akkugrafik. Der Herkunftsring bleibt neutral.
+- Der Editor unter Alle Felder bietet einen eigenen Abschnitt Akkupakete. Bereits konfigurierte Gesamtsensoren und übrige Konfiguration bleiben erhalten, beim Löschen werden die anderen Indizes nicht verschoben. Bestehende unabhängige Speicher unter `batteries` sind ein anderes Topologiemodell. Kurzansicht und `grid: inverter` werden weiterhin nicht unterstützt.
