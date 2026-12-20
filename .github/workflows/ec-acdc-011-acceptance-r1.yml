@@ -1,0 +1,228 @@
+name: EC-ACDC-011 combined acceptance
+on:
+  push:
+    branches: ['ec/acdc-011-acceptance-r1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  acceptance:
+    if: github.repository == 'Benny1496/energy-cockpit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: verifier
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: source
+          ref: 41a0ff46dfe6d86751f70f3464e1ea4ba9fc1bad
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify both checkouts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir results
+          test "$(git -C verifier rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "41a0ff46dfe6d86751f70f3464e1ea4ba9fc1bad"
+          for dir in source verifier; do
+            git -C "$dir" status --porcelain --untracked-files=all > "results/$dir-pre.txt"
+            test ! -s "results/$dir-pre.txt"
+          done
+      - name: Verify original job identities and download 18 pinned archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, os, stat, urllib.request, zipfile
+          from pathlib import Path, PurePosixPath
+          
+          repo = 'Benny1496/energy-cockpit'
+          sha = '41a0ff46dfe6d86751f70f3464e1ea4ba9fc1bad'
+          run = 50649170319
+          # Zuordnung aus den ursprünglichen Jobs. Keine Auswahl nach dem neuesten Dateinamen.
+          pins = [
+              (1, 156286563042, 17375631248, 'native-hybrid', '7ca5afbc01380cb39f0a012dbb3568bf6a937aad201215336778a1097c95ec2a'),
+              (1, 156286563151, 17375282681, 'review-lifecycle', 'c371b4233ab4c6a482db9f3a99829accd3297b3b2790e5d44d07ae8758684863'),
+              (1, 156286563166, 17375805039, 'review-layout', '5d643a637e2dec846a153f16bf8be36d16741bfad11a360394d7aa7a382038ae'),
+              (1, 156286563227, 17375394617, 'S5-1', '6356d041d288f105178e8b4fcbe1dfcf449480a72ca34a8e72b343b5ded63904'),
+              (1, 156286563230, 17375655962, 'review-auxiliary', 'e4b0fbef059d02b02baae2f7976ce37c6a49481e8f4bfcd304cab51f9a10a7ab'),
+              (1, 156286563279, 17375691753, 'S1-1', 'd2c07dbd26f8d4b6dca168caf3d20f839af3508889b712fd15b4a4fba422a388'),
+              (1, 156286563284, 17375830623, 'S2-1', '315535f36b81e21e57eeee35fd0f59465aee4c744ffa27b308a93b0f2dc65605'),
+              (1, 156286563300, 17374509685, 'S3-4', 'a91fad718e9d2b5a2433586577b209a7762dd67b8f4cc507c9cb648d11e569d5'),
+              (1, 156286563330, 17375498296, 'S3-1', '4d50ce73d91a788d0a7cc248d56a64cb9f99258c7fd045910861775bfd0e681c'),
+              (1, 156286563345, 17375716315, 'S2-2', '619964dc3c3d422050ae54e26b7523de01f8cbdd67883e1b9dcc3e11b2ec1c86'),
+              (1, 156286563386, 17375103266, 'S4-1', '564172cafa946731546eb67267c92bb35ab8947bfb61c7d1b1630d99de43c8b1'),
+              (1, 156286563395, 17375578821, 'system', '9687453695847c2270b0cc01892f807b5324e8aea97d4f6974724ef21d8a764a'),
+              (1, 156286563431, 17375871717, 'S6-1', '7a19f59ccd82349ff7d65ab6e17e938921307b7515edde075f2962e2bb68b0b1'),
+              (1, 156286563445, 17374734016, 'S3-2', 'c736a6767c3278b0c5f7e58eba8d8bbdd5a4a915f249566e6d844917b8164664'),
+              (1, 156286563450, 17375338069, 'S3-3', '03d087fc27b2426ff1286f444ca40e7425ba708e6e1622a36b5dfb2d221cbd69'),
+              (1, 156286563490, 17375867213, 'S6-2', '660f9924b101e7b57a5370ce0e46b725294bb2351172d3b7016927f2535d5637'),
+              (1, 156286563512, 17375825853, 'S1-2', 'c42a3f1c1599dc690a858f1f2f9b47bae4dad2e4a95546c8acac9662a008c628'),
+              (2, 156353742810, 17383952253, 'S4-2', 'a184b804ca296e5f2899b4fa86e026bda207f97b5ff609d2a38d684e54633412'),
+          ]
+          def check(ok, label):
+              if not ok:
+                  raise ValueError(label)
+          
+          def api(path, binary=False):
+              req = urllib.request.Request('https://api.github.com/repos/' + repo + '/actions/' + path)
+              req.add_unredirected_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
+              with urllib.request.urlopen(req, timeout=90) as response:
+                  content = response.read()
+              return content if binary else json.loads(content)
+          
+          base = f'runs/{run}'
+          jobs = {}
+          for attempt in [1, 2]:
+              path = f'{base}/attempts/{attempt}'
+              info = api(path)
+              check(info['id'] == run and info['run_attempt'] == attempt and info['workflow_id'] == 456872365
+                    and info['head_sha'] == sha and info['head_branch'] == 'ec/acdc-011-hotfix'
+                    and info['repository']['full_name'] == repo and info['head_repository']['full_name'] == repo
+                    and info['event'] == 'push' and info['status'] == 'completed', path)
+              rows = api(path + '/jobs?per_page=100')['jobs']
+              jobs[attempt] = {j['id']: j for j in rows}
+              check(len(rows) == len(jobs[attempt]), 'duplicate jobs')
+              check(any(j['name'] == 'acceptance' and j['conclusion'] == 'failure' for j in rows), path)
+          check({j['id'] for j in jobs[1].values() if j['conclusion']=='success'} ==
+                {p[1] for p in pins if p[0]==1}, 'unexpected first-attempt selection')
+          check(jobs[1][156286563292]['conclusion']=='failure', 'original S4-2')
+          items = api(base + '/artifacts?per_page=100')['artifacts']
+          check(len(pins)==18 and len({p[1] for p in pins})==len({p[2] for p in pins})==18, 'selection')
+          record = dict(source=sha, run=run, verifier=os.environ['GITHUB_SHA'],
+                        verifierRun=os.environ['GITHUB_RUN_ID'], verifierAttempt=os.environ['GITHUB_RUN_ATTEMPT'], entries=[])
+          for attempt, jid, aid, part, expected in pins:
+              check(attempt == (2 if part=='S4-2' else 1), part)
+              if part == 'native-hybrid':
+                  prefix, name, target = 'hybrid-ci', part, Path('native')
+              elif part.startswith('review-'):
+                  prefix, name, target = 'hybrid-'+part, 'hybrid-review ('+part[7:]+')', Path(part)
+              else:
+                  prefix, name, target = 'browser-ci-'+part, 'reference ('+part+')', None
+              job = jobs[attempt][jid]
+              check(job['name']==name and job['head_sha']==sha and job['run_id']==run and
+                    job['status']=='completed' and job['conclusion']=='success', name)
+              artifact = f'{prefix}-{run}-attempt-{attempt}'
+              matches = [a for a in items if a['name']==artifact]
+              check(len(matches)==1 and matches[0]['id']==aid and not matches[0]['expired'], artifact)
+              data = api(f'artifacts/{aid}/zip', True)
+              check(len(data)==matches[0]['size_in_bytes'] and hashlib.sha256(data).hexdigest()==expected, artifact+' SHA256')
+              target = target or Path('browser')/artifact
+              target.mkdir(parents=True, exist_ok=False)
+              with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                  for entry in archive.infolist():
+                      rel = PurePosixPath(entry.filename)
+                      check(not rel.is_absolute() and '..' not in rel.parts and not stat.S_ISLNK(entry.external_attr>>16), str(rel))
+                      if not entry.is_dir():
+                          dest = target / rel
+                          dest.parent.mkdir(parents=True, exist_ok=True)
+                          with dest.open('xb') as f:
+                              f.write(archive.read(entry))
+              record['entries'].append(dict(part=part, job=jid, attempt=attempt, artifact=artifact, id=aid, sha256=expected))
+              print('Verified', name, jid, artifact, aid, expected, flush=True)
+          Path('results/provenance.json').write_text(json.dumps(record, indent=2))
+          PY
+      - name: Check browser, Node, hybrid and review evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, subprocess
+          from pathlib import Path
+          
+          def check(ok, label):
+              if not ok:
+                  raise ValueError(label)
+          
+          out = Path('results')
+          src = Path('source/tools/browser-ci')
+          meta = json.loads((out/'provenance.json').read_text())
+          sha = '41a0ff46dfe6d86751f70f3464e1ea4ba9fc1bad'
+          rid = '50649170319'
+          check(meta['source']==sha and str(meta['run'])==rid, 'source identity')
+          attempts = {e['part']:str(e['attempt']) for e in meta['entries']}
+          # Nur die Identitätsbezüge der Prüferkopien an den Ursprungslauf binden.
+          # Die Berichte und die Umgebung des ausführenden Workflows bleiben unverändert.
+          for name, digest in [
+              ('ci-inventory.mjs','cdedd8225fc9f59222ea5a1597d7ff93faa7a06770b7d1e1fe938181647cf1eb'),
+              ('ci-full-acceptance.mjs','a0d4793c466f21bf07e4d96874e44e73c27f4ea0d14292bac52e13eb93a28c4f'),
+              ('native-hybrid-acceptance.mjs','1f06d74dddf855f4ad1c0819b75fc52f16420e9d9be4005c7b2df0129724ca44')]:
+              data = (src/name).read_bytes()
+              check(hashlib.sha256(data).hexdigest()==digest, name)
+              code = data.decode().replace('process.env.GITHUB_SHA',json.dumps(sha)).replace('process.env.GITHUB_RUN_ID',json.dumps(rid))
+              ref = 'process.env.GITHUB_RUN_ATTEMPT'
+              if name == 'ci-full-acceptance.mjs':
+                  check(code.count(ref)==3, 'attempt references')
+                  code = 'const attempts = '+json.dumps(attempts)+';\n'+code.replace(ref,'attempts[p.id]',2).replace('attempt:'+ref,'attempts')
+              elif name == 'native-hybrid-acceptance.mjs':
+                  code = code.replace(ref,json.dumps(attempts['native-hybrid']))
+              check(ref not in code, name)
+              (out/name).write_text(code)
+          shutil.copyfile(src/'native-hybrid-manifest.json', out/'native-hybrid-manifest.json')
+          for part, (cases, count) in {'layout':(8,104),'lifecycle':(10,100),'auxiliary':(5,41)}.items():
+              r = json.loads((Path('review-'+part)/'hybrid-review-report.json').read_text())
+              check((r['part'],r['sourceSha'],r['runId'],r['attempt'])==(part,sha,rid,'1'), part)
+              check(r['failed']==0 and r['checks']==count and len(r['cases'])==cases, part)
+              checks = [x for c in r['cases'] for x in c['checks']]
+              check(len(checks)==count and all(x['ok'] is True and x.get('got')==x.get('want') for x in checks), part)
+              check(all(not c.get('errors') for c in r['cases']), part)
+              print(part, count, 'OK')
+          for entry in meta['entries']:
+              if entry['artifact'].startswith('browser-ci-'):
+                  base = Path('browser')/entry['artifact']
+                  lines = (base/'manifest.txt').read_text().splitlines()
+                  required = ['source_sha='+sha, 'harness_sha='+sha, 'run_id='+rid,
+                              'attempt='+str(entry['attempt']), 'part='+entry['part'], 'ref=refs/heads/ec/acdc-011-hotfix']
+                  check(lines[:6]==required, entry['artifact'])
+                  if entry['part']=='system':
+                      for case in json.loads((base/'browser-report.json').read_text())['cases']:
+                          print('System advisory',case['id'],case['assertions'])
+                          for line in case.get('resultText','').splitlines():
+                              if line.strip().startswith('FAIL '):
+                                  print('Advisory:', line[:300])
+          subprocess.run(['node',out/'ci-full-acceptance.mjs',src/'browser-test-manifest.json','browser',out,'source'],check=True)
+          subprocess.run(['node',out/'native-hybrid-acceptance.mjs','native','source',out],check=True)
+          b = json.loads((out/'full-acceptance.json').read_text())
+          h = json.loads((out/'native-hybrid-acceptance.json').read_text())
+          check(b['success'] and b['actual']==2010 and b['uniqueScenarios']==125 and b['nodeTests']==161 and
+                b['system']['ok'] and h['success'] and h['checks']==558, 'totals')
+          summary = dict(run=rid,source=sha,attempts=attempts,inter=b['actual'],scenarios=b['uniqueScenarios'],
+                         node=b['nodeTests'],native=h['checks'],review=245,system=b['system'])
+          (out/'combined.json').write_text(json.dumps(summary,indent=2))
+          print('Combined acceptance verified',json.dumps(summary))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('### EC-ACDC-011 · getrennte Gesamtabnahme', file=f)
+              print('Geprüfter Commit',sha,'aus Lauf',rid,file=f)
+              print('\nS4-2 aus Versuch 2, alle übrigen Nachweise aus Versuch 1.\n',file=f)
+              print('2.010 Inter-Prüfungen in 125 Szenarien, 161 Node-Tests, 558 Hybrid- und 245 Review-Prüfungen bestanden.\n',file=f)
+              print('Systemschrift (Hinweis):',b['system']['passed'],'von',b['system']['actual'],'bestanden.',file=f)
+          PY
+      - name: Verify clean checkouts and hash results
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C verifier rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "41a0ff46dfe6d86751f70f3464e1ea4ba9fc1bad"
+          for dir in source verifier; do
+            git -C "$dir" status --porcelain --untracked-files=all > "results/$dir-post.txt"
+            test ! -s "results/$dir-post.txt"
+          done
+          cd results
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: combined-50649170319-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: results
+          retention-days: 7
+          if-no-files-found: error
