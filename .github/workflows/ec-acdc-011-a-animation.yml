@@ -1,7 +1,7 @@
-name: EC-ACDC-011-A-R1 - WebKit animation follow-up
+name: EC-ACDC-011-A-R2 - WebKit 3D stop transition
 on:
   push:
-    branches: ['ec/acdc-011-a-r1']
+    branches: ['ec/acdc-011-a-r2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,12 +48,12 @@ jobs:
           test -s "$font"
           sha256sum "$font" > "$E/font-sha256.txt"
           printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
-      - name: Verify actual SVG flow animation in 2D and 3D
+      - name: Verify 3D flow stop and restart in WebKit
         shell: bash
         run: |
           set -euo pipefail
           E="$RUNNER_TEMP/animation-evidence"
-          node tools/browser-ci/hybrid-animation-tests.mjs "$GITHUB_WORKSPACE" "$E" "$EC_ENGINE" | tee "$E/animation.log"
+          node tools/browser-ci/hybrid-animation-tests.mjs "$GITHUB_WORKSPACE" "$E" "$EC_ENGINE" stop-3d | tee "$E/animation.log"
       - name: Verify unchanged source
         if: always()
         shell: bash

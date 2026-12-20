@@ -7,8 +7,10 @@ import { registerReferenceFont } from './font-diagnostics.mjs';
 // Echte SVG-Bewegung prüfen, nicht nur Klassen oder statische Screenshots.
 const root=resolve(process.argv[2]||'.'),out=resolve(process.argv[3]),engine=process.argv[4]||'chromium';
 if(!['chromium','webkit'].includes(engine))throw Error('Unbekannter Browser: '+engine);
+const focus=process.argv[5]||'all';
+if(!['all','stop-3d'].includes(focus))throw Error('Unbekannter Testbereich: '+focus);
 await mkdir(out,{recursive:true});
-const report={engine,sourceSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,cases:[],checks:0,failed:0};
+const report={engine,focus,sourceSha:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,cases:[],checks:0,failed:0};
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
  try{const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://a').pathname));if(!path.startsWith(root+sep))throw Error('path');const data=await readFile(path);res.writeHead(200,{'content-type':types[extname(path)]||'application/octet-stream'});res.end(data);}
@@ -30,7 +32,7 @@ function check(row,name,got,want=true){
  row.checks.push({name,got,want,ok});report.checks++;if(!ok)report.failed++;
  console.log((ok?'OK   ':'FAIL ')+row.id+' '+name+' '+JSON.stringify(got)+' / '+JSON.stringify(want));
 }
-async function waitLines(page,want){
+async function waitLines(page,want,settleMs=800){
  await page.waitForFunction(w=>{
   const r=document.querySelector('energy-cockpit-flow-card')?.shadowRoot;
   return !!r?.querySelector('.hy[data-hybrid-mode="hybrid"]')&&Object.entries(w).every(([k,n])=>{
@@ -38,7 +40,7 @@ async function waitLines(page,want){
   });
  },want,{timeout:15000});
  // Native Opazitäts-Transition (.6s) auslaufen lassen, auch beim Wechsel nach 0 W.
- await page.waitForTimeout(800);
+ if(settleMs)await page.waitForTimeout(settleMs);
 }
 async function sample(page){
  return page.evaluate(async keys=>{
@@ -111,15 +113,39 @@ function moving(row,name,data,dirs,calculated=approx){
  check(row,name+' keine animierte Topologieschiene',data.rail.d&&data.rail.dash!=='none'&&data.rail.animation==='none');
  check(row,name+' keine Herkunftsaufteilung',data.neutral);
 }
+function hiddenFlow(l){
+ return !l.on&&l.opacity<.02&&l.opacities.every(x=>Number.isFinite(x)&&x<.02);
+}
+// Übergang ab dem DOM-Update beobachten: die .on-Klasse muss sofort
+// verschwinden, die native Opazitäts-Transition (.6s) darf auslaufen.
+// Danach müssen zwei vollständige gerenderte Messfenster unsichtbar sein.
+async function hiddenSample(page,row,name){
+ const began=Date.now();let consecutive=0,last=null;const windows=[];
+ let offImmediately=false,allOff=true;
+ do{
+  last=await sample(page);windows.push(last);
+  const off=keys.every(k=>!last.lines[k].on);
+  if(windows.length===1)offImmediately=off;
+  allOff=allOff&&off;
+  const all=keys.every(k=>hiddenFlow(last.lines[k]));
+  consecutive=all?consecutive+1:0;
+  console.log('STOP-DIAG '+row.id+' '+name+' window='+windows.length+' '+JSON.stringify(diagnostic(last)));
+  if(consecutive===2)break;
+ }while(Date.now()-began<4000);
+ const stable=offImmediately&&allOff&&consecutive===2&&Date.now()-began<=4000;
+ row.samples.push({name:name+' Ausblenddiagnose',elapsedMs:Date.now()-began,stable,offImmediately,allOff,windows});
+ console.log('AUSBLENDEN '+row.id+' '+name+' '+JSON.stringify({stable,offImmediately,allOff,windows:windows.length,elapsedMs:Date.now()-began}));
+ return {...last,stable};
+}
 function stopped(row,name,data,visible){
  row.samples.push({name,data});
  for(const k of keys){
   const l=data.lines[k];
-  check(row,name+' '+k+' '+(visible?'bewegungslos sichtbar':'kein sichtbarer Fluss'),visible ? l.on&&l.opacity>.95&&!l.moves : !l.on&&l.opacity<.02);
+  check(row,name+' '+k+' '+(visible?'bewegungslos sichtbar':'kein sichtbarer Fluss'),visible ? l.on&&l.opacity>.95&&!l.moves : data.stable&&hiddenFlow(l));
  }
 }
 try{
- for(const style of ['flach','3d'])for(const width of [1100,393]){
+ for(const style of (focus==='stop-3d'?['3d']:['flach','3d']))for(const width of [1100,393]){
   const row={id:style+'-'+width,checks:[],errors:[],samples:[]};report.cases.push(row);
   const context=await browser.newContext({locale:'de-DE',timezoneId:'Europe/Berlin',viewport:{width,height:1000},deviceScaleFactor:1,isMobile:width<600,hasTouch:width<600,reducedMotion:'no-preference',serviceWorkers:'block'});
   await registerReferenceFont(context,'inter',process.env.EC_INTER_FONT);
@@ -141,16 +167,18 @@ try{
    check(row,'Original-3D-Haus unverändert',a.tree,style==='3d');
    await page.locator('energy-cockpit-flow-card').screenshot({path:resolve(out,row.id+'.png'),timeout:10000});
    // Änderung auf derselben Karte: kein neuer Aufbau nötig.
+   // Im Fokuslauf ebenfalls den exakten Ausgangszustand des früheren Fehlers herstellen.
    await page.evaluate(v=>window.updateNativeHybridValues(v),reverse);await waitLines(page,reverseWant);
    moving(row,'Live-Richtungswechsel',await runningSample(page,row,'Live-Richtungswechsel'),reverseDirs);
    await page.evaluate(()=>window.updateNativeHybridValues({pv:0,mppt:'unavailable',grid:0,bat:0,ac:'unknown',wrDc:0}));
-   await waitLines(page,{'ac-pv':'0',mppt:'',grid:'0',battery:'0',inverterAc:'',inverterDc:'0'});
-   const b=await sample(page);stopped(row,'Null und fehlende Werte',b,false);
+   await waitLines(page,{'ac-pv':'0',mppt:'',grid:'0',battery:'0',inverterAc:'',inverterDc:'0'},0);
+   const b=await hiddenSample(page,row,'Null und fehlende Werte');stopped(row,'Null und fehlende Werte',b,false);
    check(row,'MPPT fehlend statt Null',b.lines.mppt.label,'—');
    check(row,'PV echte Null mit ≈',b.lines['ac-pv'].label,'≈ 0 W');
    check(row,'Akku echte Null ohne ≈',b.lines.battery.label,'0 W');
    await page.evaluate(v=>window.updateNativeHybridValues(v),initial);await waitLines(page,initWant);
    moving(row,'Wiederkehr gültiger Werte',await runningSample(page,row,'Wiederkehr gültiger Werte'),initDirs);
+   if(focus==='stop-3d'){check(row,'keine Browser-/Ressourcenfehler',row.errors,[]);continue;}
    await mount({...opts,inputOnly:true});await waitLines(page,{...initWant,mppt:''});
    const noMppt=await sample(page);row.samples.push({name:'nur PV-Eingang',data:noMppt});
    check(row,'PV-Eingang erzeugt keinen erfundenen MPPT-Fluss',!noMppt.lines.mppt.on&&noMppt.lines.mppt.opacity<.02&&noMppt.lines.mppt.label==='');
@@ -175,4 +203,5 @@ try{
  }
 }finally{await browser.close();await new Promise(r=>server.close(r));await writeFile(resolve(out,'animation-report.json'),JSON.stringify(report,null,2));}
 console.log(JSON.stringify({engine,checks:report.checks,failed:report.failed,cases:report.cases.length}));
-if(report.failed||report.cases.length!==4||report.checks!==520)process.exitCode=1;
+const expected=focus==='stop-3d'?{cases:2,checks:142}:{cases:4,checks:520};
+if(report.failed||report.cases.length!==expected.cases||report.checks!==expected.checks)process.exitCode=1;
