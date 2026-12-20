@@ -1,4 +1,4 @@
-name: EC-ACDC-011 S4-2 comparison R1
+name: EC-ACDC-011 S4-2 comparison R2
 on:
   push:
     branches: ['ec/acdc-011-hotfix-s4-r1']
@@ -44,13 +44,40 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22.23.5'
+      - name: Verify workflow checkout and prepare isolated comparison runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C harness status --porcelain --untracked-files=all > "$EVIDENCE/harness-pre.txt"
+          test ! -s "$EVIDENCE/harness-pre.txt"
+          echo "Verified clean workflow checkout $GITHUB_SHA"
+          mkdir comparison
+          git -C harness archive "$GITHUB_SHA" tools | tar -x -C comparison
+          inv=comparison/tools/browser-ci/ci-inventory.mjs
+          echo 'cdedd8225fc9f59222ea5a1597d7ff93faa7a06770b7d1e1fe938181647cf1eb  comparison/tools/browser-ci/ci-inventory.mjs' | sha256sum -c -
+          # Nur die Quellprüfung in der Runner-Kopie an den festen Matrix-Commit binden.
+          node --input-type=module - "$inv" <<'NODE'
+          import fs from 'node:fs';
+          const path = process.argv[2];
+          const original = fs.readFileSync(path, 'utf8');
+          const guard = '(process.env.GITHUB_SHA&&sourceSha!==process.env.GITHUB_SHA)';
+          if (original.split(guard).length !== 2) throw Error('Unexpected inventory guard');
+          fs.writeFileSync(path, original.replace(guard, 'sourceSha!==process.env.SOURCE_SHA'));
+          NODE
+          node --check "$inv"
+          sha256sum "$inv" > "$EVIDENCE/comparison-inventory.sha256"
+          cp "$inv" "$EVIDENCE/comparison-inventory.mjs"
       - name: Verify pinned source and run existing checks
         shell: bash
         working-directory: source
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
-          test ! -n "$(git status --porcelain)"
+          git status --porcelain --untracked-files=all > "$EVIDENCE/source-pre.txt"
+          test ! -s "$EVIDENCE/source-pre.txt"
+          echo "Verified clean source checkout $SOURCE_SHA"
+          sha256sum test/stats-{cc-cap,grid2,history,jump,longterm}.html | tee "$EVIDENCE/s4-2.sha256"
           git ls-files -z -- 'test/*.html' tools/browser-tests.mjs | xargs -0 sha256sum > "$EVIDENCE/original-sha256.txt"
           test -s "$EVIDENCE/original-sha256.txt"
           sha256sum -c "$EVIDENCE/original-sha256.txt" > "$EVIDENCE/original-preflight.log" 2>&1
@@ -69,7 +96,7 @@ jobs:
           exit "$failure"
       - name: Install pinned browser dependency
         shell: bash
-        working-directory: harness/tools/browser-ci
+        working-directory: comparison/tools/browser-ci
         run: |
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE/npm-ci.log" 2>&1
@@ -88,7 +115,7 @@ jobs:
           } > "$EVIDENCE/runner-fonts.txt"
       - name: Record locked reference font
         shell: bash
-        working-directory: harness/tools/browser-ci
+        working-directory: comparison/tools/browser-ci
         run: |
           set -euo pipefail
           node -e 'const fs=require("fs"),m=require("./browser-test-manifest.json"),p=require("./node_modules/@fontsource-variable/inter/package.json"),l=require("./package-lock.json").packages["node_modules/@fontsource-variable/inter"];if(p.version!==l.version||m.fontPolicy.package!=="@fontsource-variable/inter@"+p.version||l.integrity!==m.fontPolicy.integrity)throw Error("Font package mismatch");console.log(JSON.stringify({version:p.version,integrity:l.integrity}))' > "$EVIDENCE/font-package-integrity.txt"
@@ -103,7 +130,7 @@ jobs:
         run: |
           set -euo pipefail
           rc=0
-          node harness/tools/browser-tests.mjs "$CI_MODE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
+          node comparison/tools/browser-tests.mjs "$CI_MODE" > "$EVIDENCE/browser.log" 2>&1 || rc=$?
           printf '%s\t%s\n' browser "$rc" >> "$EVIDENCE/exit-codes.tsv"
           # Show actionable maintenance hints in the GitHub job log, not only the artifact.
           cat "$EVIDENCE/browser.log"
@@ -115,8 +142,12 @@ jobs:
         run: |
           set -euo pipefail
           failure=0
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA" || failure=1
+          git -C harness status --porcelain --untracked-files=all > "$EVIDENCE/harness-post.txt" || failure=1
+          test ! -s "$EVIDENCE/harness-post.txt" || failure=1
+          sha256sum -c "$EVIDENCE/comparison-inventory.sha256" || failure=1
           if [[ -d source/.git ]]; then
-            git -C source status --porcelain > "$EVIDENCE/source-status.txt"
+            git -C source status --porcelain --untracked-files=all > "$EVIDENCE/source-status.txt"
             git -C source diff --binary HEAD > "$EVIDENCE/source-diff.patch"
             [[ "$(git -C source rev-parse HEAD)" == "$SOURCE_SHA" ]] || failure=1
             [[ ! -s "$EVIDENCE/source-status.txt" && ! -s "$EVIDENCE/source-diff.patch" ]] || failure=1
@@ -126,8 +157,10 @@ jobs:
             printf '%s\n' 'Source checkout unavailable' > "$EVIDENCE/source-status.txt"
             failure=1
           fi
-          node harness/tools/browser-ci/ci-completeness.mjs harness/tools/browser-ci/browser-test-manifest.json "$EVIDENCE" "$CI_MODE" "$GITHUB_WORKSPACE/source" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
-          cat "$EVIDENCE/ci-summary.json" || failure=1
+          node comparison/tools/browser-ci/ci-completeness.mjs comparison/tools/browser-ci/browser-test-manifest.json "$EVIDENCE" "$CI_MODE" "$GITHUB_WORKSPACE/source" > "$EVIDENCE/browser-completeness.log" 2>&1 || failure=1
+          cat "$EVIDENCE/browser-completeness.log"
+          node -e 'const r=require(process.argv[1]),s=require(process.argv[2]); if(r.sourceSha!==process.env.SOURCE_SHA||r.harnessSha!==process.env.GITHUB_SHA||s.expected!==96||s.ok+s.failed!==96||s.invalid!==0) throw Error("S4-2 identity or count mismatch"); console.log(JSON.stringify({source:r.sourceSha,harness:r.harnessSha,cases:r.cases.map(c=>[c.id,c.assertions])}))' "$EVIDENCE/browser-report.json" "$EVIDENCE/ci-summary.json" || failure=1
+          if [[ "$failure" == 0 ]]; then echo "Postflight clean: source=$SOURCE_SHA harness=$GITHUB_SHA"; fi
           printf '%s\t%s\n' source-and-evidence "$failure" >> "$EVIDENCE/exit-codes.tsv"
           (cd "$EVIDENCE" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           exit "$failure"
