@@ -31,6 +31,11 @@ WD.flowHybrid = (() => {
     if (!Array.isArray(calculated) || calculated.some(k => !roles.includes(k))) {
       return { mode: 'invalid', issues: ['inverter.calculated'] };
     }
+    const bank = normalizeBatteryBank(config.battery);
+    if (bank.mode === 'invalid') return {mode:'invalid',issues:bank.issues};
+    // Die vorhandene Einzelakku-3D-Ansicht bleibt unverändert. Module folgen im nächsten Schritt.
+    if (bank.mode === 'bank' && config.style === '3d') return {mode:'unsupported',issues:['battery.modules','view']};
+    if (bank.mode === 'bank' && calculated.includes('battery')) bank.bank.powerCalculated = true;
     const issues = [], sensors = {}, pvRoles = [];
     // Je Rolle entweder ein Netto-Leistungssensor oder (Netz/Speicher) zwei Richtungssensoren.
     const add = (role, id, invert, nonnegative, split = null) => {
@@ -74,8 +79,16 @@ WD.flowHybrid = (() => {
         ids.add(id);
       }
     }
+    if (bank.mode === 'bank') {
+      // Kein Modulanschluss darf gleichzeitig eine andere elektrische Rolle darstellen.
+      for (const module of bank.modules) for (const id of module.power ? [module.power] : [module.charge,module.discharge].filter(Boolean)) {
+        if (ids.has(id)) issues.push('duplicate_entity:battery.modules.'+module.index);
+        ids.add(id);
+      }
+      bank.dependencies.forEach(id=>ids.add(id));
+    }
     if (issues.length) return { mode: 'invalid', issues };
-    return { mode: 'hybrid', sensors, pvRoles, grid, dependencies: Array.from(ids) };
+    return { mode: 'hybrid', sensors, pvRoles, grid, dependencies: Array.from(ids), ...(bank.mode==='bank'?{bank}:{}) };
   }
 
   // Zeitangaben müssen vom Aufrufer ausdrücklich als vertrauenswürdige Messzeiten übergeben werden.
@@ -138,6 +151,8 @@ WD.flowHybrid = (() => {
       const parts = s.split.map(id => read(states, id, false, true, s.calculated, policy));
       return [role, combine(parts, ([p, n]) => (p - n) * (s.invert ? -1 : 1), policy)];
     }));
+    const batteryBank = normalized.bank ? calculateBatteryBank(normalized.bank,states,policy).model : null;
+    if (batteryBank) m.battery = batteryBank.power;
     const acPv = sum(pvRoles.filter(p => p.coupling === 'ac').map(p => m[p.role]), policy);
     const dcRole = pvRoles.find(p => p.coupling === 'dc');
     const q = dcRole ? m[dcRole.role] : missing();
@@ -162,6 +177,7 @@ WD.flowHybrid = (() => {
     // Differenzen sind Diagnosen; ohne belegte Messgrenzen keine Verlust- oder Herkunftsaussage.
     return { mode: 'hybrid', model: { measurements: m, acPv, dcGeneration, dcMeasurement, pvCombined,
       home, houseCalculated, mpptDifference, inverterDifference, dcResidual,
+      ...(batteryBank?{batteryBank}:{}),
       sourceAttribution: missing('not_proven'), verifiedInverterLoss: missing('not_proven'),
       lines: {
         grid: line(m.grid, 'grid-to-ac', 'ac-to-grid'),
@@ -173,8 +189,7 @@ WD.flowHybrid = (() => {
     } };
   }
 
-  // Entwurf fuer eine gemeinsame DC-Batteriebank. Erst nach Freigabe mit dem
-  // Hybrid-Renderer verbinden; batteries (unabhaengige Speicher) bleibt unveraendert.
+  // Gemeinsame DC-Batteriebank. batteries (unabhaengige Speicher) bleibt unveraendert.
   const list = v => Array.isArray(v) ? v : object(v) && Object.keys(v).every(k => /^\d+$/.test(k))
     ? Object.keys(v).sort((a,b) => Number(a)-Number(b)).map(k => v[k]) : null;
   const has = (v) => v !== undefined && v !== null && v !== '';
@@ -258,7 +273,7 @@ WD.flowHybrid = (() => {
     if (normalized.mode!=='bank') return {mode:normalized.mode,model:null};
     const reading = (id,invert,nonnegative,calculated) => read(states,id,invert,nonnegative,calculated,policy);
     function power(o) {
-      if (o.power) return reading(o.power,o.invert,false,o.calculated);
+      if (o.power) return reading(o.power,o.invert,false,o.calculated||o.powerCalculated);
       if (!o.charge&&!o.discharge) return missing();
       return combine([reading(o.charge,false,true,o.calculated),reading(o.discharge,false,true,o.calculated)],
         ([c,d])=>(c-d)*(o.invert?-1:1),policy);
@@ -279,11 +294,11 @@ WD.flowHybrid = (() => {
     function measure(o) { return {...o, powerReading:power(o),socReading:soc(o)}; }
     const bank=measure(normalized.bank), modules=normalized.modules.map(measure);
     const allPower=modules.map(m=>m.powerReading);
-    const sumPower=combine(allPower,v=>v.reduce((a,b)=>a+b,0),policy);
+    const sumPower=modules.some(m=>m.power||m.charge||m.discharge)?combine(allPower,v=>v.reduce((a,b)=>a+b,0),policy):missing();
     const caps=modules.map(m=>m.capacity);
     const capSum=caps.every(c=>c!==null)?caps.reduce((a,b)=>a+b,0):null;
     const distinctSoc=new Set(modules.map(m=>m.soc)).size===modules.length;
-    const weightedSoc=capSum!==null&&Number.isFinite(capSum)&&distinctSoc?
+    const weightedSoc=!modules.some(m=>m.soc)?missing():capSum!==null&&Number.isFinite(capSum)&&distinctSoc?
       combine(modules.map(m=>m.socReading),v=>v.reduce((a,b,i)=>a+b*caps[i],0)/capSum,policy):missing('incomplete');
     // Ein gueltiger Gesamtwert (auch 0) geht vor. Die Modulleistung wird nie hinzuaddiert.
     const prefer=(total,fallback)=>total.valueW!==null?total:

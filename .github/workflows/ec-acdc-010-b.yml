@@ -1,0 +1,99 @@
+name: EC-ACDC-010-B 2D Batteriemodule
+on:
+  push:
+    branches: ['ec/acdc-010-b-2d']
+permissions:
+  contents: read
+jobs:
+  model-and-view:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Pinned model and projection tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test test/flow-hybrid-bank.test.js test/flow-hybrid-bank-view.test.js | tee "$RUNNER_TEMP/model.log"
+          grep -Fx '# tests 37' "$RUNNER_TEMP/model.log"
+          grep -Fx '# pass 37' "$RUNNER_TEMP/model.log"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/model.log"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/model.log"
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Existing Node tests, build and syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm test | tee "$RUNNER_TEMP/regression.log"
+          grep -Fx '# tests 158' "$RUNNER_TEMP/regression.log"
+          grep -Fx '# pass 158' "$RUNNER_TEMP/regression.log"
+          npm run build
+          npm run check
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [desktop, phone, native-regression]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify source, build and install pinned browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          npm run build
+          npm run check
+          cd tools/browser-ci
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Run targeted browser checks
+        shell: bash
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/bank-view"
+          mkdir -p "$E"
+          printf '%s\n' "source_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "part=$PART" > "$E/manifest.txt"
+          if [[ "$PART" == native-regression ]]; then
+            node tools/browser-ci/native-hybrid-tests.mjs "$GITHUB_WORKSPACE" "$E" | tee "$E/browser.log"
+            node -e 'const fs=require("fs"),r=JSON.parse(fs.readFileSync(process.argv[1])),m=JSON.parse(fs.readFileSync("tools/browser-ci/native-hybrid-manifest.json"));if(r.failed!==0||r.checks!==m.checks||r.sourceSha!==process.env.GITHUB_SHA)throw Error("Invalid native regression evidence")' "$E/native-hybrid-report.json"
+          else
+            node tools/browser-ci/bank-view-tests.mjs "$GITHUB_WORKSPACE" "$E" "$PART" | tee "$E/browser.log"
+          fi
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code -- src test tools
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bank-view-${{ matrix.part }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bank-view
+          if-no-files-found: warn
+          retention-days: 7
