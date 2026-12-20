@@ -172,5 +172,125 @@ WD.flowHybrid = (() => {
       }
     } };
   }
-  return { normalize, calculate };
+
+  // Entwurf fuer eine gemeinsame DC-Batteriebank. Erst nach Freigabe mit dem
+  // Hybrid-Renderer verbinden; batteries (unabhaengige Speicher) bleibt unveraendert.
+  const list = v => Array.isArray(v) ? v : object(v) && Object.keys(v).every(k => /^\d+$/.test(k))
+    ? Object.keys(v).sort((a,b) => Number(a)-Number(b)).map(k => v[k]) : null;
+  const has = (v) => v !== undefined && v !== null && v !== '';
+  const auxKeys = ['temp', 'daily_charge', 'daily_discharge', 'reserve_soc', 'max_soc'];
+  const extraEntity = x => typeof x==='string'?x:object(x)?x.entity:null;
+  const positiveCapacity = v => {
+    if (!has(v) || (typeof v !== 'number' && typeof v !== 'string')) return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  function normalizeBatteryBank(battery) {
+    if (!object(battery) || !has(battery.modules)) return { mode: 'inactive' };
+    const entries = list(battery.modules);
+    if (!entries) return {mode:'invalid', issues:['battery.modules']};
+    const issues = [], dependencies = new Set(), powerIds = new Set();
+    function sensor(id, key) {
+      if (!has(id)) return null;
+      if (!entity(id)) { issues.push(key); return null; }
+      dependencies.add(id); return id;
+    }
+    function item(raw, key) {
+      const o = object(raw) ? raw : {};
+      const power = sensor(o.power,key+'.power');
+      const charge = sensor(o.power_charge,key+'.power_charge');
+      const discharge = sensor(o.power_discharge,key+'.power_discharge');
+      const soc = sensor(o.soc,key+'.soc');
+      const powerInputs = power ? [power] : [charge,discharge].filter(Boolean);
+      for (const id of powerInputs) {
+        if (powerIds.has(id)) issues.push(key+'.duplicate_power');
+        powerIds.add(id);
+      }
+      const capacity = positiveCapacity(o.capacity_kwh);
+      if (has(o.capacity_kwh) && capacity === null) issues.push(key+'.capacity_kwh');
+      const auxiliary = {};
+      for (const field of auxKeys) {
+        const id = sensor(o[field],key+'.'+field);
+        if(id) auxiliary[field] = id;
+      }
+      let alarm=null;
+      if (has(o.alarm)) {
+        const a=object(o.alarm)?o.alarm.entity:o.alarm;
+        const id=sensor(a,key+'.alarm');
+        if (id) alarm=object(o.alarm)?{...o.alarm,entity:id}:id;
+      }
+      const ex = has(o.extra) ? list(o.extra) : [];
+      if (ex === null) issues.push(key+'.extra');
+      const extra = [];
+      for (const x of ex || []) {
+        const a=extraEntity(x);
+        if (!has(a)) continue;
+        const id = sensor(a,key+'.extra.entity');
+        if (id) extra.push(object(x)?{...x,entity:id}:{entity:id});
+      }
+      return {name:typeof o.name==='string'?o.name:'',power,charge,discharge,soc,capacity,
+        invert:yes(o.invert),calculated:yes(o.calculated),auxiliary,extra,alarm,
+        presentation:Object.fromEntries(['icon','tap','reserve_pct','max_pct','soc_display'].filter(f=>has(o[f])).map(f=>[f,o[f]]))};
+    }
+    const bank = item(battery,'battery');
+    const modules = [];
+    for (let i=0;i<entries.length;i++) {
+      const o=entries[i];
+      if (o===null || o===undefined || o==='') continue;
+      if (!object(o)) { issues.push('battery.modules.'+i); continue; }
+      // Leere Editor-Slots (auch mit nur Name/Kapazitaet) erzeugen keine Kachel.
+      const active = ['power','power_charge','power_discharge','soc',...auxKeys].some(k=>has(o[k])) ||
+        has(object(o.alarm)?o.alarm.entity:o.alarm) ||
+        (list(o.extra)||[]).some(x=>has(extraEntity(x)));
+      if (!active && !has(o.extra)) continue;
+      const module=item(o,'battery.modules.'+i);
+      if (active) modules.push({...module,index:i});
+    }
+    if (issues.length) return {mode:'invalid',issues};
+    if (!modules.length) return {mode:'inactive'};
+    return {mode:'bank',bank,modules,dependencies:Array.from(dependencies)};
+  }
+  function calculateBatteryBank(normalized, states, policy={}) {
+    if (normalized.mode!=='bank') return {mode:normalized.mode,model:null};
+    const reading = (id,invert,nonnegative,calculated) => read(states,id,invert,nonnegative,calculated,policy);
+    function power(o) {
+      if (o.power) return reading(o.power,o.invert,false,o.calculated);
+      if (!o.charge&&!o.discharge) return missing();
+      return combine([reading(o.charge,false,true,o.calculated),reading(o.discharge,false,true,o.calculated)],
+        ([c,d])=>(c-d)*(o.invert?-1:1),policy);
+    }
+    function soc(o) {
+      if(!o.soc) return missing();
+      const raw=states&&owns(states,o.soc)?states[o.soc]:null;
+      if(!object(raw)) return missing('unavailable');
+      if (raw.entity_id!==undefined&&raw.entity_id!==o.soc) return missing('invalid');
+      const a=raw.attributes||{};
+      if (String(a.unit_of_measurement??'%').trim()!=='%' || (a.device_class&&a.device_class!=='battery'))
+        return missing('invalid');
+      // Gemeinsame numerische und Zeitpruefung; keine Umrechnung von Prozent in Watt.
+      const adapted={...raw,attributes:{unit_of_measurement:'W',device_class:'power'}};
+      const value=read({[o.soc]:adapted},o.soc,false,false,o.calculated,policy);
+      return value.valueW!==null&&(value.valueW<0||value.valueW>100)?missing('invalid'):value;
+    }
+    function measure(o) { return {...o, powerReading:power(o),socReading:soc(o)}; }
+    const bank=measure(normalized.bank), modules=normalized.modules.map(measure);
+    const allPower=modules.map(m=>m.powerReading);
+    const sumPower=combine(allPower,v=>v.reduce((a,b)=>a+b,0),policy);
+    const caps=modules.map(m=>m.capacity);
+    const capSum=caps.every(c=>c!==null)?caps.reduce((a,b)=>a+b,0):null;
+    const distinctSoc=new Set(modules.map(m=>m.soc)).size===modules.length;
+    const weightedSoc=capSum!==null&&Number.isFinite(capSum)&&distinctSoc?
+      combine(modules.map(m=>m.socReading),v=>v.reduce((a,b,i)=>a+b*caps[i],0)/capSum,policy):missing('incomplete');
+    // Ein gueltiger Gesamtwert (auch 0) geht vor. Die Modulleistung wird nie hinzuaddiert.
+    const prefer=(total,fallback)=>total.valueW!==null?total:
+      fallback.valueW!==null?fallback:total.status==='unconfigured'?fallback:total;
+    const totalPower=prefer(bank.powerReading,sumPower), totalSoc=prefer(bank.socReading,weightedSoc);
+    // Prozent ist eine eigene Groesse im Ausgabevertrag.
+    const percent=p=>({valuePct:p.valueW,status:p.status,timing:p.timing,times:p.times});
+    return {mode:'bank',model:{power:totalPower,soc:percent(totalSoc),
+      capacity:bank.capacity??(Number.isFinite(capSum)?capSum:null),modules:modules.map(m=>({...m,socReading:percent(m.socReading)})),
+      aggregatePower:bank.powerReading,aggregateSoc:percent(bank.socReading),
+      modulePower:sumPower,moduleSoc:percent(weightedSoc)}};
+  }
+  return { normalize, calculate, normalizeBatteryBank, calculateBatteryBank };
 })();

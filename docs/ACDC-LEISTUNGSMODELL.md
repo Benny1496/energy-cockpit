@@ -55,3 +55,30 @@ Alle Größen in W, nach optionaler Invertierung:
 ## Abgrenzung
 
 PR 1: reine neue Quelllogik, Normalisierung und Tests; keine aktive YAML-/Editor-Option. PR 2: Einbindung in gewöhnliche Live-Ansicht, Konfigurations-UI unter Alle Felder, Hinweis bei nicht unterstützter Ansicht (effektive Kurzansicht), Linien, Kennzeichnung und Übersetzungen, Bundle sowie Anwenderdokumentation/Changelog. PR 3: 3D mit denselben Messpunkten, ursprünglichen SVG-Grafiken und neutralem Herkunftsring. Kurzansicht, `grid: inverter`, kWh/Statistik #144 bleiben getrennt. Keine Änderungen an EMS oder Home Assistant.
+
+## Entwicklungsentwurf: optionale Batteriemodule (EC-ACDC-010-A, noch nicht in der Ansicht aktiv)
+
+Der Bank-Entwurf trennt bewusst den gesamten DC-Anschluss von den einzelnen parallel angeschlossenen Modulen. Er ist vorerst ein isolierter, getesteter Modellvertrag; keine neue sichtbare Kartenoption oder Änderung am Standardpfad. Konfigurationsvorschlag (Sensoren sind Beispiele):
+
+```yaml
+battery:
+  power: sensor.bank_power
+  soc: sensor.bank_soc
+  modules:
+    - name: Akku 1
+      power: sensor.module_1_power
+      soc: sensor.module_1_soc
+      capacity_kwh: 14.3
+      temp: sensor.module_1_temperature
+      extra:
+        - {entity: sensor.module_1_voltage, name: Spannung}
+    - name: Akku 2
+      soc: sensor.module_2_soc
+      capacity_kwh: 14.3
+```
+
+- Keine feste Modulanzahl, auch numerische Formularobjekte; leere Slots erzeugen keine Module. Felder optional; nur Name oder Kapazität allein erzeugen noch keine Modulzeile. Bestehende Zusatzwert- und Alarmkonfiguration bleibt als Metadaten erhalten; Sensoren der Zusatzwerte und Alarme werden erst bei der UI-Einbindung dargestellt.
+- Ausschließlich ein gemeinsamer DC-Anschluss; bestehende unabhängige Speicher unter `batteries` sind ein anderes Topologiemodell. Kein Eingriff in die AC-Bilanz.
+- Gültige Gesamtmesswerte haben auch bei 0 Vorrang. Fehlen sie, wird aus vollständig gültigen, getrennten Einzelmesswerten die saldierte Gesamtleistung beziehungsweise der mit vollständigen positiven Kapazitäten gewichtete SoC geschätzt. Keine unvollständige Summe, kein Mittelwert ohne bekannte Gewichte. Ein Sensor darf nicht zweimal zur Leistung beitragen; gemeinsame Leistungsentität gehört in den Gesamtblock. Doppelte SoC-Entitäten sind keine unabhängigen Modulmessungen für den abgeleiteten Gesamtwert.
+- Wie bisher: Laden positiv, Entladen negativ; Split-Sensoren benötigen beide Richtungen. Zeitliche Inkohärenz verhindert eine vollständige Fallback-Summe. Unverifizierte Zeiten bleiben gekennzeichnet.
+- Die Modellfunktionen erhalten eigene Tests; erst 010-B verbindet sie mit der Live-Ansicht und prüft Modulzeilen, fehlende Entitäten, Sensorverlauf, Gesamtwert und Layout. Kein neuer Nutzer-Konfigurationsvertrag vor Abstimmung mit Flo.

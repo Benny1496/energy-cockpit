@@ -1,0 +1,45 @@
+name: EC-ACDC-010-A Batteriemodell
+on:
+  push:
+    branches: ['ec/acdc-010-a-model']
+permissions:
+  contents: read
+jobs:
+  battery-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Pinned source and new model tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test test/flow-hybrid-bank.test.js | tee "${RUNNER_TEMP}/battery-model.log"
+          grep -Fx '# tests 23' "${RUNNER_TEMP}/battery-model.log"
+          grep -Fx '# pass 23' "${RUNNER_TEMP}/battery-model.log"
+          grep -Fx '# fail 0' "${RUNNER_TEMP}/battery-model.log"
+          grep -Fx '# skipped 0' "${RUNNER_TEMP}/battery-model.log"
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Pinned source, existing Node tests, build and syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm test
+          npm run build
+          npm run check
