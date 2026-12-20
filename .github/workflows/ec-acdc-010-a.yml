@@ -1,7 +1,7 @@
-name: EC-ACDC-010-A Batteriemodell
+name: EC-ACDC-010-A-R1 Batteriemodell
 on:
   push:
-    branches: ['ec/acdc-010-a-model']
+    branches: ['ec/acdc-010-a-r1']
 permissions:
   contents: read
 jobs:
@@ -21,8 +21,8 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node --test test/flow-hybrid-bank.test.js | tee "${RUNNER_TEMP}/battery-model.log"
-          grep -Fx '# tests 23' "${RUNNER_TEMP}/battery-model.log"
-          grep -Fx '# pass 23' "${RUNNER_TEMP}/battery-model.log"
+          grep -Fx '# tests 25' "${RUNNER_TEMP}/battery-model.log"
+          grep -Fx '# pass 25' "${RUNNER_TEMP}/battery-model.log"
           grep -Fx '# fail 0' "${RUNNER_TEMP}/battery-model.log"
           grep -Fx '# skipped 0' "${RUNNER_TEMP}/battery-model.log"
   regression:

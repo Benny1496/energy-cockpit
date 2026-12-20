@@ -1,7 +1,7 @@
 name: Browser tests
 on:
   push:
-    branches: ['**', '!ec/acdc-010-a-model']
+    branches: ['**', '!ec/acdc-010-a-model', '!ec/acdc-010-a-r1']
   pull_request:
     branches: [main]
   workflow_dispatch:

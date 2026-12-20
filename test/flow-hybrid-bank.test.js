@@ -45,6 +45,17 @@ test('editor object slots preserve numeric order and omit blanks',()=>{
   assert.equal(n.mode,'bank');
   assert.deepEqual(Array.from(n.modules,m=>m.index),[2,10]);
 });
+test('sparse arrays keep slot identity, even after an empty entry',()=>{
+  const modules=[];modules[0]={name:'blank'};modules[3]={soc:'sensor.a'};modules[20]={soc:'sensor.b'};
+  const n=normalize({modules});
+  assert.equal(n.mode,'bank');
+  assert.deepEqual(Array.from(n.modules,m=>m.index),[3,20]);
+});
+test('numeric slot keys must be unambiguous and safely representable',()=>{
+  for (const modules of [{'-1':{soc:'sensor.a'}},{'01':{soc:'sensor.a'}},{'9007199254740992':{soc:'sensor.a'}}]) {
+    assert.equal(normalize({modules}).mode,'invalid');
+  }
+});
 test('optional auxiliary only module is valid and dependencies include extra',()=>{
   const n=normalize({modules:[{name:'A',temp:'sensor.t',extra:[{entity:'sensor.voltage'},'sensor.current'],alarm:{entity:'sensor.alarm',ok:['off']}}]});
   assert.equal(n.mode,'bank');

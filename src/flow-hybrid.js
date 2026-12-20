@@ -187,8 +187,13 @@ WD.flowHybrid = (() => {
   };
   function normalizeBatteryBank(battery) {
     if (!object(battery) || !has(battery.modules)) return { mode: 'inactive' };
-    const entries = list(battery.modules);
-    if (!entries) return {mode:'invalid', issues:['battery.modules']};
+    const rawModules=battery.modules;
+    if (!Array.isArray(rawModules) && !object(rawModules)) return {mode:'invalid',issues:['battery.modules']};
+    // Formularobjekte koennen Luecken haben. Die Originalnummer bleibt Teil der Modulidentitaet.
+    const keys=Object.keys(rawModules);
+    if (!keys.every(k=>/^(0|[1-9]\d*)$/.test(k)&&Number.isSafeInteger(Number(k))))
+      return {mode:'invalid',issues:['battery.modules']};
+    const entries=keys.sort((a,b)=>Number(a)-Number(b)).map(k=>[Number(k),rawModules[k]]);
     const issues = [], dependencies = new Set(), powerIds = new Set();
     function sensor(id, key) {
       if (!has(id)) return null;
@@ -234,8 +239,7 @@ WD.flowHybrid = (() => {
     }
     const bank = item(battery,'battery');
     const modules = [];
-    for (let i=0;i<entries.length;i++) {
-      const o=entries[i];
+    for (const [i,o] of entries) {
       if (o===null || o===undefined || o==='') continue;
       if (!object(o)) { issues.push('battery.modules.'+i); continue; }
       // Leere Editor-Slots (auch mit nur Name/Kapazitaet) erzeugen keine Kachel.
