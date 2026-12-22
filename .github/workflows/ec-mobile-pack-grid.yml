@@ -1,0 +1,81 @@
+name: EC mobile battery pack grid
+on:
+  push:
+    branches:
+      - ec/test/mobile-pack-grid
+permissions:
+  contents: read
+env:
+  SOURCE_SHA: b0f8f4f8159208230ba8aae6cc71bbaa051e4956
+jobs:
+  layout:
+    name: Battery pack layout (${{ matrix.profile }}, ${{ matrix.style }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+        style: [flach, '3d']
+    env:
+      PROFILE: ${{ matrix.profile }}
+      STYLE: ${{ matrix.style }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Pinned source, build and syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/pack-grid"
+          mkdir -p "$E"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          printf 'source=%s\nworkflow=%s\nrun=%s\nattempt=%s\nprofile=%s\nstyle=%s\n' "$SOURCE_SHA" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" "$STYLE" > "$E/identity.txt"
+          git ls-files -z -- src test tools docs package.json .github/workflows | xargs -0 sha256sum > "$E/source-sha256.txt"
+          node --check src/flow-hybrid-ui.js
+          node --check tools/browser-ci/bank-view-tests.mjs
+          npm run build
+          npm run check
+          test "$(git diff --name-only)" = "dist/energy-cockpit.js"
+          sha256sum dist/energy-cockpit.js > "$E/bundle-sha256.txt"
+      - name: Install pinned Chromium and Inter
+        working-directory: tools/browser-ci
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Check responsive layout, SoC, and battery regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/pack-grid"
+          GITHUB_SHA="$SOURCE_SHA" node tools/browser-ci/bank-view-tests.mjs "$GITHUB_WORKSPACE" "$E" "$PROFILE" "$STYLE" mobile-grid | tee "$E/browser.log"
+          node -e 'const r=require(process.argv[1]),e=process.env,a=require("node:assert/strict");const p=e.PROFILE==="phone",d=e.STYLE==="3d";a.deepEqual([r.sourceSha,r.runId,r.attempt,r.group,r.style,r.cases.length,r.checks,r.failed],[e.SOURCE_SHA,e.GITHUB_RUN_ID,e.GITHUB_RUN_ATTEMPT,e.PROFILE,e.STYLE,p?6:5,p?(d?167:98):(d?138:81),0]);a.ok(r.cases.every(c=>c.errors.length===0&&c.checks.every(x=>x.ok)&&c.layoutChecks.length===4&&c.layoutChecks.every(x=>x.ok)));if(p)a.deepEqual(r.cases.map(c=>c.id),["phone-3","phone-4-100","phone-5","phone-6-soc","phone-30","phone-missing"]);' "$E/bank-view-report.json"
+      - name: Verify unchanged source and bundle
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/pack-grid"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          sha256sum -c "$E/source-sha256.txt" > "$E/source-integrity.log"
+          sha256sum -c "$E/bundle-sha256.txt" > "$E/bundle-integrity.log"
+          test "$(git diff --name-only)" = "dist/energy-cockpit.js"
+          if [[ "$PROFILE" == phone && "$STYLE" == 3d ]]; then cp dist/energy-cockpit.js "$E/energy-cockpit.js"; fi
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Upload reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: ${{ runner.temp }}/pack-grid
+          name: mobile-pack-grid-${{ matrix.profile }}-${{ matrix.style }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
