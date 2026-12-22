@@ -1,0 +1,83 @@
+name: EC mobile hybrid group dialog R1
+on:
+  push:
+    branches:
+      - ec/test/mobile-group-dialog-r1
+permissions:
+  contents: read
+env:
+  SOURCE_SHA: e102c9cbde1ee97cf35ccf39e3158fa05f84ce76
+jobs:
+  layout:
+    name: Consumer group details (${{ matrix.profile }}, ${{ matrix.style }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+        style: [flach, '3d']
+    env:
+      PROFILE: ${{ matrix.profile }}
+      STYLE: ${{ matrix.style }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Pinned source, build and syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/group-dialog"
+          mkdir -p "$E"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          printf 'source=%s\nworkflow=%s\nrun=%s\nattempt=%s\nprofile=%s\nstyle=%s\n' "$SOURCE_SHA" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" "$STYLE" > "$E/identity.txt"
+          git ls-files -z -- src test tools docs package.json .github/workflows | xargs -0 sha256sum > "$E/source-sha256.txt"
+          node --check src/flow-hybrid-ui.js
+          node --check src/flow-card.js
+          node --check tools/browser-ci/group-dialog-tests.mjs
+          npm run build
+          npm run check
+          test "$(git diff --name-only)" = "dist/energy-cockpit.js"
+          sha256sum dist/energy-cockpit.js > "$E/bundle-sha256.txt"
+      - name: Install pinned browser and Inter
+        working-directory: tools/browser-ci
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          if [[ "$PROFILE" == phone ]]; then engine=webkit; else engine=chromium; fi
+          node node_modules/playwright-core/cli.js install --with-deps "$engine"
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Check responsive groups, live dialog and original view
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/group-dialog"
+          GITHUB_SHA="$SOURCE_SHA" node tools/browser-ci/group-dialog-tests.mjs "$GITHUB_WORKSPACE" "$E" "$PROFILE" "$STYLE" | tee "$E/browser.log"
+          node -e 'const r=require(process.argv[1]),e=process.env,a=require("node:assert/strict");const p=e.PROFILE==="phone";a.deepEqual([r.sourceSha,r.runId,r.attempt,r.profile,r.style,r.engine,r.checks.length,r.errors.length],[e.SOURCE_SHA,e.GITHUB_RUN_ID,e.GITHUB_RUN_ATTEMPT,e.PROFILE,e.STYLE,p?"webkit":"chromium",p?27:14,0]);a.ok(r.checks.every(x=>x.ok));' "$E/group-dialog-report.json"
+      - name: Verify unchanged source and bundle
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/group-dialog"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          sha256sum -c "$E/source-sha256.txt" > "$E/source-integrity.log"
+          sha256sum -c "$E/bundle-sha256.txt" > "$E/bundle-integrity.log"
+          test "$(git diff --name-only)" = "dist/energy-cockpit.js"
+          if [[ "$PROFILE" == phone && "$STYLE" == 3d ]]; then cp dist/energy-cockpit.js "$E/energy-cockpit.js"; fi
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Upload reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: ${{ runner.temp }}/group-dialog
+          name: mobile-group-dialog-r1-${{ matrix.profile }}-${{ matrix.style }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
