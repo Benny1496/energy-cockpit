@@ -1,0 +1,63 @@
+name: EC cell editor R1
+on:
+  push:
+    branches:
+      - ec/test/cell-editor-r1
+permissions:
+  contents: read
+env:
+  SOURCE_SHA: a8204132621aaddbedcc6b222f8e87622c6a0ea7
+jobs:
+  editor:
+    name: Battery editor (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    env:
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Verify pinned source and clean checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          E="$RUNNER_TEMP/bank-editor"
+          mkdir -p "$E"
+          printf 'source=%s\nworkflow=%s\nrun=%s\nattempt=%s\nprofile=%s\n' "$SOURCE_SHA" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" > "$E/identity.txt"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Build and verify syntax
+        run: |
+          npm run build
+          npm run check
+      - name: Install pinned browser dependencies
+        working-directory: tools/browser-ci
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Run existing battery editor browser checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/bank-editor"
+          GITHUB_SHA="$SOURCE_SHA" node tools/browser-ci/bank-editor-tests.mjs "$E" "$PROFILE"
+          node -e 'const r=require(process.argv[1]),e=process.env;require("node:assert/strict").deepEqual([r.source,r.run,r.attempt,r.profile,r.passed.length,r.errors.length],[e.SOURCE_SHA,e.GITHUB_RUN_ID,e.GITHUB_RUN_ATTEMPT,e.PROFILE,40,0]);' "$E/editor-report.json"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git diff --exit-code -- src tools test package.json
+      - name: Upload targeted evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: ${{ runner.temp }}/bank-editor
+          name: cell-editor-r1-${{ matrix.profile }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
