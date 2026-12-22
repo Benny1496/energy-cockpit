@@ -1,0 +1,100 @@
+name: EC hybrid opt-in appearance
+on:
+  push:
+    branches:
+      - ec/test/hybrid-opt-in-appearance
+permissions:
+  contents: read
+env:
+  SOURCE_SHA: 4a7a0fa59d4eec40cacf140fdd11ac813492fbb5
+  BASELINE_SHA: f70507f954aa224d32ae048b15adfd21f73f5198
+jobs:
+  layout:
+    name: Opt-in appearance (${{ matrix.profile }}, ${{ matrix.style }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+        style: [flach, '3d']
+    env:
+      PROFILE: ${{ matrix.profile }}
+      STYLE: ${{ matrix.style }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Pinned source, build and syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/opt-in-appearance"
+          mkdir -p "$E"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git status --porcelain)"
+          printf 'source=%s\nworkflow=%s\nrun=%s\nattempt=%s\nprofile=%s\nstyle=%s\n' "$SOURCE_SHA" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PROFILE" "$STYLE" > "$E/identity.txt"
+          git ls-files -z -- src test tools docs package.json .github/workflows | xargs -0 sha256sum > "$E/source-sha256.txt"
+          node --check src/flow-hybrid-ui.js
+          node --check src/flow-card.js
+          node --check src/flow-editor.js
+          node --check tools/browser-ci/bank-editor-tests.mjs
+          node --check tools/browser-ci/group-dialog-tests.mjs
+          npm run build
+          npm run check
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' dist/energy-cockpit.js dist/i18n/editor-en.js dist/i18n/editor-uk.js | LC_ALL=C sort)"
+          sha256sum dist/energy-cockpit.js dist/i18n/editor-en.js dist/i18n/editor-uk.js > "$E/bundle-sha256.txt"
+          git fetch --no-tags --depth=1 origin "$BASELINE_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$BASELINE_SHA"
+          git show "$BASELINE_SHA:dist/energy-cockpit.js" > "$RUNNER_TEMP/main-reference.js"
+          sha256sum "$RUNNER_TEMP/main-reference.js" > "$E/reference-sha256.txt"
+          printf 'EC_BASELINE_BUNDLE=%s\n' "$RUNNER_TEMP/main-reference.js" >> "$GITHUB_ENV"
+      - name: Install pinned browser and Inter
+        working-directory: tools/browser-ci
+        run: |
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          if [[ "$PROFILE" == phone ]]; then engine=webkit; else engine=chromium; fi
+          node node_modules/playwright-core/cli.js install --with-deps "$engine"
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Check responsive groups, live dialog and original view
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/opt-in-appearance"
+          GITHUB_SHA="$SOURCE_SHA" node tools/browser-ci/group-dialog-tests.mjs "$GITHUB_WORKSPACE" "$E" "$PROFILE" "$STYLE" | tee "$E/browser.log"
+          node -e 'const r=require(process.argv[1]),e=process.env,a=require("node:assert/strict");const p=e.PROFILE==="phone";a.deepEqual([r.sourceSha,r.runId,r.attempt,r.profile,r.style,r.engine,r.checks.length,r.errors.length],[e.SOURCE_SHA,e.GITHUB_RUN_ID,e.GITHUB_RUN_ATTEMPT,e.PROFILE,e.STYLE,p?"webkit":"chromium",p?61:48,0]);a.ok(r.checks.every(x=>x.ok));' "$E/group-dialog-report.json"
+      - name: Editor option roundtrip and package regression
+        if: matrix.profile == 'desktop' && matrix.style == 'flach'
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/opt-in-appearance"
+          node --test test/flow-hybrid-editor.test.js | tee "$E/editor-node.log"
+          GITHUB_SHA="$SOURCE_SHA" node tools/browser-ci/bank-editor-tests.mjs "$E" desktop | tee "$E/editor-browser.log"
+          node -e 'const r=require(process.argv[1]),a=require("node:assert/strict");a.equal(r.source,process.env.SOURCE_SHA);a.equal(r.errors.length,0);for(const n of ["Drei optionale Darstellungsfelder im Karteneditor","Alle Opt-ins speicherbar, Shunt, Module und Zellspannungen unverändert","Alle Optionen deaktivierbar, Originalkonfiguration wiederhergestellt"])a.ok(r.passed.includes(n));' "$E/editor-report.json"
+      - name: Verify unchanged source and bundle
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/opt-in-appearance"
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          sha256sum -c "$E/source-sha256.txt" > "$E/source-integrity.log"
+          sha256sum -c "$E/bundle-sha256.txt" > "$E/bundle-integrity.log"
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' dist/energy-cockpit.js dist/i18n/editor-en.js dist/i18n/editor-uk.js | LC_ALL=C sort)"
+          if [[ "$PROFILE" == phone && "$STYLE" == 3d ]]; then cp dist/energy-cockpit.js dist/i18n/editor-en.js dist/i18n/editor-uk.js "$E/"; fi
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Upload reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: ${{ runner.temp }}/opt-in-appearance
+          name: hybrid-opt-in-appearance-${{ matrix.profile }}-${{ matrix.style }}-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
