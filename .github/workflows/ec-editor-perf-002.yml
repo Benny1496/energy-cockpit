@@ -1,0 +1,135 @@
+name: EC editor performance 002 native HA
+on:
+  push:
+    branches: [ec-editor-perf-002]
+permissions:
+  contents: read
+jobs:
+  native-editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SOURCE_SHA: e56eabb15f1b6254f87eef3ab4b0aa141a001645
+      HA_VERSION: '2026.12.3'
+      EXPECTED_FRONTEND: '20261125.7'
+      HA_IMAGE: ghcr.io/home-assistant/home-assistant:2026.12.3
+      HA_URL: http://127.0.0.1:8123
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: msucimaker3112/energy-cockpit
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Record input identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/editor-perf-002"
+          mkdir -p "$E" "$RUNNER_TEMP/ec-ha-config/www/ec-perf"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git -C source status --porcelain)"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "ha_version=$HA_VERSION" "ha_image=$HA_IMAGE" "scope=native_ha_form_isolated_mount" > "$E/manifest.txt"
+          (cd source && sha256sum src/editor-kit.js src/flow-editor.js dist/energy-cockpit.js tools/browser-ci/package-lock.json) > "$E/source-sha256.txt"
+          (cd harness && sha256sum .github/workflows/ec-editor-perf-002.yml tools/ec-editor-perf-002.mjs) > "$E/harness-sha256.txt"
+          node --check source/dist/energy-cockpit.js
+          node --check harness/tools/ec-editor-perf-002.mjs
+          cp -a source/dist/. "$RUNNER_TEMP/ec-ha-config/www/ec-perf/"
+          cat > "$RUNNER_TEMP/ec-ha-config/configuration.yaml" <<'HA_YAML'
+          homeassistant:
+            name: Isolated Editor Perf
+            latitude: 0
+            longitude: 0
+            elevation: 0
+            unit_system: metric
+            time_zone: UTC
+          frontend:
+          config:
+          api:
+          websocket_api:
+          person:
+          analytics:
+          lovelace:
+            resource_mode: yaml
+            dashboards:
+              editor-perf:
+                mode: yaml
+                title: Editor benchmark
+                filename: editor-perf.yaml
+                show_in_sidebar: false
+          HA_YAML
+          cat > "$RUNNER_TEMP/ec-ha-config/editor-perf.yaml" <<'DASH_YAML'
+          title: Isolated test
+          views:
+            - title: Editor benchmark
+              path: editor
+              cards:
+                - type: markdown
+                  content: Synthetic editor benchmark
+          DASH_YAML
+      - name: Start isolated HA and record exact image
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/editor-perf-002"
+          docker pull "$HA_IMAGE" > "$E/docker-pull.log" 2>&1
+          docker image inspect --format '{{.Id}} {{json .RepoDigests}}' "$HA_IMAGE" > "$E/image-identity.txt"
+          image_id="$(docker image inspect --format '{{.Id}}' "$HA_IMAGE")"
+          docker run -d --name ec-editor-ha --publish 127.0.0.1:8123:8123 --volume "$RUNNER_TEMP/ec-ha-config:/config" "$image_id" > "$E/container-id.txt"
+          for i in $(seq 1 90); do
+            if curl -fsS --max-time 3 "$HA_URL/api/onboarding" -o /dev/null; then break; fi
+            if [[ "$i" == 90 ]]; then echo "HA did not initialize"; exit 1; fi
+            sleep 2
+          done
+          docker exec ec-editor-ha python3 -c 'import importlib.metadata as m; print(m.version("home-assistant-frontend"))' > "$E/frontend-version.txt"
+          test "$(cat "$E/frontend-version.txt")" = "$EXPECTED_FRONTEND"
+      - name: Install locked Playwright
+        working-directory: source/tools/browser-ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/editor-perf-002"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$E/npm-ci.log" 2>&1
+          node node_modules/playwright-core/cli.js install --with-deps chromium > "$E/chromium-install.log" 2>&1
+      - name: Run native frontend interaction and latency diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/editor-perf-002"
+          node harness/tools/ec-editor-perf-002.mjs "$GITHUB_WORKSPACE/source" "$E" | tee "$E/browser.log"
+      - name: Verify source integrity and complete evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/editor-perf-002"
+          test -d "$E"
+          (cd source && sha256sum -c "$E/source-sha256.txt") > "$E/source-integrity.log"
+          (cd harness && sha256sum -c "$E/harness-sha256.txt") > "$E/harness-integrity.log"
+          git -C source status --porcelain --untracked-files=no > "$E/source-status.txt"
+          test ! -s "$E/source-status.txt"
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          node -e 'const r=require(process.argv[1]);if(r.source!==process.env.SOURCE_SHA||r.harness!==process.env.GITHUB_SHA||r.run!==process.env.GITHUB_RUN_ID||r.attempt!==process.env.GITHUB_RUN_ATTEMPT||r.haVersion!==process.env.HA_VERSION||r.cases.length!==8||r.errors.length||!r.success||r.cases.some(c=>!c.native||c.interactions.length!==20||(c.live&&c.updatesObserved<8)))throw Error("Incomplete native frontend evidence");console.log("8/8 scenarios, 160/160 native panel interactions")' "$E/editor-native-performance.json"
+      - name: Stop isolated HA
+        if: always()
+        shell: bash
+        run: |
+          if docker container inspect ec-editor-ha >/dev/null 2>&1; then
+            docker rm -f ec-editor-ha >/dev/null
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-editor-perf-002-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/editor-perf-002
+          if-no-files-found: error
+          retention-days: 7
