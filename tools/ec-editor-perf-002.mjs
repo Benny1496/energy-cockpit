@@ -12,7 +12,7 @@ const source=resolve(sourceArg),out=resolve(outArg);
 const {chromium}=createRequire(join(source,'tools/browser-ci/package.json'))('playwright-core');
 const base='http://127.0.0.1:8123',clientId=base+'/',sleep=ms=>new Promise(r=>setTimeout(r,ms));
 assert.equal(process.env.HA_URL,base,'only the isolated loopback HA is permitted');
-const report={source:process.env.SOURCE_SHA,harness:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,haVersion:null,scope:'native HA frontend, synthetic backend states, isolated editor mount without preview; desktop and mobile viewport emulation',cases:[],errors:[],success:false};
+const report={source:process.env.SOURCE_SHA,harness:process.env.GITHUB_SHA,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,haVersion:null,scope:'native HA frontend with standard default_config and recorder excluding synthetic states, isolated editor mount without preview; desktop and mobile viewport emulation',cases:[],errors:[],success:false};
 let tokens,browser;
 async function api(path,{method='GET',body,auth=true,form=false}={}){
  const headers={};if(auth){assert.ok(tokens?.access_token,'missing isolated token');headers.Authorization='Bearer '+tokens.access_token;}
@@ -48,7 +48,7 @@ try{
  await api('/api/onboarding/analytics',{method:'POST'});
  await api('/api/onboarding/integration',{method:'POST',body:{client_id:clientId,redirect_uri:clientId}});
  const onboarding=await api('/api/onboarding',{auth:false});assert.ok(onboarding.every(x=>x.done),'all onboarding steps complete');
- const ha=await api('/api/config');report.haVersion=ha.version;assert.equal(ha.version,process.env.HA_VERSION);
+ let ha=await api('/api/config');for(let i=0;i<20&&!ha.components?.includes('default_config');i++){await sleep(1000);ha=await api('/api/config');}report.haVersion=ha.version;assert.equal(ha.version,process.env.HA_VERSION);assert.ok(ha.components?.includes('default_config')&&ha.components?.includes('recorder'),'standard HA frontend environment required');report.standardComponents=['default_config','recorder'];
  const bundleResponse=await fetch(base+'/local/ec-perf/energy-cockpit.js',{signal:AbortSignal.timeout(20000),redirect:'error'});assert.ok(bundleResponse.ok,'tagged bundle must be served');
  const digest=b=>createHash('sha256').update(b).digest('hex');report.bundleSha256=digest(await readFile(join(source,'dist/energy-cockpit.js')));assert.equal(digest(Buffer.from(await bundleResponse.arrayBuffer())),report.bundleSha256,'served bundle matches tag');
  report.frontendVersion=(await readFile(join(out,'frontend-version.txt'),'utf8')).trim();assert.equal(report.frontendVersion,process.env.EXPECTED_FRONTEND);
@@ -59,20 +59,42 @@ try{
  assert.equal(seeded,1500);report.syntheticStates=seeded;
  browser=await chromium.launch({headless:true});report.browser=browser.version();
  console.log(JSON.stringify({haVersion:report.haVersion,frontendVersion:report.frontendVersion,syntheticStates:seeded,browser:report.browser}));
- for(const profile of ['desktop','phone'])for(const size of ['small','large'])for(const live of [false,true]){
-  const id=profile+'/'+size+'/'+(live?'live-feed':'no-feed'),errors=[];
+ scenarioLoop: for(const profile of ['desktop','phone'])for(const size of ['small','large'])for(const live of [false,true]){
+  const id=profile+'/'+size+'/'+(live?'live-feed':'no-feed'),errors=[],wsFailures=[];let phase='baseline';
+  const safe=v=>String(v??'').replace(/(?:Bearer\\s+)[^\\s]+/gi,'Bearer [redacted]').replace(/eyJ[A-Za-z0-9_.-]{20,}/g,'[redacted]').replace(/[a-f0-9]{48}/gi,'[redacted]').slice(0,1000);
   const context=await browser.newContext({viewport:profile==='phone'?{width:390,height:844}:{width:1200,height:900},isMobile:profile==='phone',hasTouch:profile==='phone',locale:'en-US'});
   const page=await context.newPage();page.setDefaultTimeout(15000);
   // Only the loopback test server may be accessed by the browser.
   await page.route('**/*',route=>{const url=route.request().url();return url.startsWith(base+'/')||url.startsWith('data:')||url.startsWith('blob:')?route.continue():route.abort();});
-  page.on('pageerror',e=>errors.push(String(e.message||e)));
-  await page.addInitScript(({token,origin})=>{if(location.origin===origin)localStorage.setItem('hassTokens',JSON.stringify(token));},{token:tokens,origin:base});
+  page.on('pageerror',e=>errors.push({phase,name:safe(e.name),message:safe(e.message||e),stack:safe(e.stack)}));
+  // Capture command identities and failed response metadata only, never raw frames or authentication payloads.
+  page.on('websocket',ws=>{
+   const pending=new Map();
+   ws.on('framesent',({payload})=>{try{const m=JSON.parse(String(payload));if(Number.isInteger(m.id)&&typeof m.type==='string')pending.set(m.id,m.type);}catch{}});
+   ws.on('framereceived',({payload})=>{try{const m=JSON.parse(String(payload));if(m.type==='result'&&Number.isInteger(m.id)){const command=pending.get(m.id);pending.delete(m.id);if(m.success===false&&wsFailures.length<100)wsFailures.push({phase,command:safe(command),code:safe(m.error?.code),message:safe(m.error?.message)});}}catch{}});
+  });
+  await page.addInitScript(({token,origin})=>{
+   if(location.origin!==origin)return;
+   localStorage.setItem('hassTokens',JSON.stringify(token));
+   window.ecDiagnosticPhase='baseline';window.ecNativeDiagnostics=[];
+   function clean(v){return String(v??'').replace(/(?:Bearer\s+)[^\s]+/gi,'Bearer [redacted]').replace(/eyJ[A-Za-z0-9_.-]{20,}/g,'[redacted]').replace(/[a-f0-9]{48}/gi,'[redacted]').slice(0,1000);}
+   function record(kind,reason,extra={}){
+    const r=reason&&typeof reason==='object'?reason:{message:reason};
+    if(window.ecNativeDiagnostics.length<50)window.ecNativeDiagnostics.push({kind,phase:window.ecDiagnosticPhase,code:clean(r.code??r.error?.code),message:clean(r.message??r.error?.message),name:clean(r.name),stack:clean(r.stack),...extra});
+   }
+   window.addEventListener('unhandledrejection',ev=>record('unhandledrejection',ev.reason));
+   window.addEventListener('error',ev=>{if(ev instanceof ErrorEvent)record('error',ev.error??ev.message,{filename:clean(ev.filename),line:ev.lineno});});
+  },{token:tokens,origin:base});
   let stopFeed=false,feedPromise=null,feedError=null,sent=0;
   const partial={id,profile,size,live,native:false,interactions:[],updatesObserved:0};
   try{
    await page.goto(base+'/editor-perf/editor',{waitUntil:'domcontentloaded',timeout:45000});
    await page.waitForFunction(()=>{const root=document.querySelector('home-assistant');return root?.hass?.config?.version&&Object.keys(root.hass.states).filter(k=>k.startsWith('sensor.perf_')).length===1500&&typeof window.loadCardHelpers==='function';},{},{timeout:60000});
    assert.equal(await page.evaluate(()=>document.querySelector('home-assistant').hass.config.version),report.haVersion);
+   await sleep(1200);
+   const startupDiagnostics=await page.evaluate(()=>window.ecNativeDiagnostics??[]);
+   if(errors.length||startupDiagnostics.length)throw Error('Isolated HA app reported errors before editor loaded');
+   phase='bundle';await page.evaluate(()=>window.ecDiagnosticPhase='bundle');
    await page.addScriptTag({url:base+'/local/ec-perf/energy-cockpit.js'});
    await page.evaluate(async()=>{
     const root=document.querySelector('home-assistant');
@@ -81,6 +103,7 @@ try{
     const native=customElements.get('ha-form');
     if(!native||typeof native.prototype.render!=='function'||!('updateComplete' in native.prototype))throw Error('Native Lit HA form missing');
    });
+   phase='mount';await page.evaluate(()=>window.ecDiagnosticPhase='mount');
    const cdp=await context.newCDPSession(page);await cdp.send('Performance.enable');
    const startMetrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
    await page.evaluate(({config,live,tickId})=>{
@@ -110,6 +133,7 @@ try{
    partial.mount=await page.evaluate(()=>{const p=window.ecPerf,f=p.main();return {elapsedMs:performance.now()-p.mountStart,native:f instanceof customElements.get('ha-form')&&!!f.shadowRoot&&!!f.shadowRoot.querySelector('ha-selector'),schema:p.countSchema(f.schema),mounted:p.countMounted(f),stateCount:Object.keys(p.root.hass.states).filter(k=>k.startsWith('sensor.perf_')).length};});
    partial.native=partial.mount.native;assert.ok(partial.native);assert.equal(partial.mount.stateCount,1500);
    assert.equal(partial.mount.schema.fields,size==='large'?847:484,'same full schema as PERF-001');
+   phase='interaction';await page.evaluate(()=>window.ecDiagnosticPhase='interaction');
    if(live){
     feedPromise=(async()=>{while(!stopFeed){await setState(tickId,++stamp);sent++;await sleep(150);}})().catch(e=>{feedError=String(e.message||e);});
    }
@@ -148,12 +172,15 @@ try{
    partial.cdpDelta=Object.fromEntries(['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration','LayoutCount','RecalcStyleCount'].filter(k=>startMetrics[k]!=null&&endMetrics[k]!=null).map(k=>[k,endMetrics[k]-startMetrics[k]]));
    const open=partial.interactions.filter(x=>x.expanded),close=partial.interactions.filter(x=>!x.expanded);
    partial.summary={openEvent:stat(open.map(x=>x.eventMs)),openPaintProxy:stat(open.map(x=>x.paintProxyMs)),closePaintProxy:stat(close.map(x=>x.paintProxyMs)),longTasks:stat(partial.longTasks.map(x=>x.duration)),frameGaps:stat(partial.frameGaps)};
-   assert.deepEqual(errors,[]);
+   partial.browserDiagnostics=await page.evaluate(()=>window.ecNativeDiagnostics??[]);partial.wsFailures=wsFailures;
+   assert.deepEqual(errors,[]);assert.deepEqual(partial.browserDiagnostics,[]);
    report.cases.push(partial);
    console.log(JSON.stringify({id,fields:partial.mount.schema.fields,selectors:partial.mount.schema.entitySelectors,mountMs:partial.mount.elapsedMs,interactions:partial.interactions.length,updatesSent:sent,updatesObserved:partial.updatesObserved,summary:partial.summary,cdp:partial.cdpDelta}));
   }catch(e){
-   report.errors.push({id,message:String(e.message||e),pageErrors:errors,partial});
-   console.error(id,String(e.message||e));
+   const browserDiagnostics=await Promise.race([page.evaluate(()=>window.ecNativeDiagnostics??[]).catch(()=>[]),sleep(2000).then(()=>[])]);
+   report.errors.push({id,phase,message:String(e.message||e),pageErrors:errors,browserDiagnostics,wsFailures,partial});
+   console.error(JSON.stringify({id,phase,message:safe(e.message||e),pageErrors:errors.slice(0,4),browserDiagnostics:browserDiagnostics.slice(0,4),wsFailures:wsFailures.slice(0,8),completedInteractions:partial.interactions.length}));
+   if(phase==='baseline'&&(errors.length||browserDiagnostics.length))break scenarioLoop;
   }finally{stopFeed=true;if(feedPromise)await feedPromise;await context.close();}
  }
  assert.equal(report.cases.length,8,'all eight native scenarios required');assert.deepEqual(report.errors,[]);report.success=true;

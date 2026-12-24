@@ -1,7 +1,7 @@
-name: EC editor performance 002 native HA
+name: EC editor performance 002 R1 native HA
 on:
   push:
-    branches: [ec-editor-perf-002]
+    branches: [ec-editor-perf-002-r1]
 permissions:
   contents: read
 jobs:
@@ -52,6 +52,11 @@ jobs:
             elevation: 0
             unit_system: metric
             time_zone: UTC
+          default_config:
+          recorder:
+            exclude:
+              entity_globs:
+                - sensor.perf_*
           frontend:
           config:
           api:
@@ -129,7 +134,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ec-editor-perf-002-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: ec-editor-perf-002-r1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/editor-perf-002
           if-no-files-found: error
           retention-days: 7
