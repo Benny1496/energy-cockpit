@@ -1,0 +1,99 @@
+name: EC battery cell voltage display 001
+on:
+  push:
+    branches: [ec-cells-display-001]
+permissions:
+  contents: read
+jobs:
+  cell-display:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: 32bbacfb02bef522a04adc1bc41d1652f80d231e
+      PATCH_SHA: d3b03d41234994d4147c16293dc9e3fbce1f9813fe68c5c8f07114411289edc5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: msucimaker3112/energy-cockpit
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify pinned source and prepare isolated candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cell-display"
+          mkdir -p "$E"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test -z "$(git -C source status --porcelain)"
+          test "$(git -C source rev-parse HEAD:src/flow-hybrid-ui.js)" = 69168e80be0cd568a876fdaddbbccc53cd0ae78a
+          test "$(git -C source rev-parse HEAD:tools/browser-ci/hybrid-review-tests.mjs)" = 977993635217f4e200b47111a8f2ea1a2e251d66
+          p="$GITHUB_WORKSPACE/harness/tools/ec-cells-display-001.patch"
+          test "$(sha256sum "$p" | cut -d' ' -f1)" = "$PATCH_SHA"
+          git -C source apply --check "$p"
+          git -C source apply "$p"
+          git -C source diff --check
+          test "$(git -C source diff --name-only)" = "$(printf '%s\n' src/flow-hybrid-ui.js tools/browser-ci/hybrid-review-tests.mjs)"
+          (cd source && npm run build && npm run check) | tee "$E/build.log"
+          test "$(git -C source diff --name-only)" = "$(printf '%s\n' dist/energy-cockpit.js src/flow-hybrid-ui.js tools/browser-ci/hybrid-review-tests.mjs)"
+          git -C source add dist/energy-cockpit.js src/flow-hybrid-ui.js tools/browser-ci/hybrid-review-tests.mjs
+          GIT_AUTHOR_DATE=2026-12-25T00:00:00Z GIT_COMMITTER_DATE=2026-12-25T00:00:00Z git -C source -c user.name='EC CI candidate' -c user.email='ec-ci@example.invalid' -c commit.gpgsign=false commit -m 'EC cell display candidate (runner only)'
+          test -z "$(git -C source status --porcelain)"
+          CANDIDATE_SHA="$(git -C source rev-parse HEAD)"
+          echo "CANDIDATE_SHA=$CANDIDATE_SHA" >> "$GITHUB_ENV"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "candidate_sha=$CANDIDATE_SHA" "candidate_tree=$(git -C source rev-parse HEAD^{tree})" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "patch_sha256=$PATCH_SHA" > "$E/manifest.txt"
+          (cd source && sha256sum src/flow-hybrid-ui.js src/flow-hybrid.js dist/energy-cockpit.js tools/browser-ci/hybrid-review-tests.mjs test/flow-hybrid-bank.test.js) > "$E/candidate-sha256.txt"
+      - name: Unchanged battery model tests
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cell-display"
+          node --test test/flow-hybrid-bank.test.js | tee "$E/node-tests.log"
+          for line in '# tests 19' '# pass 19' '# fail 0' '# cancelled 0' '# skipped 0' '# todo 0'; do grep -Fx "$line" "$E/node-tests.log"; done
+      - name: Install original pinned browser and reference font
+        working-directory: source/tools/browser-ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cell-display"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$E/npm-ci.log" 2>&1
+          node node_modules/playwright-core/cli.js install --with-deps chromium > "$E/chromium-install.log" 2>&1
+          font="$PWD/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+          test -s "$font"
+          printf 'EC_INTER_FONT=%s\n' "$font" >> "$GITHUB_ENV"
+      - name: Existing auxiliary browser regression and new cell-display checks
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cell-display"
+          GITHUB_SHA="$CANDIDATE_SHA" node tools/browser-ci/hybrid-review-tests.mjs "$GITHUB_WORKSPACE/source" "$E/auxiliary" auxiliary | tee "$E/browser.log"
+          node -e 'const r=require(process.argv[1]),a=process.env,cell=r.cases.filter(c=>c.id.startsWith("cell-details-"));const ids=["cell-details-flach-1100","cell-details-3d-393"];if(r.part!=="auxiliary"||r.sourceSha!==a.CANDIDATE_SHA||r.runId!==a.GITHUB_RUN_ID||r.attempt!==a.GITHUB_RUN_ATTEMPT||r.cases.length!==16||r.failed!==0||r.checks!==r.cases.reduce((n,c)=>n+c.checks.length,0)||r.cases.some(c=>c.errors.length||!c.checks.length||c.checks.some(x=>x.ok!==true))||cell.length!==2||JSON.stringify(cell.map(c=>c.id).sort())!==JSON.stringify(ids.sort())||cell.some(c=>c.checks.length!==14))throw Error("Incomplete cell display regression evidence");console.log("16/16 auxiliary scenarios; 28/28 cell dialog checks")' "$E/auxiliary/hybrid-review-report.json"
+      - name: Verify unchanged model and candidate integrity
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/cell-display"
+          test "$(git -C source rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test -z "$(git -C source status --porcelain)"
+          git -C source diff --quiet "$SOURCE_SHA" -- src/flow-hybrid.js test
+          (cd source && sha256sum -c "$E/candidate-sha256.txt") > "$E/candidate-integrity.log"
+          (cd "$E" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-cells-display-001-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cell-display
+          if-no-files-found: error
+          retention-days: 7
