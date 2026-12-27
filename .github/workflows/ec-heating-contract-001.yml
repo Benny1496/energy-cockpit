@@ -1,0 +1,28 @@
+name: EC Heating Contract 001
+on:
+  push:
+    branches:
+      - ec-heating-contract-001
+    paths:
+      - 'test/ec-heating-contract-001/**'
+      - '.github/workflows/ec-heating-contract-001.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    name: Heating data and wizard contract (isolated)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and model/wizard contract
+        run: |
+          node --version
+          node --check test/ec-heating-contract-001/contract.mjs
+          node --check test/ec-heating-contract-001/contract.test.mjs
+          node --test test/ec-heating-contract-001/contract.test.mjs
