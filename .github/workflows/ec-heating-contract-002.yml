@@ -1,0 +1,29 @@
+name: EC Heating Contract 002
+on:
+  push:
+    branches:
+      - ec-heating-contract-002
+    paths:
+      - 'test/ec-heating-contract-002/**'
+      - '.github/workflows/ec-heating-contract-002.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    name: Heating contract and native detail/statistics
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and original plus extended Node contracts
+        run: |
+          node --version
+          node --check test/ec-heating-contract-002/details.mjs
+          node --check test/ec-heating-contract-002/periods.mjs
+          node --check test/ec-heating-contract-002/contract.test.mjs
+          node --test test/ec-heating-contract-001/contract.test.mjs test/ec-heating-contract-002/contract.test.mjs
