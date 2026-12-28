@@ -1,0 +1,79 @@
+name: EC Heating UI 001
+on:
+  push:
+    branches: [ec-heating-ui-001]
+    paths:
+      - 'test/ec-heating-ui-001/**'
+      - '.github/workflows/ec-heating-ui-001.yml'
+permissions:
+  contents: read
+jobs:
+  heating-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: c15295f661acd5fc0870664196f161a72fdedef7
+      CONTRACT_SHA: 9b9810df69e9bccaf8b76f20e068126f38b195fc
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: msucimaker3112/energy-cockpit
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify unchanged contracts and exact UI reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/heating-ui"
+          mkdir -p "$E"
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C harness rev-parse HEAD^)" = "$CONTRACT_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          printf '%s  %s\n' 2f07371c7398295a101c4f5ca83e0adb32b2136558185b8d4d2b7d4d22acc4b3 source/src/common.js | sha256sum -c
+          git -C harness diff --name-only HEAD^ HEAD | tee "$E/changed-files.txt"
+          test "$(wc -l < "$E/changed-files.txt")" -eq 7
+          if grep -Ev '^(test/ec-heating-ui-001/|[.]github/workflows/ec-heating-ui-001[.]yml$)' "$E/changed-files.txt"; then exit 1; fi
+          git -C harness diff --check HEAD^ HEAD
+          printf '%s\n' "source_sha=$SOURCE_SHA" "contract_sha=$CONTRACT_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$E/manifest.txt"
+          (cd harness && sha256sum test/ec-heating-ui-001/* .github/workflows/ec-heating-ui-001.yml) > "$E/candidate-sha256.txt"
+      - name: Syntax and original 98 model contract checks
+        working-directory: harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/heating-ui"
+          for f in test/ec-heating-ui-001/*.mjs; do node --check "$f"; done
+          node --test test/ec-heating-contract-001/contract.test.mjs test/ec-heating-contract-002/contract.test.mjs | tee "$E/node-tests.log"
+          for line in '# tests 98' '# pass 98' '# fail 0' '# cancelled 0' '# skipped 0' '# todo 0'; do grep -Fx "$line" "$E/node-tests.log"; done
+      - name: Install pinned Chromium
+        working-directory: source/tools/browser-ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/heating-ui"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$E/npm-ci.log" 2>&1
+          node node_modules/playwright-core/cli.js install --with-deps chromium > "$E/chromium-install.log" 2>&1
+      - name: Ten browser scenarios and screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/heating-ui"
+          node harness/test/ec-heating-ui-001/browser.test.mjs "$GITHUB_WORKSPACE/harness" "$GITHUB_WORKSPACE/source" "$E" | tee "$E/browser.log"
+          node -e 'const r=require(process.argv[1]);if(r.scenarios.length!==10||r.scenarios.some(x=>!x.pass)||r.errors.length||r.harnessSha!==process.env.GITHUB_SHA||r.referenceSha!==process.env.SOURCE_SHA||r.checks!==r.scenarios.reduce((a,x)=>a+x.checks,0))process.exit(1)' "$E/browser.json"
+          test "$(find "$E" -maxdepth 1 -name '*.png' -size +0c | wc -l)" -eq 6
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ec-heating-ui-001-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/heating-ui/
+          if-no-files-found: error
+          retention-days: 7
