@@ -1,7 +1,7 @@
 name: EC Heating UI 001
 on:
   push:
-    branches: [ec-heating-ui-001]
+    branches: [ec-heating-ui-001-r1]
     paths:
       - 'test/ec-heating-ui-001/**'
       - '.github/workflows/ec-heating-ui-001.yml'
@@ -19,6 +19,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: harness
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -35,15 +36,17 @@ jobs:
           set -euo pipefail
           E="$RUNNER_TEMP/heating-ui"
           mkdir -p "$E"
+          printf '%s\n' "source_sha=$SOURCE_SHA" "contract_sha=$CONTRACT_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$E/manifest.txt"
           test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git -C harness rev-parse HEAD^)" = "$CONTRACT_SHA"
+          test "$(git -C harness rev-parse HEAD^)" = "9db2a620973b34f4f8f1117813c98b17494a602a"
+          test "$(git -C harness rev-parse HEAD^^)" = "$CONTRACT_SHA"
+          test "$(git -C harness diff --name-only HEAD^ HEAD)" = ".github/workflows/ec-heating-ui-001.yml"
           test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
           printf '%s  %s\n' 2f07371c7398295a101c4f5ca83e0adb32b2136558185b8d4d2b7d4d22acc4b3 source/src/common.js | sha256sum -c
-          git -C harness diff --name-only HEAD^ HEAD | tee "$E/changed-files.txt"
+          git -C harness diff --name-only "$CONTRACT_SHA" HEAD | tee "$E/changed-files.txt"
           test "$(wc -l < "$E/changed-files.txt")" -eq 7
           if grep -Ev '^(test/ec-heating-ui-001/|[.]github/workflows/ec-heating-ui-001[.]yml$)' "$E/changed-files.txt"; then exit 1; fi
-          git -C harness diff --check HEAD^ HEAD
-          printf '%s\n' "source_sha=$SOURCE_SHA" "contract_sha=$CONTRACT_SHA" "harness_sha=$GITHUB_SHA" "run_id=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" > "$E/manifest.txt"
+          git -C harness diff --check "$CONTRACT_SHA" HEAD
           (cd harness && sha256sum test/ec-heating-ui-001/* .github/workflows/ec-heating-ui-001.yml) > "$E/candidate-sha256.txt"
       - name: Syntax and original 98 model contract checks
         working-directory: harness
